@@ -1377,41 +1377,69 @@
 
     .bracket-scroll-area {
       overflow-x: auto;
-      padding: 18px 16px 20px;
+      padding: 18px 18px 22px;
       -webkit-overflow-scrolling: touch;
     }
 
-    .bracket-rounds-row {
-      display: flex;
-      align-items: stretch;
-      gap: 20px;
+    .bracket-canvas-inner {
+      position: relative;
       min-width: max-content;
     }
 
-    .bracket-round-col {
-      width: 236px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
+    .bracket-svg-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 1;
     }
 
-    .bracket-round-header {
-      text-align: center;
-      padding: 7px 10px 8px;
+    .bracket-connector {
+      fill: none;
+      stroke: var(--border-color);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.18s ease, stroke-width 0.18s ease, opacity 0.18s ease;
+    }
+    .bracket-connector.is-decided {
+      stroke: var(--accent-main);
+      stroke-width: 2.2;
+      opacity: 0.78;
+    }
+    .bracket-connector.is-projected {
+      stroke: var(--accent-main);
+      stroke-width: 1.8;
+      stroke-dasharray: 5 4;
+      opacity: 0.52;
+    }
+    .bracket-connector.is-highlighted {
+      stroke: #F59E0B;
+      stroke-width: 3;
+      opacity: 1;
+    }
+
+    .bracket-round-header-abs {
+      position: absolute;
+      top: 0;
+      height: 36px;
+      padding: 0 10px 1.5px;
+      line-height: 1;
       border-radius: 9px;
       background: var(--bg-input);
       border: 1px solid var(--border-color);
-      margin-bottom: 14px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 900;
       color: var(--text-high);
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      flex-wrap: wrap;
+      white-space: nowrap;
+      z-index: 2;
     }
-    .bracket-round-header.station-target {
+    .bracket-round-header-abs.station-target {
       border-color: var(--accent-main);
       background: var(--accent-soft);
       color: var(--accent-deep);
@@ -1423,47 +1451,50 @@
       padding: 0 6px 1px;
       line-height: 1;
       border-radius: 999px;
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       font-weight: 800;
       background: var(--accent-grad);
       color: #FFFFFF;
     }
 
-    .bracket-matches-col {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-around;
-      gap: 12px;
-    }
-
     .bracket-match-card {
+      position: absolute;
       background: var(--bg-surface);
       border: 1.5px solid var(--border-color);
       border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 2px 8px rgba(11, 21, 46, 0.05);
+      box-shadow: 0 2px 8px rgba(11, 21, 46, 0.06);
       transition: border-color 0.18s, box-shadow 0.18s, opacity 0.18s;
-    }
-    .bracket-match-card.is-bye-match {
-      opacity: 0.68;
-      border-style: dashed;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
     }
     .bracket-match-card.is-highlighted {
       border-color: #F59E0B;
       box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 4px 14px rgba(11, 21, 46, 0.12);
+      z-index: 4;
     }
 
     .bracket-match-meta {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 3px 9px;
+      gap: 6px;
+      height: 22px;
+      padding: 0 8px;
       background: var(--bg-input);
       border-bottom: 1px solid var(--border-color);
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 800;
       color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .bracket-drop-dest {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      opacity: 0.85;
+      white-space: nowrap;
     }
     .bracket-upset-tag {
       color: #EF4444;
@@ -1474,9 +1505,9 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      padding: 7px 9px;
-      min-height: 34px;
-      font-size: 0.82rem;
+      padding: 0 9px;
+      height: 33px;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--text-high);
       background: transparent;
@@ -1484,6 +1515,7 @@
       width: 100%;
       text-align: left;
       transition: background-color 0.15s, color 0.15s;
+      flex-shrink: 0;
     }
     .bracket-slot + .bracket-slot {
       border-top: 1px solid var(--border-color);
@@ -1500,33 +1532,37 @@
       font-weight: 900;
     }
     .bracket-slot.is-loser {
-      opacity: 0.52;
+      opacity: 0.48;
       text-decoration: line-through;
     }
     .bracket-slot.is-tbd {
       color: var(--text-muted);
-      font-weight: 500;
-      font-style: italic;
-    }
-    .bracket-slot.is-bye {
-      color: var(--text-muted);
       font-weight: 600;
-      opacity: 0.65;
+      font-size: 0.74rem;
+    }
+    .bracket-slot.is-projected {
+      color: var(--text-muted);
+      font-style: italic;
+      font-weight: 700;
+    }
+    .bracket-slot.is-projected.is-proj-winner {
+      background: rgba(100, 116, 139, 0.08);
+      color: var(--text-main);
     }
     .bracket-slot.is-hl-player {
-      background: rgba(250, 204, 21, 0.22);
+      background: rgba(250, 204, 21, 0.24);
     }
 
     .bracket-seed-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      min-width: 24px;
-      height: 20px;
-      padding: 0 5px 1px;
+      min-width: 22px;
+      height: 19px;
+      padding: 0 4px 1px;
       line-height: 1;
       border-radius: 5px;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 900;
       background: var(--bg-input);
       border: 1px solid var(--border-color);
@@ -1538,6 +1574,10 @@
       color: #FFFFFF;
       border-color: transparent;
     }
+    .bracket-slot.is-projected .bracket-seed-pill {
+      border-style: dashed;
+      opacity: 0.72;
+    }
 
     .bracket-player-name {
       flex: 1;
@@ -1547,10 +1587,28 @@
       white-space: nowrap;
     }
     .bracket-win-mark {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 900;
       color: var(--accent-main);
       flex-shrink: 0;
+    }
+    .bracket-proj-mark {
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      border: 1px dashed var(--border-color);
+      padding: 1px 4px;
+      border-radius: 4px;
+      line-height: 1.1;
+      flex-shrink: 0;
+      font-style: normal;
+    }
+
+    .bracket-action-btn.projected-on {
+      background: var(--accent-soft);
+      border-color: var(--accent-main);
+      color: var(--accent-deep);
+      box-shadow: 0 0 0 2px var(--accent-glow);
     }
 
     .bracket-champion-banner {
@@ -1564,6 +1622,12 @@
       font-weight: 900;
       font-size: 0.88rem;
       box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3);
+    }
+    .bracket-champion-banner.is-proj {
+      background: var(--accent-soft);
+      border: 1.5px dashed var(--accent-main);
+      color: var(--accent-deep);
+      box-shadow: none;
     }
 
     /* =========================================================
@@ -1955,8 +2019,11 @@
       <div id="bracketSimView" class="hidden">
         <div class="bracket-toolbar">
           <div class="bracket-toolbar-group">
+            <button id="showProjectedBtn" class="bracket-action-btn" onclick="toggleShowProjected()" title="未確定試合にシード通りの想定結果をプレビュー表示（手動アップセットも自動反映）">
+              🔮 Show Projected: OFF
+            </button>
             <button class="bracket-action-btn primary" onclick="autoAdvanceBracketBySeed()">
-              ⚡ シード通り自動進行
+              ⚡ シード通り確定
             </button>
             <button class="bracket-action-btn" onclick="resetBracketSimulation()">
               🔄 勝敗リセット
@@ -1972,7 +2039,7 @@
           </div>
         </div>
         <div class="bracket-hint-bar">
-          <span>💡 各試合カードの選手名をクリックすると勝敗を進められます（再度クリックで解除）。リスト側のドラッグ＆ドロップ順とリアルタイム連動します。</span>
+          <span>💡 各試合の選手をクリックして勝敗を進行できます。「Show Projected」をONにすると、途中のアップセットも反映したシード通りの想定ブラケットを常時表示します。</span>
           <span id="bracketMetaInfo"></span>
         </div>
         <div id="bracketCanvas"></div>
@@ -2038,6 +2105,7 @@
     // ブラケットシミュレーション状態（モード別に勝敗を保持）
     let seedingSubView = "list"; // "list" | "bracket"
     const bracketWinnersByMode = { mtpr: {}, ctpr: {} };
+    let bracketShowProjected = false;
     let bracketSectionFilter = "all"; // "all" | "winners" | "losers"
     let bracketHighlightId = "";
     let lastSolvedBracket = null;
@@ -3531,6 +3599,19 @@
       renderBracketSimulator();
     }
 
+    function toggleShowProjected() {
+      bracketShowProjected = !bracketShowProjected;
+      updateShowProjectedButtonUI_();
+      renderBracketSimulator();
+    }
+
+    function updateShowProjectedButtonUI_() {
+      const btn = document.getElementById("showProjectedBtn");
+      if (!btn) return;
+      btn.classList.toggle("projected-on", bracketShowProjected);
+      btn.textContent = bracketShowProjected ? "🔮 Show Projected: ON" : "🔮 Show Projected: OFF";
+    }
+
     // 標準トーナメントのシード配置順を生成（例: B=8 -> [1, 8, 4, 5, 2, 7, 3, 6]）
     function generateStandardSeedOrder_(bracketSize) {
       let order = [1, 2];
@@ -3546,20 +3627,34 @@
       return order;
     }
 
-    // ルーザーズドロップ時の再戦回避順マッピング（start.gg準拠）
+    // start.gg 公式 4パターン循環サイクル（完全再戦回避・全ブラケットサイズ対応）
+    // Drop Step 1 (WR2→LR2): 全反転 (Full Reverse)
+    // Drop Step 2 (WR3→LR4): 前半反転＋後半反転 (Split & Reverse Each Half)
+    // Drop Step 3 (WR4→LR6): 前半と後半を入れ替え (Swap Halves)
+    // Drop Step 4 (WR5→LR8): そのまま (Straight)
+    // Step 5以降は 1〜4 を循環
     function getLosersDropIndexOrder_(count, dropStep) {
       const idx = [];
       for (let i = 0; i < count; i++) idx.push(i);
       if (count <= 1) return idx;
-      if (dropStep % 2 === 1) {
-        // 奇数ドロップ（WR2, WR4...）：全反転
+
+      const phase = ((dropStep - 1) % 4 + 4) % 4;
+      const half = Math.floor(count / 2);
+
+      if (phase === 0) {
+        // Step 1, 5, ... : Full Reverse
         return idx.reverse();
       }
-      // 偶数ドロップ（WR3, WR5...）：前半・後半それぞれ反転して再戦を回避
-      const half = Math.floor(count / 2);
-      const firstHalf = idx.slice(0, half).reverse();
-      const secondHalf = idx.slice(half).reverse();
-      return [...firstHalf, ...secondHalf];
+      if (phase === 1) {
+        // Step 2, 6, ... : Split & Reverse Each Half
+        return [...idx.slice(0, half).reverse(), ...idx.slice(half).reverse()];
+      }
+      if (phase === 2) {
+        // Step 3, 7, ... : Swap Halves
+        return [...idx.slice(half), ...idx.slice(0, half)];
+      }
+      // Step 4, 8, ... : Straight
+      return idx;
     }
 
     function getWinnersRoundName_(r, totalWRounds) {
@@ -3570,15 +3665,23 @@
       return `Winners Round ${r}`;
     }
 
+    function getWinnersShortLabel_(r, totalWRounds, idx) {
+      const rem = totalWRounds - r;
+      if (rem === 0) return "WF";
+      if (rem === 1) return `WSF-${idx + 1}`;
+      if (rem === 2) return `WQF-${idx + 1}`;
+      return `W${r}-${idx + 1}`;
+    }
+
     function getLosersRoundInfo_(lr, totalLRounds) {
       const rem = totalLRounds - lr;
-      if (rem === 0) return { name: "Losers Final", isStationTarget: false };
-      if (rem === 1) return { name: "Losers Semi-Final", isStationTarget: false };
-      if (rem === 2) return { name: "Losers Quarter-Final", isStationTarget: false };
-      if (rem === 3) return { name: "Losers Top 8", isStationTarget: true };
-      if (rem === 4) return { name: "Losers Top 12", isStationTarget: true };
-      if (rem === 5) return { name: "Losers Top 16", isStationTarget: true };
-      return { name: `Losers Round ${lr}`, isStationTarget: false };
+      if (rem === 0) return { name: "Losers Final", short: "LF", isStationTarget: false };
+      if (rem === 1) return { name: "Losers Semi-Final", short: "LSF", isStationTarget: false };
+      if (rem === 2) return { name: "Losers Quarter-Final", short: "LQF", isStationTarget: false };
+      if (rem === 3) return { name: "Losers Top 8", short: "LT8", isStationTarget: true };
+      if (rem === 4) return { name: "Losers Top 12", short: "LT12", isStationTarget: true };
+      if (rem === 5) return { name: "Losers Top 16", short: "LT16", isStationTarget: true };
+      return { name: `Losers Round ${lr}`, short: `L${lr}`, isStationTarget: false };
     }
 
     // 現在の gList からダブルエリミネーション構造を構築
@@ -3624,7 +3727,14 @@
               { type: "winner", from: `W_${r - 1}_${i * 2 + 1}` }
             ];
           }
-          const m = { id, section: "winners", round: r, index: i, label: `W${r}-${i + 1}`, sources };
+          const m = {
+            id,
+            section: "winners",
+            round: r,
+            index: i,
+            label: getWinnersShortLabel_(r, wRoundsCount, i),
+            sources
+          };
           matchesById[id] = m;
           roundMatches.push(m);
         }
@@ -3642,7 +3752,8 @@
           for (let i = 0; i < matchCount; i++) {
             const id = `L_1_${i}`;
             const m = {
-              id, section: "losers", round: 1, index: i, label: `L1-${i + 1}`,
+              id, section: "losers", round: 1, index: i,
+              label: matchCount === 1 ? info.short : `${info.short}-${i + 1}`,
               sources: [
                 { type: "loser", from: `W_1_${i * 2}` },
                 { type: "loser", from: `W_1_${i * 2 + 1}` }
@@ -3652,7 +3763,7 @@
             roundMatches.push(m);
           }
         } else if (lr % 2 === 0) {
-          // 偶数ラウンド（Drop-in）：前のルーザーズ勝者 vs Winners(lr/2 + 1) 敗者
+          // 偶数ラウンド（Drop-in）：Winners(lr/2 + 1) 敗者 vs 前のルーザーズ勝者
           const prevMatches = losersRounds[lr - 2].matches;
           const wrDrop = (lr / 2) + 1;
           const dropStep = lr / 2;
@@ -3662,7 +3773,8 @@
           for (let i = 0; i < matchCount; i++) {
             const id = `L_${lr}_${i}`;
             const m = {
-              id, section: "losers", round: lr, index: i, label: `L${lr}-${i + 1}`,
+              id, section: "losers", round: lr, index: i,
+              label: matchCount === 1 ? info.short : `${info.short}-${i + 1}`,
               sources: [
                 { type: "loser", from: `W_${wrDrop}_${dropOrder[i]}` },
                 { type: "winner", from: `L_${lr - 1}_${i}` }
@@ -3678,7 +3790,8 @@
           for (let i = 0; i < matchCount; i++) {
             const id = `L_${lr}_${i}`;
             const m = {
-              id, section: "losers", round: lr, index: i, label: `L${lr}-${i + 1}`,
+              id, section: "losers", round: lr, index: i,
+              label: matchCount === 1 ? info.short : `${info.short}-${i + 1}`,
               sources: [
                 { type: "winner", from: `L_${lr - 1}_${i * 2}` },
                 { type: "winner", from: `L_${lr - 1}_${i * 2 + 1}` }
@@ -3721,16 +3834,15 @@
         matchesById["GF_2"] = gf2;
         gfMatches.push(gf1, gf2);
       } else {
-        // 参加者2名の場合は Winners Final がそのまま決勝
         matchesById[wfId].isFinalOnly = true;
       }
 
       return { bracketSize: B, playerCount: n, winnersRounds, losersRounds, gfMatches, matchesById };
     }
 
-    // 各試合の進出選手・BYE自動勝敗・選択済み勝敗を上から順に解決
-    function solveBracketState_(bracket, userPicks) {
-      const state = {}; // matchId -> { slots: [p0, p1], winner, loser, isAutoBye, active }
+    // 各試合の進出選手・BYE自動勝敗（構造的BYE含む）・選択済み勝敗を上から順に解決
+    function solveBracketState_(bracket, userPicks, autoFillChalk) {
+      const state = {};
       const makeBye = () => ({ id: "__BYE__", seed: 99999, name: "BYE", isBye: true });
 
       const resolveSource = (src) => {
@@ -3740,7 +3852,6 @@
         if (src.type === "winner") return parent.winner || null;
         if (src.type === "loser") return parent.loser || null;
         if (src.type === "gf_reset_0") {
-          // GF1でルーザーズ側(slot1)が勝った場合のみリセット発動
           if (parent.winner && parent.slots[1] && parent.winner.id === parent.slots[1].id) {
             return parent.slots[0];
           }
@@ -3761,54 +3872,65 @@
         let winner = null;
         let loser = null;
         let isAutoBye = false;
+        let passThroughSource = null;
 
-        if (s0 && s1) {
-          if (s0.isBye && s1.isBye) {
-            winner = makeBye();
-            loser = makeBye();
-            isAutoBye = true;
-          } else if (s0.isBye && !s1.isBye) {
-            winner = s1;
-            loser = makeBye();
-            isAutoBye = true;
-          } else if (!s0.isBye && s1.isBye) {
+        // 構造的BYE判定：片方でもBYEが確定していれば、もう片方が未定(null)でも実試合は発生しない
+        const s0Bye = Boolean(s0 && s0.isBye);
+        const s1Bye = Boolean(s1 && s1.isBye);
+
+        if (s0Bye && s1Bye) {
+          winner = makeBye();
+          loser = makeBye();
+          isAutoBye = true;
+        } else if (s0Bye && !s1Bye) {
+          winner = s1 || null;
+          loser = makeBye();
+          isAutoBye = true;
+          passThroughSource = m.sources[1];
+        } else if (!s0Bye && s1Bye) {
+          winner = s0 || null;
+          loser = makeBye();
+          isAutoBye = true;
+          passThroughSource = m.sources[0];
+        } else if (s0 && s1) {
+          const pickedId = userPicks[m.id];
+          if (pickedId && pickedId === s0.id) {
             winner = s0;
-            loser = makeBye();
-            isAutoBye = true;
-          } else {
-            const pickedId = userPicks[m.id];
-            if (pickedId && pickedId === s0.id) {
+            loser = s1;
+          } else if (pickedId && pickedId === s1.id) {
+            winner = s1;
+            loser = s0;
+          } else if (autoFillChalk) {
+            // Show Projected 用：未確定試合をシード上位（番号が小さい方）勝ちで補完
+            if (s0.seed <= s1.seed) {
               winner = s0;
               loser = s1;
-            } else if (pickedId && pickedId === s1.id) {
+            } else {
               winner = s1;
               loser = s0;
-            } else if (pickedId) {
-              // 上流変更で不整合となったピックを自動クリア
-              delete userPicks[m.id];
             }
+          } else if (pickedId) {
+            delete userPicks[m.id];
           }
-        } else if (userPicks[m.id]) {
+        } else if (!autoFillChalk && userPicks[m.id]) {
           delete userPicks[m.id];
         }
 
-        state[m.id] = { slots: [s0, s1], winner, loser, isAutoBye };
+        state[m.id] = { slots: [s0, s1], winner, loser, isAutoBye, passThroughSource };
       };
 
-      // トポロジカル順（W1 -> W2 ... -> L1 -> L2 ... -> GF1 -> GF2）で解決
       bracket.winnersRounds.forEach(r => r.matches.forEach(evaluateMatch));
       bracket.losersRounds.forEach(r => r.matches.forEach(evaluateMatch));
       bracket.gfMatches.forEach(evaluateMatch);
 
-      // 優勝者判定
       let champion = null;
       if (bracket.gfMatches.length > 0) {
         const gf1 = state["GF_1"];
         const gf2 = state["GF_2"];
-        if (gf1 && gf1.winner) {
+        if (gf1 && gf1.winner && !gf1.winner.isBye) {
           if (gf1.slots[0] && gf1.winner.id === gf1.slots[0].id) {
             champion = gf1.winner;
-          } else if (gf2 && gf2.winner) {
+          } else if (gf2 && gf2.winner && !gf2.winner.isBye) {
             champion = gf2.winner;
           }
         }
@@ -3820,6 +3942,51 @@
       }
 
       return { state, champion };
+    }
+
+    // BYE自動通過試合を透過して、本来の供給元ソース（例: W2-8敗者 / L1-3勝者）を辿る
+    function traceEffectiveSource_(bracket, state, src) {
+      let curr = src;
+      let guard = 0;
+      while (curr && curr.type === "winner" && guard < 12) {
+        const parentSt = state[curr.from];
+        if (parentSt && parentSt.isAutoBye && parentSt.passThroughSource) {
+          curr = parentSt.passThroughSource;
+          guard++;
+        } else {
+          break;
+        }
+      }
+      return curr;
+    }
+
+    // 各 Winners 試合の敗者が「実際にどの Losers 実試合へ落ちるか」のマップを構築
+    function buildWinnersDropDestMap_(bracket, state) {
+      const map = {};
+      bracket.losersRounds.forEach(r => {
+        r.matches.forEach(m => {
+          const st = state[m.id];
+          if (!st || st.isAutoBye) return;
+          m.sources.forEach(rawSrc => {
+            const eff = traceEffectiveSource_(bracket, state, rawSrc);
+            if (eff && eff.type === "loser" && eff.from && eff.from.startsWith("W_")) {
+              map[eff.from] = m.label;
+            }
+          });
+        });
+      });
+      return map;
+    }
+
+    // 未確定スロット用の案内ラベル（例: "← WQF-1 敗者", "← L2-3 勝者"）
+    function getSourceHintLabel_(bracket, state, rawSrc) {
+      const eff = traceEffectiveSource_(bracket, state, rawSrc);
+      if (!eff || eff.type === "seed") return "TBD";
+      const targetMatch = bracket.matchesById[eff.from];
+      if (!targetMatch) return "TBD";
+      if (eff.type === "loser") return `← ${targetMatch.label} 敗者`;
+      if (eff.type === "winner") return `← ${targetMatch.label} 勝者`;
+      return "TBD";
     }
 
     function pickBracketWinner(matchId, playerId) {
@@ -3838,14 +4005,13 @@
       const bracket = buildDoubleElimBracket_(gList);
       const picks = bracketWinnersByMode[currentMode];
 
-      // 全試合が解決するまでシード上位側（番号が小さい方）を勝者にして進める
       const orderedMatches = [];
       bracket.winnersRounds.forEach(r => orderedMatches.push(...r.matches));
       bracket.losersRounds.forEach(r => orderedMatches.push(...r.matches));
       bracket.gfMatches.forEach(m => orderedMatches.push(m));
 
       for (let pass = 0; pass < 3; pass++) {
-        const solved = solveBracketState_(bracket, picks);
+        const solved = solveBracketState_(bracket, picks, false);
         let changed = false;
         orderedMatches.forEach(m => {
           const st = solved.state[m.id];
@@ -3860,75 +4026,295 @@
       }
 
       renderBracketSimulator();
-      showToast("⚡ 全試合をシード通り（Chalk）で自動進行しました");
+      showToast("⚡ 全試合をシード通りで確定しました");
     }
 
     function resetBracketSimulation() {
       bracketWinnersByMode[currentMode] = {};
       renderBracketSimulator();
-      showToast("🔄 ブラケットの勝敗シミュレーションをリセットしました");
+      showToast("🔄 ブラケットの勝敗をリセットしました");
     }
 
-    function renderBracketMatchCardHtml_(m, st) {
-      const [s0, s1] = st.slots;
-      const canClick = Boolean(s0 && s1 && !s0.isBye && !s1.isBye);
-      const isByeMatch = Boolean(st.isAutoBye);
-      const isHighlighted = Boolean(
-        bracketHighlightId &&
-        ((s0 && s0.id === bracketHighlightId) || (s1 && s1.id === bracketHighlightId))
-      );
+    // 同セクション内の「表示される直前の上流試合IDリスト」を取得（BYE試合を透過）
+    function getVisibleFeedersInSection_(bracket, state, m, visibleIdsSet) {
+      const feeders = [];
+      m.sources.forEach(rawSrc => {
+        if (rawSrc.type === "seed") return;
+        const eff = traceEffectiveSource_(bracket, state, rawSrc);
+        if (!eff || !eff.from) return;
+        if (visibleIdsSet.has(eff.from)) {
+          // Winners ➔ Losers の跨ぎ線や、Losers ➔ GF の跨ぎ線は除外し、同セクション内のみ結ぶ
+          const fromMatch = bracket.matchesById[eff.from];
+          if (!fromMatch) return;
+          const sameCanvas =
+            (m.section === "winners" && fromMatch.section === "winners") ||
+            (m.section === "finals" && (fromMatch.section === "winners" || fromMatch.section === "finals")) ||
+            (m.section === "losers" && fromMatch.section === "losers");
+          if (sameCanvas && !feeders.includes(eff.from)) {
+            feeders.push(eff.from);
+          }
+        }
+      });
+      return feeders;
+    }
 
-      // シード下位が勝った場合は UPSET 表示
-      let upsetHtml = "";
-      if (canClick && st.winner && st.loser && st.winner.seed > st.loser.seed) {
-        upsetHtml = `<span class="bracket-upset-tag">🔥 UPSET</span>`;
-      } else if (isByeMatch) {
-        upsetHtml = `<span>BYE</span>`;
+    // BYE非描画＆コンパクトツリー配置で1セクション分のHTML＋SVGコネクタを生成
+    function renderBracketSectionCanvasHtml_(bracket, actualState, projState, columns, dropDestMap) {
+      const CARD_W = 228;
+      const CARD_H = 88;
+      const COL_GAP = 42;
+      const ROW_GAP = 14;
+      const UNIT_Y = CARD_H + ROW_GAP;
+      const HEADER_OFFSET_Y = 50;
+
+      // 1. 実試合が1試合以上存在する列だけを残す（空のBYE列を除去）
+      const activeCols = columns
+        .map(col => ({
+          ...col,
+          visibleMatches: col.matches.filter(m => {
+            const st = actualState[m.id];
+            if (!st || st.isAutoBye) return false;
+            if (m.isReset) {
+              // GF Reset は実際またはProjectedで発動するときのみ描画
+              const actActive = Boolean(st.slots[0] && st.slots[1]);
+              const prjSt = projState ? projState[m.id] : null;
+              const prjActive = Boolean(bracketShowProjected && prjSt && prjSt.slots[0] && prjSt.slots[1]);
+              return actActive || prjActive;
+            }
+            return true;
+          })
+        }))
+        .filter(col => col.visibleMatches.length > 0);
+
+      if (activeCols.length === 0) {
+        return `<div style="padding: 20px; color: var(--text-muted); font-size: 0.85rem;">表示対象の試合はありません。</div>`;
       }
 
-      const renderSlot = (slot) => {
-        if (!slot) {
-          return `<div class="bracket-slot is-tbd"><span class="bracket-seed-pill">-</span><span class="bracket-player-name">TBD</span></div>`;
+      const visibleIdsSet = new Set();
+      const colIndexByMatchId = {};
+      activeCols.forEach((col, cIdx) => {
+        col.visibleMatches.forEach(m => {
+          visibleIdsSet.add(m.id);
+          colIndexByMatchId[m.id] = cIdx;
+        });
+      });
+
+      // 2. ボトムアップのツリー座標計算（BYEを詰めつつ、親カードは子カードの真横／中央へ厳密配置）
+      const posById = {};
+      const feedersById = {};
+      let cursorY = HEADER_OFFSET_Y;
+
+      const layoutNode = (matchId) => {
+        if (posById[matchId]) return posById[matchId];
+        const m = bracket.matchesById[matchId];
+        const feeders = getVisibleFeedersInSection_(bracket, actualState, m, visibleIdsSet);
+        feedersById[matchId] = feeders;
+
+        let y;
+        if (feeders.length === 0) {
+          y = cursorY;
+          cursorY += UNIT_Y;
+        } else {
+          const childYs = feeders.map(fid => layoutNode(fid).y);
+          y = (Math.min(...childYs) + Math.max(...childYs)) / 2;
         }
-        if (slot.isBye) {
-          return `<div class="bracket-slot is-bye"><span class="bracket-seed-pill">-</span><span class="bracket-player-name">BYE</span></div>`;
+
+        const x = colIndexByMatchId[matchId] * (CARD_W + COL_GAP);
+        posById[matchId] = { x, y };
+        return posById[matchId];
+      };
+
+      // 右端の列からルートを辿ってツリー順に配置（同列内の順序崩れ防止のため左→右の未配置も補完）
+      for (let c = activeCols.length - 1; c >= 0; c--) {
+        activeCols[c].visibleMatches.forEach(m => layoutNode(m.id));
+      }
+
+      // 同一列内で万一カードが重なった場合のみ下方向へ安全に押し下げ
+      activeCols.forEach(col => {
+        const sorted = [...col.visibleMatches].sort((a, b) => posById[a.id].y - posById[b.id].y);
+        for (let i = 1; i < sorted.length; i++) {
+          const prevPos = posById[sorted[i - 1].id];
+          const currPos = posById[sorted[i].id];
+          if (currPos.y < prevPos.y + UNIT_Y) {
+            currPos.y = prevPos.y + UNIT_Y;
+          }
         }
-        const isWin = Boolean(st.winner && st.winner.id === slot.id);
-        const isLose = Boolean(st.loser && st.loser.id === slot.id);
-        const isHl = Boolean(bracketHighlightId && slot.id === bracketHighlightId);
+      });
+
+      // 全体サイズ算出
+      const totalWidth = activeCols.length * CARD_W + Math.max(0, activeCols.length - 1) * COL_GAP;
+      let maxBottomY = HEADER_OFFSET_Y + CARD_H;
+      Object.values(posById).forEach(p => {
+        if (p.y + CARD_H > maxBottomY) maxBottomY = p.y + CARD_H;
+      });
+      const totalHeight = maxBottomY + 8;
+
+      // 3. SVG コネクタ生成（通常線 → 確定/Projected線 → ハイライト線の順で描画して見やすく重畳）
+      const normalPaths = [];
+      const activePaths = [];
+      const highlightPaths = [];
+
+      activeCols.forEach(col => {
+        col.visibleMatches.forEach(m => {
+          const toPos = posById[m.id];
+          const feeders = feedersById[m.id] || [];
+          feeders.forEach(fromId => {
+            const fromPos = posById[fromId];
+            if (!fromPos || !toPos) return;
+
+            const x1 = fromPos.x + CARD_W;
+            const y1 = fromPos.y + CARD_H / 2;
+            const x2 = toPos.x;
+            const y2 = toPos.y + CARD_H / 2;
+            const midX = x1 + (x2 - x1) / 2;
+            const d = `M ${x1} ${y1} H ${midX} V ${y2} H ${x2}`;
+
+            const fromAct = actualState[fromId];
+            const fromPrj = projState ? projState[fromId] : null;
+            const actWin = fromAct?.winner && !fromAct.winner.isBye ? fromAct.winner : null;
+            const prjWin = fromPrj?.winner && !fromPrj.winner.isBye ? fromPrj.winner : null;
+
+            const isHl = Boolean(
+              bracketHighlightId &&
+              ((actWin && actWin.id === bracketHighlightId) ||
+               (!actWin && bracketShowProjected && prjWin && prjWin.id === bracketHighlightId))
+            );
+
+            if (isHl) {
+              highlightPaths.push(`<path class="bracket-connector is-highlighted" d="${d}"/>`);
+            } else if (actWin) {
+              activePaths.push(`<path class="bracket-connector is-decided" d="${d}"/>`);
+            } else if (bracketShowProjected && prjWin) {
+              activePaths.push(`<path class="bracket-connector is-projected" d="${d}"/>`);
+            } else {
+              normalPaths.push(`<path class="bracket-connector" d="${d}"/>`);
+            }
+          });
+        });
+      });
+
+      const svgHtml = `
+        <svg class="bracket-svg-layer" width="${totalWidth}" height="${totalHeight}" viewBox="0 0 ${totalWidth} ${totalHeight}" aria-hidden="true">
+          ${normalPaths.join("")}
+          ${activePaths.join("")}
+          ${highlightPaths.join("")}
+        </svg>
+      `;
+
+      // 4. ラウンド見出しヘッダー
+      const headersHtml = activeCols.map((col, cIdx) => {
+        const left = cIdx * (CARD_W + COL_GAP);
+        const stBadge = col.isStationTarget ? `<span class="bracket-station-tag">🎛️ Station対象</span>` : "";
+        return `
+          <div class="bracket-round-header-abs ${col.isStationTarget ? "station-target" : ""}" style="left:${left}px; width:${CARD_W}px;">
+            <span>${escapeHtml(col.name)}</span>
+            ${stBadge}
+          </div>
+        `;
+      }).join("");
+
+      // 5. 各試合カード描画
+      const cardsHtml = [];
+      activeCols.forEach(col => {
+        col.visibleMatches.forEach(m => {
+          const pos = posById[m.id];
+          cardsHtml.push(renderBracketMatchCardHtml_(
+            bracket, m, actualState[m.id], projState ? projState[m.id] : null,
+            actualState, dropDestMap, pos, CARD_W, CARD_H
+          ));
+        });
+      });
+
+      return `
+        <div class="bracket-canvas-inner" style="width:${totalWidth}px; height:${totalHeight}px;">
+          ${svgHtml}
+          ${headersHtml}
+          ${cardsHtml.join("")}
+        </div>
+      `;
+    }
+
+    function renderBracketMatchCardHtml_(bracket, m, actSt, prjSt, actualState, dropDestMap, pos, cardW, cardH) {
+      const [a0, a1] = actSt.slots;
+      const [p0, p1] = prjSt ? prjSt.slots : [null, null];
+      const canClick = Boolean(a0 && a1 && !a0.isBye && !a1.isBye);
+
+      const disp0 = a0 || (bracketShowProjected ? p0 : null);
+      const disp1 = a1 || (bracketShowProjected ? p1 : null);
+
+      const isHighlighted = Boolean(
+        bracketHighlightId &&
+        ((disp0 && disp0.id === bracketHighlightId) || (disp1 && disp1.id === bracketHighlightId))
+      );
+
+      // メタ行右側：UPSET バッジ または Winners の落下先ラベル（L落ち先）
+      let rightMetaHtml = "";
+      if (canClick && actSt.winner && actSt.loser && actSt.winner.seed > actSt.loser.seed) {
+        rightMetaHtml = `<span class="bracket-upset-tag">🔥 UPSET</span>`;
+      } else if (m.section === "winners" && dropDestMap[m.id]) {
+        rightMetaHtml = `<span class="bracket-drop-dest" title="この試合の敗者は Losers の ${escapeHtml(dropDestMap[m.id])} に落ちます">敗者→${escapeHtml(dropDestMap[m.id])}</span>`;
+      }
+
+      const renderSlot = (slotIdx) => {
+        const actualSlot = actSt.slots[slotIdx];
+        const projSlot = prjSt ? prjSt.slots[slotIdx] : null;
+        const isActual = Boolean(actualSlot && !actualSlot.isBye);
+        const showSlot = isActual ? actualSlot : (bracketShowProjected && projSlot && !projSlot.isBye ? projSlot : null);
+
+        if (!showSlot) {
+          const hint = getSourceHintLabel_(bracket, actualState, m.sources[slotIdx]);
+          return `<div class="bracket-slot is-tbd"><span class="bracket-seed-pill">-</span><span class="bracket-player-name">${escapeHtml(hint)}</span></div>`;
+        }
+
+        const isActualWin = Boolean(isActual && actSt.winner && actSt.winner.id === showSlot.id);
+        const isActualLose = Boolean(isActual && actSt.loser && actSt.loser.id === showSlot.id);
+        const isProjWin = Boolean(
+          bracketShowProjected && !actSt.winner && prjSt && prjSt.winner && prjSt.winner.id === showSlot.id
+        );
+        const isHl = Boolean(bracketHighlightId && showSlot.id === bracketHighlightId);
 
         const cls = ["bracket-slot"];
-        if (canClick) cls.push("clickable");
-        if (isWin) cls.push("is-winner");
-        if (isLose) cls.push("is-loser");
+        if (canClick && isActual) cls.push("clickable");
+        if (!isActual) cls.push("is-projected");
+        if (isActualWin) cls.push("is-winner");
+        if (isActualLose) cls.push("is-loser");
+        if (isProjWin) cls.push("is-proj-winner");
         if (isHl) cls.push("is-hl-player");
 
-        const winMark = isWin ? `<span class="bracket-win-mark">${isByeMatch ? "PASS" : "WIN"}</span>` : "";
-        const clickAttr = canClick
-          ? `onclick="pickBracketWinner('${escapeHtml(m.id)}', '${escapeHtml(slot.id)}')"`
+        let rightBadge = "";
+        if (isActualWin) {
+          rightBadge = `<span class="bracket-win-mark">WIN</span>`;
+        } else if (isProjWin) {
+          rightBadge = `<span class="bracket-proj-mark">PROJ</span>`;
+        }
+
+        const clickAttr = (canClick && isActual)
+          ? `onclick="pickBracketWinner('${escapeHtml(m.id)}', '${escapeHtml(showSlot.id)}')"`
           : "";
+        const titleText = isActual
+          ? `${showSlot.name} (Seed #${showSlot.seed})`
+          : `[Projected] ${showSlot.name} (Seed #${showSlot.seed})`;
 
         return `
-          <button type="button" class="${cls.join(" ")}" ${clickAttr} title="${escapeHtml(slot.name)} (Seed #${slot.seed})">
-            <span class="bracket-seed-pill">${slot.seed}</span>
-            <span class="bracket-player-name">${escapeHtml(slot.name)}</span>
-            ${winMark}
+          <button type="button" class="${cls.join(" ")}" ${clickAttr} title="${escapeHtml(titleText)}">
+            <span class="bracket-seed-pill">${showSlot.seed}</span>
+            <span class="bracket-player-name">${escapeHtml(showSlot.name)}</span>
+            ${rightBadge}
           </button>
         `;
       };
 
       const cardCls = ["bracket-match-card"];
-      if (isByeMatch) cardCls.push("is-bye-match");
       if (isHighlighted) cardCls.push("is-highlighted");
 
       return `
-        <div class="${cardCls.join(" ")}">
+        <div class="${cardCls.join(" ")}" style="left:${pos.x}px; top:${pos.y}px; width:${cardW}px; height:${cardH}px;">
           <div class="bracket-match-meta">
             <span>${escapeHtml(m.label)}</span>
-            ${upsetHtml}
+            ${rightMetaHtml}
           </div>
-          ${renderSlot(s0)}
-          ${renderSlot(s1)}
+          ${renderSlot(0)}
+          ${renderSlot(1)}
         </div>
       `;
     }
@@ -3940,13 +4326,14 @@
       const hlSelect = document.getElementById("bracketHighlightSelect");
       if (!canvas) return;
 
+      updateShowProjectedButtonUI_();
+
       if (!gList || gList.length < 2) {
         canvas.innerHTML = `<div style="text-align:center; padding:36px; color:var(--text-muted); font-weight:700;">ブラケットを生成するには2名以上の参加者が必要です。</div>`;
         if (champSlot) champSlot.innerHTML = "";
         return;
       }
 
-      // 選手ハイライト用プルダウンを最新 gList に同期
       if (hlSelect) {
         const prevVal = bracketHighlightId;
         let optHtml = `<option value="">🔎 選手ルートを強調...</option>`;
@@ -3959,92 +4346,73 @@
 
       const bracket = buildDoubleElimBracket_(gList);
       const picks = bracketWinnersByMode[currentMode];
-      const { state, champion } = solveBracketState_(bracket, picks);
-      lastSolvedBracket = { bracket, state };
+      const actualSolved = solveBracketState_(bracket, picks, false);
+      const projSolved = bracketShowProjected
+        ? solveBracketState_(bracket, { ...picks }, true)
+        : null;
+
+      lastSolvedBracket = { bracket, state: actualSolved.state };
+      const dropDestMap = buildWinnersDropDestMap_(bracket, actualSolved.state);
 
       const byeCount = bracket.bracketSize - bracket.playerCount;
       if (metaInfo) {
-        metaInfo.textContent = `Double Elimination（枠: ${bracket.bracketSize} / 参加: ${bracket.playerCount}名 / BYE: ${byeCount}）`;
+        metaInfo.textContent = `Double Elimination（枠: ${bracket.bracketSize} / 参加: ${bracket.playerCount}名 / BYE: ${byeCount} ※非表示）`;
       }
+
       if (champSlot) {
-        champSlot.innerHTML = champion
-          ? `<div class="bracket-champion-banner">🏆 想定優勝: #${champion.seed} ${escapeHtml(champion.name)}</div>`
-          : "";
+        if (actualSolved.champion) {
+          champSlot.innerHTML = `<div class="bracket-champion-banner">🏆 優勝: #${actualSolved.champion.seed} ${escapeHtml(actualSolved.champion.name)}</div>`;
+        } else if (bracketShowProjected && projSolved && projSolved.champion) {
+          champSlot.innerHTML = `<div class="bracket-champion-banner is-proj">🔮 想定優勝 (Projected): #${projSolved.champion.seed} ${escapeHtml(projSolved.champion.name)}</div>`;
+        } else {
+          champSlot.innerHTML = "";
+        }
       }
 
       let html = "";
 
       // Winners + Grand Finals セクション
       if (bracketSectionFilter === "all" || bracketSectionFilter === "winners") {
-        let wColsHtml = bracket.winnersRounds.map(r => {
-          const cards = r.matches.map(m => renderBracketMatchCardHtml_(m, state[m.id])).join("");
-          return `
-            <div class="bracket-round-col">
-              <div class="bracket-round-header">${escapeHtml(r.name)}</div>
-              <div class="bracket-matches-col">${cards}</div>
-            </div>
-          `;
-        }).join("");
-
-        // Grand Finals 列を Winners 右端に連結
+        const wColumns = bracket.winnersRounds.map(r => ({
+          name: r.name,
+          isStationTarget: false,
+          matches: r.matches
+        }));
         if (bracket.gfMatches.length > 0) {
-          const gf1 = bracket.gfMatches[0];
-          const gf2 = bracket.gfMatches[1];
-          const gf1St = state[gf1.id];
-          const gf2St = state[gf2.id];
-          const showReset = Boolean(gf2St && gf2St.slots[0] && gf2St.slots[1]);
-
-          wColsHtml += `
-            <div class="bracket-round-col">
-              <div class="bracket-round-header" style="border-color: var(--accent-main); background: var(--accent-soft); color: var(--accent-deep);">
-                🏆 Grand Finals
-              </div>
-              <div class="bracket-matches-col">
-                ${renderBracketMatchCardHtml_(gf1, gf1St)}
-                ${showReset ? renderBracketMatchCardHtml_(gf2, gf2St) : ""}
-              </div>
-            </div>
-          `;
+          wColumns.push({ name: "🏆 Grand Finals", isStationTarget: true, matches: [bracket.gfMatches[0]] });
+          wColumns.push({ name: "🏆 GF Reset", isStationTarget: true, matches: [bracket.gfMatches[1]] });
         }
-
+        const wInner = renderBracketSectionCanvasHtml_(
+          bracket, actualSolved.state, projSolved ? projSolved.state : null, wColumns, dropDestMap
+        );
         html += `
           <div class="bracket-section">
             <div class="bracket-section-header">
               <span>🟦 Winners Bracket &amp; Grand Finals</span>
-              <span class="bracket-section-badge">全 ${bracket.winnersRounds.length} ラウンド</span>
+              <span class="bracket-section-badge">BYE非表示 / コネクタ連動</span>
             </div>
-            <div class="bracket-scroll-area">
-              <div class="bracket-rounds-row">${wColsHtml}</div>
-            </div>
+            <div class="bracket-scroll-area">${wInner}</div>
           </div>
         `;
       }
 
       // Losers セクション
       if (bracket.losersRounds.length > 0 && (bracketSectionFilter === "all" || bracketSectionFilter === "losers")) {
-        const lColsHtml = bracket.losersRounds.map(r => {
-          const cards = r.matches.map(m => renderBracketMatchCardHtml_(m, state[m.id])).join("");
-          const stBadge = r.isStationTarget ? `<span class="bracket-station-tag">🎛️ Station対象</span>` : "";
-          return `
-            <div class="bracket-round-col">
-              <div class="bracket-round-header ${r.isStationTarget ? "station-target" : ""}">
-                <span>${escapeHtml(r.name)}</span>
-                ${stBadge}
-              </div>
-              <div class="bracket-matches-col">${cards}</div>
-            </div>
-          `;
-        }).join("");
-
+        const lColumns = bracket.losersRounds.map(r => ({
+          name: r.name,
+          isStationTarget: r.isStationTarget,
+          matches: r.matches
+        }));
+        const lInner = renderBracketSectionCanvasHtml_(
+          bracket, actualSolved.state, projSolved ? projSolved.state : null, lColumns, dropDestMap
+        );
         html += `
           <div class="bracket-section">
             <div class="bracket-section-header">
               <span>🟥 Losers Bracket</span>
-              <span class="bracket-section-badge">全 ${bracket.losersRounds.length} ラウンド</span>
+              <span class="bracket-section-badge">start.gg 4サイクル再戦回避準拠</span>
             </div>
-            <div class="bracket-scroll-area">
-              <div class="bracket-rounds-row">${lColsHtml}</div>
-            </div>
+            <div class="bracket-scroll-area">${lInner}</div>
           </div>
         `;
       }
