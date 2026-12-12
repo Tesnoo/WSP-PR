@@ -1,0 +1,4068 @@
+<!DOCTYPE html>
+<html lang="ja" data-mode="mtpr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WSP Power Ranking | MTPR &amp; CTPR</title>
+
+  <!-- Discord / SNS 埋め込み（OGP）設定 -->
+  <meta property="og:site_name" content="Weekly Smash Party">
+  <meta property="og:title" content="WSP Power Ranking｜MTPR &amp; CTPR">
+  <meta property="og:description" content="Weekly Smash Party（スマパ）の公式パワーランキング。SPECIAL 1on1（MTPR）＆カジュアルトーナメント（CTPR）の戦績・順位変動・シード管理を統合表示。">
+  <meta property="og:url" content="https://tesnoo.github.io/WSP-PR/">
+  <meta property="og:image" content="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ja_JP">
+  <!-- Discord 埋め込み左ライン色：赤(#CC0A38) × 青(#0A46C9) の中間色 -->
+  <meta name="theme-color" content="#6B2881">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="WSP Power Ranking｜MTPR &amp; CTPR">
+  <meta name="twitter:description" content="Weekly Smash Party（スマパ）の公式パワーランキング（MTPR / CTPR 統合版）">
+  <meta name="twitter:image" content="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png">
+  <link rel="icon" href="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png">
+
+  <!-- フォント統一: Noto Sans CJK JP (Web版 Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- テーマ＆初期タブの即時適用（チラつき防止） -->
+  <script>
+    (function() {
+      try {
+        const savedTheme = localStorage.getItem('wsp_unified_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const tab = (params.get('tab') || '').toLowerCase();
+        if (tab === 'ctpr' || tab === 'casual') {
+          document.documentElement.setAttribute('data-mode', 'ctpr');
+        } else {
+          document.documentElement.setAttribute('data-mode', 'mtpr');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* =========================================================
+       カラー変数：白基調 × Red Bull Blue (MTPR) / Red (CTPR)
+       ========================================================= */
+    :root {
+      --bg-page: #F3F6FB;
+      --bg-surface: #FFFFFF;
+      --bg-input: #F1F5F9;
+      --bg-hover: #F8FAFF;
+      --text-high: #0B152E;
+      --text-main: #334155;
+      --text-muted: #64748B;
+      --border-color: #DCE3F0;
+      --card-shadow: 0 4px 16px rgba(11, 21, 46, 0.06);
+      --card-shadow-hover: 0 10px 26px rgba(11, 21, 46, 0.11);
+      --btn-text: #FFFFFF;
+      --modal-bg: rgba(11, 21, 46, 0.58);
+      --icon-bg: #F1F5F9;
+      --sticky-bg: rgba(243, 246, 251, 0.88);
+
+      /* MTPR (Red Bull Blue) */
+      --accent-deep: #072268;
+      --accent-main: #0B46C8;
+      --accent-bright: #1D63FF;
+      --accent-grad: linear-gradient(135deg, #072268 0%, #0B46C8 55%, #1D63FF 100%);
+      --accent-soft: #EEF4FF;
+      --accent-border: #C5D9FF;
+      --accent-glow: rgba(11, 70, 200, 0.28);
+
+      /* 警告・ステータス */
+      --warn-bg: #FFFBEB;
+      --warn-border: #F59E0B;
+      --warn-text: #B45309;
+      --warn-danger-bg: #FEF2F2;
+      --warn-danger-border: #EF4444;
+      --warn-danger-text: #B91C1C;
+      --warn-info-bg: #EFF6FF;
+      --warn-info-border: #3B82F6;
+      --warn-info-text: #1D4ED8;
+    }
+
+    /* CTPR (Red Bull Red) */
+    :root[data-mode="ctpr"] {
+      --bg-hover: #FFF6F8;
+      --accent-deep: #8C0526;
+      --accent-main: #CC0A38;
+      --accent-bright: #EF1D48;
+      --accent-grad: linear-gradient(135deg, #8C0526 0%, #CC0A38 55%, #EF1D48 100%);
+      --accent-soft: #FFF1F4;
+      --accent-border: #FECDD7;
+      --accent-glow: rgba(204, 10, 56, 0.28);
+    }
+
+    /* ダークモード（MTPR / CTPR 共通ベース） */
+    :root[data-theme="dark"] {
+      --bg-page: #070C1D;
+      --bg-surface: #111930;
+      --bg-input: #0B1124;
+      --bg-hover: #172342;
+      --text-high: #F8FAFC;
+      --text-main: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border-color: #243252;
+      --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      --card-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.48);
+      --modal-bg: rgba(4, 8, 22, 0.82);
+      --icon-bg: rgba(255, 255, 255, 0.06);
+      --sticky-bg: rgba(7, 12, 29, 0.88);
+
+      --accent-deep: #60A5FA;
+      --accent-main: #3B82F6;
+      --accent-bright: #2563EB;
+      --accent-grad: linear-gradient(135deg, #0D328A 0%, #1D5BFF 100%);
+      --accent-soft: rgba(37, 99, 235, 0.16);
+      --accent-border: rgba(96, 165, 250, 0.38);
+      --accent-glow: rgba(37, 99, 235, 0.4);
+
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --warn-border: rgba(251, 191, 36, 0.55);
+      --warn-text: #FBBF24;
+      --warn-danger-bg: rgba(239, 68, 68, 0.15);
+      --warn-danger-border: rgba(248, 113, 113, 0.55);
+      --warn-danger-text: #F87171;
+      --warn-info-bg: rgba(56, 189, 248, 0.15);
+      --warn-info-border: rgba(56, 189, 248, 0.5);
+      --warn-info-text: #38BDF8;
+    }
+
+    :root[data-theme="dark"][data-mode="ctpr"] {
+      --bg-hover: #241428;
+      --accent-deep: #FB7185;
+      --accent-main: #F43F5E;
+      --accent-bright: #E11D48;
+      --accent-grad: linear-gradient(135deg, #9B062B 0%, #EF1D48 100%);
+      --accent-soft: rgba(225, 29, 72, 0.17);
+      --accent-border: rgba(251, 113, 133, 0.4);
+      --accent-glow: rgba(225, 29, 72, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 26px 18px 64px;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    input, button, select, textarea {
+      font-family: inherit;
+    }
+
+    .hidden { display: none !important; }
+
+    .scrollable-x {
+      overflow-x: auto;
+      white-space: nowrap;
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .scrollable-x::-webkit-scrollbar { display: none; }
+
+    /* =========================================================
+       コンテナ＆ヘッダー
+       ========================================================= */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .seeding-container {
+      max-width: 1180px;
+    }
+
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      object-fit: contain;
+      background: #FFFFFF;
+      padding: 4px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.2px;
+      color: var(--text-high);
+      line-height: 1.15;
+    }
+
+    .mode-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 24px;
+      padding: 0 11px 1.5px;
+      line-height: 1;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px var(--accent-glow);
+      transition: background 0.3s ease;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ライト / ダーク切替トグルスイッチ（ノブと太陽・月SVGを完全同心円配置） */
+    .theme-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 64px;
+      height: 34px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .theme-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .theme-switch-track {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow), inset 0 1px 3px rgba(11, 21, 46, 0.08);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+    .theme-switch:hover .theme-switch-track {
+      border-color: var(--accent-main);
+    }
+    .theme-switch-icon {
+      position: absolute;
+      top: 50%;
+      width: 15px;
+      height: 15px;
+      z-index: 2;
+      transition: color 0.25s ease, opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .theme-switch-icon.sun {
+      left: 16px;
+      transform: translate(-50%, -50%);
+      color: #FFFFFF;
+    }
+    .theme-switch-icon.moon {
+      right: 16px;
+      transform: translate(50%, -50%);
+      color: var(--text-muted);
+      opacity: 0.7;
+    }
+    .theme-switch input:checked + .theme-switch-track .theme-switch-icon.sun {
+      color: var(--text-muted);
+      opacity: 0.65;
+    }
+    .theme-switch input:checked + .theme-switch-track .theme-switch-icon.moon {
+      color: #FFFFFF;
+      opacity: 1;
+    }
+    .theme-switch-knob {
+      position: absolute;
+      top: 50%;
+      left: 3px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      box-shadow: 0 2px 7px var(--accent-glow);
+      transform: translate(0, -50%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease;
+      z-index: 1;
+    }
+    .theme-switch input:checked + .theme-switch-track .theme-switch-knob {
+      transform: translate(30px, -50%);
+    }
+
+    /* シード設定ボタン（オリジナル白SVG歯車） */
+    .admin-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 38px;
+      background: var(--accent-grad);
+      border: none;
+      color: var(--btn-text);
+      padding: 0 16px;
+      line-height: 1;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px var(--accent-glow);
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .admin-btn span {
+      display: inline-block;
+      transform: translateY(-1px);
+    }
+    .admin-btn .gear-svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      transition: transform 0.35s ease;
+    }
+    .admin-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .admin-btn:hover .gear-svg { transform: rotate(45deg); }
+
+    /* =========================================================
+       MuseDex風 スライド式モード切替タブ
+       ========================================================= */
+    .mode-switcher {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 5px;
+      border-radius: 14px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      box-shadow: inset 0 1px 4px rgba(11, 21, 46, 0.06);
+      margin-bottom: 16px;
+    }
+
+    .mode-tab-slider {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 5px;
+      width: calc(50% - 5px);
+      border-radius: 10px;
+      background: var(--accent-grad);
+      box-shadow: 0 4px 14px var(--accent-glow);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
+      z-index: 1;
+    }
+
+    .mode-switcher[data-active="ctpr"] .mode-tab-slider {
+      transform: translateX(100%);
+    }
+
+    .mode-tab-btn {
+      position: relative;
+      z-index: 2;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      min-height: 44px;
+      padding: 0 14px 1.5px;
+      line-height: 1;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: color 0.22s ease;
+      user-select: none;
+    }
+
+    .mode-tab-btn .tab-sub {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      padding: 0 8px 1.5px;
+      line-height: 1;
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.78;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.14);
+      transition: background 0.22s ease, color 0.22s ease;
+      transform: translateY(0.5px);
+    }
+
+    .mode-tab-btn.active {
+      color: #FFFFFF;
+    }
+    .mode-tab-btn.active .tab-sub {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFFFFF;
+      opacity: 1;
+    }
+
+    /* =========================================================
+       スクロール追従 検索バー（Sticky）
+       ========================================================= */
+    .search-sticky-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 90;
+      margin-bottom: 18px;
+      border-radius: 14px;
+      transition: background-color 0.22s ease, box-shadow 0.22s ease, padding 0.22s ease, border-color 0.22s ease;
+      border: 1px solid transparent;
+    }
+    .search-sticky-bar.is-stuck {
+      background: var(--sticky-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 8px;
+      border-color: var(--border-color);
+      box-shadow: 0 8px 24px rgba(11, 21, 46, 0.14);
+    }
+
+    .search-container {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-wrapper input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px 2px;
+      line-height: 1.2;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-high);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      box-shadow: 0 2px 6px rgba(11, 21, 46, 0.04);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-wrapper input:focus {
+      border-color: var(--accent-main);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 44px;
+      background: var(--accent-grad);
+      border: none;
+      color: #FFFFFF;
+      border-radius: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px var(--accent-glow);
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .search-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .search-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    /* 検索サジェスト */
+    .suggest-list {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--accent-main);
+      border-radius: 12px;
+      list-style: none;
+      padding: 4px 0;
+      margin: 0;
+      max-height: 360px;
+      overflow-y: auto;
+      z-index: 120;
+      box-shadow: 0 12px 30px rgba(11, 21, 46, 0.18);
+    }
+
+    .suggest-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.92rem;
+    }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:hover {
+      background: var(--accent-grad);
+      color: #FFFFFF;
+    }
+    .suggest-rank { font-weight: 800; flex-shrink: 0; font-size: 0.86rem; color: var(--accent-main); }
+    .suggest-item:hover .suggest-rank { color: #FFFFFF; }
+    .suggest-name-wrapper {
+      flex: 1 1 80px;
+      min-width: 80px;
+      overflow: hidden;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .suggest-name { display: inline-block; font-weight: 800; color: var(--text-high); }
+    .suggest-item:hover .suggest-name { color: #FFFFFF; }
+    .match-text { font-weight: 900; color: var(--accent-main); text-decoration: underline; }
+    .suggest-item:hover .match-text { color: #FFFFFF; text-decoration: none; }
+    .suggest-official {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      font-size: 0.68rem;
+      background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
+      color: #0B152E;
+      padding: 0 7px 1px;
+      line-height: 1;
+      border-radius: 999px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .suggest-score {
+      font-weight: 800;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      font-size: 0.84rem;
+      margin-left: auto;
+    }
+    .suggest-item:hover .suggest-score { color: #FFFFFF; }
+
+    /* =========================================================
+       国旗アイコン（すべて日本国旗と同じ 3 : 2 比率に統一）
+       ========================================================= */
+    .flag-icon {
+      display: inline-block;
+      width: 33px;
+      height: 22px;
+      border-radius: 3px;
+      object-fit: cover;
+      object-position: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 3px rgba(11, 21, 46, 0.22);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      vertical-align: middle;
+    }
+    :root[data-theme="dark"] .flag-icon {
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+    .flag-icon.flag-canton-left { object-fit: cover; object-position: left center; }
+    .flag-icon.flag-pad-ch { object-fit: contain; background-color: #D52B1E; }
+    .flag-icon.flag-pad-va { object-fit: contain; background-color: #FFE000; }
+    .flag-icon.flag-pad-np { object-fit: contain; background-color: transparent; border-color: transparent; box-shadow: none; }
+    .flag-icon-sm { width: 21px; height: 14px; border-radius: 2px; }
+
+    /* =========================================================
+       順位変動バッジ（▲ +N / ▼ -N / ±0、初出場は非表示）
+       ========================================================= */
+    .rank-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 8px 0;
+      flex-wrap: wrap;
+    }
+    .rank-text {
+      color: var(--accent-main);
+      font-size: 1.45rem;
+      font-weight: 900;
+      margin: 0;
+      line-height: 1.05;
+      letter-spacing: -0.3px;
+    }
+    .rank-delta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      height: 22px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 0 9px 1.5px;
+      border-radius: 999px;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .rank-delta-up {
+      color: #15803D;
+      background: #DCFCE7;
+      border: 1px solid #86EFAC;
+    }
+    .rank-delta-down {
+      color: #B91C1C;
+      background: #FEE2E2;
+      border: 1px solid #FCA5A5;
+    }
+    .rank-delta-same {
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+    }
+    :root[data-theme="dark"] .rank-delta-up { color: #4ADE80; background: rgba(34, 197, 94, 0.16); border-color: rgba(74, 222, 128, 0.45); }
+    :root[data-theme="dark"] .rank-delta-down { color: #F87171; background: rgba(239, 68, 68, 0.16); border-color: rgba(248, 113, 113, 0.45); }
+    .rank-delta-sm { height: 18px; font-size: 0.7rem; padding: 0 6px 1px; }
+    .suggest-item:hover .rank-delta { background: rgba(255, 255, 255, 0.2); color: #FFFFFF; border-color: transparent; }
+
+    /* =========================================================
+       ページネーション＆プレイヤーカード（白基調レーシングスタイル）
+       ========================================================= */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .page-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      height: 36px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0 12px 1.5px;
+      line-height: 1;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      transition: all 0.18s;
+    }
+    .page-btn:hover:not(:disabled):not(.active) {
+      border-color: var(--accent-main);
+      color: var(--accent-main);
+    }
+    .page-btn.active {
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 3px 10px var(--accent-glow);
+    }
+    .page-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .player-card {
+      position: relative;
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--accent-main);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      background: var(--bg-surface);
+      box-shadow: var(--card-shadow);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.22s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .player-card:hover {
+      background: var(--bg-hover);
+      box-shadow: var(--card-shadow-hover);
+      transform: translateY(-1px);
+    }
+
+    .caution-card {
+      box-shadow: 0 0 0 2.5px #F59E0B, var(--card-shadow);
+    }
+    .caution-card:hover {
+      box-shadow: 0 0 0 2.5px #F59E0B, var(--card-shadow-hover);
+    }
+    .caution-badge {
+      position: absolute;
+      top: -12px;
+      right: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 24px;
+      background: #FACC15;
+      color: #0B152E;
+      padding: 0 11px 1.5px;
+      line-height: 1;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 3px 8px rgba(11, 21, 46, 0.2);
+      z-index: 5;
+    }
+
+    .card-main-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+      width: 100%;
+    }
+    .card-left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .name-char-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+    .name-text {
+      color: var(--text-high);
+      font-size: clamp(1.25rem, 4.5vw, 1.85rem);
+      font-weight: 900;
+      margin: 0;
+      white-space: nowrap;
+      letter-spacing: -0.2px;
+      line-height: 1.15;
+    }
+
+    .char-icon-group {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      background: var(--icon-bg);
+      padding: 4px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+    .char-icon {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
+
+    .official-rank-badge {
+      background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%);
+      color: #0B152E;
+      height: 26px;
+      padding: 0 10px 1.5px;
+      line-height: 1;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.25);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      text-align: right;
+      padding: 6px 12px 7px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      flex-shrink: 0;
+    }
+    .score-label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--accent-main);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+    .score-text {
+      color: var(--accent-deep);
+      font-size: 1.75rem;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+
+    /* リンク行：start.gg / Supermajor を横幅 26px で統一 */
+    .links-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .startgg-link, .supermajor-link {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      flex-shrink: 0;
+    }
+    .startgg-icon,
+    .supermajor-icon {
+      width: 26px;
+      height: auto;
+      display: block;
+      border-radius: 5px;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+      opacity: 0.92;
+    }
+    .startgg-icon:hover,
+    .supermajor-icon:hover {
+      transform: scale(1.1);
+      opacity: 1;
+    }
+
+    .disc-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 28px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 0 9px 1.5px;
+      line-height: 1;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      position: relative;
+      z-index: 2;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .disc-chip:hover {
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    /* 履歴カード */
+    .history-wrapper { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-color); }
+    .player-card.expanded .history-wrapper { display: block; }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+    }
+    .history-card {
+      border: 1px solid var(--accent-border);
+      border-top: 3px solid var(--accent-main);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--accent-soft);
+      display: flex;
+      flex-direction: column;
+    }
+    .history-event { color: var(--text-high); font-size: 1.18rem; font-weight: 900; margin-bottom: 2px; }
+    .history-date { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 12px; }
+    .history-place { color: var(--accent-deep); font-size: 1.7rem; font-weight: 900; text-align: center; margin-top: auto; }
+
+    #loading {
+      text-align: center;
+      color: var(--accent-main);
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 48px 0;
+      line-height: 1.7;
+    }
+
+    /* =========================================================
+       シーディング画面（PC・タブレット向けワイドUI）
+       ========================================================= */
+    .seeding-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .seeding-header-bar h1 {
+      color: var(--text-high);
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-high);
+      padding: 0 16px 1.5px;
+      line-height: 1;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: var(--card-shadow);
+    }
+    .back-btn:hover { border-color: var(--accent-main); color: var(--accent-main); }
+
+    .seed-input-group {
+      background: var(--bg-surface);
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      margin-bottom: 18px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .seed-input-group input {
+      flex: 1;
+      height: 44px;
+      padding: 0 14px 2px;
+      line-height: 1.2;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-high);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .seed-input-group input:focus { border-color: var(--accent-main); }
+    .seed-input-group button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      padding: 0 24px 1.5px;
+      line-height: 1;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px var(--accent-glow);
+    }
+
+    .seeding-dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      margin-bottom: 18px;
+      align-items: stretch;
+    }
+    .seeding-dashboard-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .seeding-action-card {
+      background: var(--bg-surface);
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .seeding-event-title {
+      color: var(--accent-deep);
+      font-size: 1.22rem;
+      font-weight: 900;
+      margin: 0;
+    }
+    .seeding-summary-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+    }
+    .summary-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 26px;
+      padding: 0 10px 1.5px;
+      line-height: 1;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      font-weight: 700;
+      color: var(--text-high);
+    }
+    .summary-pill.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+
+    .reflect-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 46px;
+      padding: 0 18px 1.5px;
+      line-height: 1;
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+    .reflect-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .seed-sub-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .reset-order-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      background: transparent;
+      border: 1px solid var(--accent-border);
+      color: var(--accent-main);
+      padding: 0 12px 1.5px;
+      line-height: 1;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .reset-order-btn:hover { background: var(--accent-soft); }
+
+    /* Station パネル（MTPR専用） */
+    .station-panel {
+      background: var(--bg-surface);
+      padding: 20px;
+      border-radius: 14px;
+      border: 1.5px solid var(--accent-border);
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .station-panel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .station-panel-title { color: var(--accent-deep); font-weight: 800; font-size: 1rem; }
+    .station-panel-desc { color: var(--text-muted); font-size: 0.82rem; margin-top: 3px; }
+    .station-panel-right { display: flex; align-items: center; gap: 12px; }
+
+    .station-switch { position: relative; display: inline-block; width: 52px; height: 28px; flex-shrink: 0; }
+    .station-switch input { opacity: 0; width: 0; height: 0; }
+    .station-slider {
+      position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+      background-color: var(--bg-input); border: 2px solid var(--border-color);
+      transition: 0.25s; border-radius: 30px;
+    }
+    .station-slider:before {
+      position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+      background-color: var(--text-muted); transition: 0.25s; border-radius: 50%;
+    }
+    .station-switch input:checked + .station-slider { background: var(--accent-grad); border-color: transparent; }
+    .station-switch input:checked + .station-slider:before { transform: translateX(24px); background-color: #FFFFFF; }
+
+    .station-now-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 34px; padding: 0 14px 1.5px; line-height: 1;
+      background: var(--accent-grad); color: #FFFFFF;
+      border: none; border-radius: 8px; font-weight: 800; font-size: 0.85rem; cursor: pointer; white-space: nowrap;
+    }
+    .station-now-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .station-status-bar {
+      display: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.5;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+    }
+    .station-status-bar.watching { display: block; border-color: #F59E0B; color: var(--warn-text); background: var(--warn-bg); }
+    .station-status-bar.completed { display: block; border-color: #22C55E; color: #15803D; background: #F0FDF4; }
+    :root[data-theme="dark"] .station-status-bar.completed { color: #4ADE80; background: rgba(34, 197, 94, 0.14); }
+    .station-status-bar.expired { display: block; color: var(--text-muted); }
+
+    .station-status-sub { display: block; font-size: 0.78rem; font-weight: 500; opacity: 0.9; margin-top: 4px; }
+    .station-chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .station-detail-chip {
+      display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px 1.5px; line-height: 1; border-radius: 6px;
+      font-size: 0.76rem; font-weight: 700; background: var(--bg-surface); border: 1px solid var(--border-color);
+      color: var(--text-high);
+    }
+    .station-chip-round { color: var(--text-muted); font-weight: 600; }
+    .station-chip-num { color: var(--accent-main); }
+
+    .pulse-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #F59E0B;
+      margin-right: 6px; vertical-align: middle; animation: stationPulse 1.4s infinite;
+    }
+    @keyframes stationPulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+
+    /* シードテーブル */
+    .seed-table-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      overflow-x: auto;
+    }
+    .seed-table { width: 100%; border-collapse: collapse; min-width: 860px; }
+    .seed-table th {
+      text-align: left; color: var(--text-muted); font-size: 0.84rem; font-weight: 800;
+      padding: 13px 12px; border-bottom: 1px solid var(--border-color); background: var(--bg-input); white-space: nowrap;
+    }
+    .seed-table td {
+      padding: 11px 12px; font-size: 0.92rem; border-bottom: 1px solid var(--border-color); vertical-align: middle;
+    }
+    .seed-row { cursor: grab; transition: background-color 0.15s; }
+    .seed-row:hover { background-color: var(--bg-hover); }
+    .seed-row.dragging { opacity: 0.45; }
+    .seed-row.drag-over { border-top: 2px solid var(--accent-main); }
+    .seed-row.has-warning { background-color: rgba(245, 158, 11, 0.06); }
+    .seed-num-cell { text-align: center; font-weight: 900; color: var(--accent-main); white-space: nowrap; }
+    .drag-handle { color: var(--text-muted); margin-right: 6px; user-select: none; }
+    .seed-player-cell { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .player-link { color: var(--text-high); text-decoration: none; font-weight: 800; }
+    .player-link:hover { color: var(--accent-main); text-decoration: underline; }
+    .champ-badge { display: inline-flex; align-items: center; height: 22px; background: var(--accent-grad); color: #FFFFFF; padding: 0 8px 1.5px; line-height: 1; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .seed-rank-badge { display: inline-flex; align-items: center; height: 22px; background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%); color: #0B152E; padding: 0 8px 1.5px; line-height: 1; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .seed-warning-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .seed-warn-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 1.5px; line-height: 1; border-radius: 6px; font-size: 0.75rem; font-weight: 800; border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-text); }
+    .seed-warn-chip.warn-rank { border-color: var(--warn-danger-border); background: var(--warn-danger-bg); color: var(--warn-danger-text); }
+    .seed-warn-chip.warn-first { border-color: var(--warn-info-border); background: var(--warn-info-bg); color: var(--warn-info-text); }
+    .seed-warn-empty { color: var(--text-muted); opacity: 0.45; }
+    .seed-half-divider td {
+      background: var(--accent-soft); color: var(--accent-deep); font-size: 0.78rem; font-weight: 800;
+      text-align: center; padding: 6px 12px; border-top: 1px dashed var(--accent-main); border-bottom: 1px dashed var(--accent-main);
+    }
+
+    /* =========================================================
+       🏆 ブラケットシミュレーション（シーディング画面内確認用）
+       ========================================================= */
+    .seeding-container.bracket-wide {
+      max-width: 1440px;
+    }
+
+    .seeding-subview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .subview-tabs {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      gap: 4px;
+    }
+
+    .subview-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 16px 1.5px;
+      line-height: 1;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .subview-tab-btn.active {
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px var(--accent-glow);
+    }
+
+    .bracket-toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .bracket-toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bracket-action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 14px 1.5px;
+      line-height: 1;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-high);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .bracket-action-btn:hover {
+      border-color: var(--accent-main);
+      color: var(--accent-main);
+    }
+    .bracket-action-btn.primary {
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: 0 3px 10px var(--accent-glow);
+    }
+    .bracket-action-btn.primary:hover { opacity: 0.92; color: #FFFFFF; }
+    .bracket-action-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-main);
+      color: var(--accent-deep);
+    }
+
+    .bracket-select {
+      height: 36px;
+      padding: 0 12px 1px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-high);
+      font-size: 0.84rem;
+      font-weight: 700;
+      outline: none;
+      max-width: 240px;
+    }
+    .bracket-select:focus { border-color: var(--accent-main); }
+
+    .bracket-hint-bar {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bracket-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .bracket-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: var(--text-high);
+    }
+    .bracket-section-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 9px 1px;
+      line-height: 1;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-deep);
+    }
+
+    .bracket-scroll-area {
+      overflow-x: auto;
+      padding: 18px 16px 20px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .bracket-rounds-row {
+      display: flex;
+      align-items: stretch;
+      gap: 20px;
+      min-width: max-content;
+    }
+
+    .bracket-round-col {
+      width: 236px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bracket-round-header {
+      text-align: center;
+      padding: 7px 10px 8px;
+      border-radius: 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      margin-bottom: 14px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--text-high);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .bracket-round-header.station-target {
+      border-color: var(--accent-main);
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+    }
+    .bracket-station-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      padding: 0 6px 1px;
+      line-height: 1;
+      border-radius: 999px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      background: var(--accent-grad);
+      color: #FFFFFF;
+    }
+
+    .bracket-matches-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 12px;
+    }
+
+    .bracket-match-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(11, 21, 46, 0.05);
+      transition: border-color 0.18s, box-shadow 0.18s, opacity 0.18s;
+    }
+    .bracket-match-card.is-bye-match {
+      opacity: 0.68;
+      border-style: dashed;
+    }
+    .bracket-match-card.is-highlighted {
+      border-color: #F59E0B;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 4px 14px rgba(11, 21, 46, 0.12);
+    }
+
+    .bracket-match-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 9px;
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .bracket-upset-tag {
+      color: #EF4444;
+      font-weight: 900;
+    }
+
+    .bracket-slot {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 9px;
+      min-height: 34px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-high);
+      background: transparent;
+      border: none;
+      width: 100%;
+      text-align: left;
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .bracket-slot + .bracket-slot {
+      border-top: 1px solid var(--border-color);
+    }
+    .bracket-slot.clickable {
+      cursor: pointer;
+    }
+    .bracket-slot.clickable:hover {
+      background: var(--accent-soft);
+    }
+    .bracket-slot.is-winner {
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      font-weight: 900;
+    }
+    .bracket-slot.is-loser {
+      opacity: 0.52;
+      text-decoration: line-through;
+    }
+    .bracket-slot.is-tbd {
+      color: var(--text-muted);
+      font-weight: 500;
+      font-style: italic;
+    }
+    .bracket-slot.is-bye {
+      color: var(--text-muted);
+      font-weight: 600;
+      opacity: 0.65;
+    }
+    .bracket-slot.is-hl-player {
+      background: rgba(250, 204, 21, 0.22);
+    }
+
+    .bracket-seed-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 20px;
+      padding: 0 5px 1px;
+      line-height: 1;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--accent-main);
+      flex-shrink: 0;
+    }
+    .bracket-slot.is-winner .bracket-seed-pill {
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    .bracket-player-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bracket-win-mark {
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: var(--accent-main);
+      flex-shrink: 0;
+    }
+
+    .bracket-champion-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px 8px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #FEF08A 0%, #F59E0B 100%);
+      color: #0B152E;
+      font-weight: 900;
+      font-size: 0.88rem;
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.3);
+    }
+
+    /* =========================================================
+       モーダル＆トースト
+       ========================================================= */
+    .modal-overlay {
+      position: fixed; inset: 0; background: var(--modal-bg);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 2000; padding: 20px; backdrop-filter: blur(4px);
+    }
+    .modal-box {
+      width: 100%; max-width: 440px; background: var(--bg-surface);
+      border: 1px solid var(--border-color); border-top: 4px solid var(--accent-main);
+      border-radius: 16px; padding: 24px; box-shadow: 0 18px 42px rgba(11, 21, 46, 0.28);
+    }
+    .modal-message { color: var(--text-high); font-size: 0.95rem; line-height: 1.65; margin: 0 0 20px; white-space: pre-line; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .modal-btn { display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 18px 1.5px; line-height: 1; border-radius: 9px; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+    .modal-btn-cancel { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+    .modal-btn-ok { background: var(--accent-grad); border: none; color: #FFFFFF; }
+
+    .oauth-modal-title { color: var(--text-high); font-size: 1.15rem; font-weight: 900; margin: 0 0 10px; }
+    .oauth-modal-desc { color: var(--text-main); font-size: 0.88rem; line-height: 1.6; margin: 0 0 14px; }
+    .oauth-condition-box {
+      background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px;
+      padding: 10px 14px; font-size: 0.83rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;
+    }
+    .oauth-condition-box strong { color: var(--accent-main); }
+    .oauth-error-box {
+      background: var(--warn-danger-bg); border: 1px solid var(--warn-danger-border); color: var(--warn-danger-text);
+      border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; line-height: 1.5; white-space: pre-line; margin-bottom: 14px;
+    }
+    .oauth-loading-box { text-align: center; color: var(--accent-main); font-size: 0.92rem; font-weight: 800; padding: 14px 0; }
+    .oauth-login-btn {
+      width: 100%; height: 44px; padding: 0 18px 1.5px; line-height: 1; background: var(--accent-grad); color: #FFFFFF;
+      border: none; border-radius: 10px; font-size: 0.96rem; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+    .oauth-login-btn img { height: 20px; border-radius: 3px; }
+    .oauth-cancel-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 38px; padding: 0 14px 1.5px; line-height: 1; background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); border-radius: 10px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+    .oauth-cancel-btn:hover { border-color: var(--text-muted); color: var(--text-high); }
+
+    /* 認証済みユーザーバッジ＆ログアウトボタン */
+    .auth-user-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .auth-user-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px 1.5px;
+      line-height: 1;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--text-high);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .auth-role-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      padding: 0 7px 1px;
+      line-height: 1;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+    .logout-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0 12px 1.5px;
+      line-height: 1;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .logout-btn:hover {
+      border-color: #EF4444;
+      color: #EF4444;
+    }
+
+    /* トースト通知 */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-surface);
+      color: var(--text-high);
+      border: 1.5px solid var(--accent-main);
+      padding: 11px 22px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 28px rgba(11, 21, 46, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 9999;
+      max-width: 90vw;
+      text-align: center;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       レスポンシブ調整
+       ========================================================= */
+    @media (max-width: 900px) {
+      .seeding-dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 18px 14px 48px; }
+      .brand-logo { width: 46px; height: 46px; border-radius: 12px; }
+      .brand-title { font-size: 1.25rem; }
+      .mode-tab-btn { font-size: 0.84rem; padding: 0 8px 1.5px; gap: 5px; }
+      .pagination { gap: 5px; }
+      .page-btn { min-width: 32px; height: 32px; padding: 0 8px 1.5px; font-size: 0.82rem; }
+      .player-card { padding: 16px; margin-bottom: 14px; }
+      .score-text { font-size: 1.45rem; }
+      .rank-text { font-size: 1.25rem; }
+      .flag-icon { width: 27px; height: 18px; }
+      .char-icon { width: 26px; height: 26px; }
+      .history-grid {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 10px;
+        padding-bottom: 8px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .history-card { flex: 0 0 140px; padding: 12px; }
+      .history-event { font-size: 1.05rem; }
+      .history-date { font-size: 0.75rem; margin-bottom: 10px; }
+      .history-place { font-size: 1.45rem; }
+      .seed-input-group { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- トースト通知 -->
+  <div id="toast"></div>
+
+  <!-- カスタム確認モーダル -->
+  <div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <p id="confirmMessage" class="modal-message"></p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" class="modal-btn modal-btn-cancel">キャンセル</button>
+        <button id="confirmOkBtn" class="modal-btn modal-btn-ok">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- start.gg OAuth2 運営ログインモーダル（1回ログインで MTPR / CTPR 両対応） -->
+  <div id="oauthModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3 class="oauth-modal-title">🔐 運営スタッフ認証（start.gg）</h3>
+      <p class="oauth-modal-desc">
+        シーディング画面は運営スタッフ専用です。1回ログインすると MTPR・CTPR 両方のシーディング画面をタブで行き来できます。
+      </p>
+      <div id="oauthConditionBox" class="oauth-condition-box">
+        最新回の大会ページで <strong>Manager権限以上</strong>（Admin / Manager）を保持している必要があります。
+      </div>
+      <div id="oauthErrorBox" class="oauth-error-box hidden"></div>
+      <div id="oauthLoadingBox" class="oauth-loading-box hidden">⏳ start.gg の権限を確認しています...</div>
+      <div id="oauthActionArea">
+        <button id="oauthLoginBtn" class="oauth-login-btn" onclick="startStartGGOAuthLogin()">
+          <img src="https://i.imgur.com/fd8fScu.png" alt="start.gg" onerror="this.style.display='none'">
+          <span>start.gg でログインして認証する</span>
+        </button>
+        <button class="oauth-cancel-btn" onclick="closeOAuthModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ランキング一覧画面
+       ========================================================= -->
+  <div id="view-ranking" class="container">
+    <header class="top-header">
+      <div class="brand-area">
+        <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Logo" class="brand-logo" onerror="this.style.display='none'">
+        <div class="brand-title-row">
+          <h1 class="brand-title">WSP Power Ranking</h1>
+          <span id="headerModeBadge" class="mode-pill-badge">MTPR</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <label class="theme-switch" title="ライト / ダークモード切替">
+          <input type="checkbox" id="themeToggleCheckbox" onchange="toggleTheme()">
+          <span class="theme-switch-track">
+            <span class="theme-switch-knob"></span>
+            <!-- 太陽 SVG -->
+            <svg class="theme-switch-icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <!-- 月 SVG -->
+            <svg class="theme-switch-icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </span>
+        </label>
+        <button class="admin-btn" onclick="openSeeding()">
+          <!-- オリジナル歯車 SVG -->
+          <svg class="gear-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>シード設定</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MTPR / CTPR 切替タブ -->
+    <div id="rankingModeSwitcher" class="mode-switcher" data-active="mtpr" role="tablist" aria-label="トーナメント切替">
+      <div class="mode-tab-slider" aria-hidden="true"></div>
+      <button id="tabBtnMtpr" class="mode-tab-btn active" role="tab" aria-selected="true" onclick="switchMode('mtpr')">
+        SPECIAL 1on1 <span class="tab-sub">MTPR</span>
+      </button>
+      <button id="tabBtnCtpr" class="mode-tab-btn" role="tab" aria-selected="false" onclick="switchMode('ctpr')">
+        カジュアルトーナメント <span class="tab-sub">CTPR</span>
+      </button>
+    </div>
+
+    <!-- スクロール追従 検索バー -->
+    <div id="searchStickySentinel" style="height:1px; margin-bottom:-1px;"></div>
+    <div id="searchStickyBar" class="search-sticky-bar">
+      <div class="search-container">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="プレイヤー名 または Discriminator で検索..."
+            oninput="handleSearchInput()"
+            onkeydown="if(event.key==='Enter') searchPlayer()"
+            autocomplete="off"
+          >
+          <ul id="suggestList" class="suggest-list hidden"></ul>
+        </div>
+        <button class="search-btn" onclick="searchPlayer()" aria-label="検索" title="検索">
+          <!-- オリジナル白SVG虫眼鏡 -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="pagination" id="pagination-top"></div>
+    <div id="loading">ランキングデータを読み込み中...</div>
+    <div id="ranking-list"></div>
+    <div class="pagination" id="pagination-bottom" style="margin-top: 18px;"></div>
+  </div>
+
+  <!-- =========================================================
+       シーディング画面（MTPR / CTPR 統合・SSO対応）
+       ========================================================= -->
+  <div id="view-seeding" class="container seeding-container hidden">
+    <div class="seeding-header-bar">
+      <button class="back-btn" onclick="showRanking()">↩ ランキングに戻る</button>
+      <h1>
+        <span id="seedingTitleText">MTPR Seeding Tool</span>
+        <span id="seedingModeBadge" class="mode-pill-badge">MTPR</span>
+      </h1>
+      <div id="seedAuthUserArea" class="auth-user-area"></div>
+    </div>
+
+    <!-- シーディング画面内でもタブ切替可能 -->
+    <div id="seedingModeSwitcher" class="mode-switcher" data-active="mtpr" role="tablist" aria-label="シード対象トーナメント切替">
+      <div class="mode-tab-slider" aria-hidden="true"></div>
+      <button id="seedTabBtnMtpr" class="mode-tab-btn active" role="tab" onclick="switchMode('mtpr')">
+        SPECIAL 1on1 <span class="tab-sub">MTPR</span>
+      </button>
+      <button id="seedTabBtnCtpr" class="mode-tab-btn" role="tab" onclick="switchMode('ctpr')">
+        カジュアルトーナメント <span class="tab-sub">CTPR</span>
+      </button>
+    </div>
+
+    <div class="seed-input-group">
+      <input
+        type="text"
+        id="tSlug"
+        placeholder="大会番号 (例: 254)、start.gg URL、または test を入力"
+        onkeydown="if(event.key==='Enter') genSeed()"
+      >
+      <button onclick="genSeed()">シード作成</button>
+    </div>
+
+    <div id="seed-loading" style="display:none; text-align:center; color:var(--accent-main); padding: 20px 0; font-weight:800;">
+      ⏳ 参加者リストと過去実績を読み込み中...
+    </div>
+
+    <div id="resultArea" style="display:none;">
+      <div id="seedingDashboardGrid" class="seeding-dashboard-grid">
+        <div class="seeding-action-card">
+          <div>
+            <h2 id="eventName" class="seeding-event-title"></h2>
+            <div id="seedingSummaryRow" class="seeding-summary-row" style="margin-top: 8px;"></div>
+          </div>
+          <button id="reflectBtn" class="reflect-btn" onclick="reflectSeed()">
+            🚀 start.ggへシードを自動反映する
+          </button>
+          <div class="seed-sub-actions">
+            <button class="reset-order-btn" onclick="resetManualSeedOrder()">
+              🔄 手動並び替えをリセット（スコア順に戻す）
+            </button>
+            <span style="font-size: 0.78rem; color: var(--text-muted);">
+              ※行をドラッグ＆ドロップで手動並び替え可能
+            </span>
+          </div>
+        </div>
+
+        <!-- Station 自動割り振りパネル（MTPRモード時のみ表示） -->
+        <div id="stationPanelBox" class="station-panel">
+          <div class="station-panel-top">
+            <div>
+              <div class="station-panel-title">🎛️ Station自動割り振り（事前予約モード）</div>
+              <div class="station-panel-desc">対象: Losers Top 8 〜 Top 16（ONでIn Progress後に自動実行）</div>
+            </div>
+            <div class="station-panel-right">
+              <label class="station-switch" title="ONにすると開始後に自動割り振りします">
+                <input type="checkbox" id="autoStationToggle" onchange="toggleAutoStation()">
+                <span class="station-slider"></span>
+              </label>
+              <button id="assignStationNowBtn" class="station-now-btn" onclick="assignStationsNow()">
+                ⚡ 今すぐ割り振る
+              </button>
+            </div>
+          </div>
+          <div id="stationStatusBar" class="station-status-bar"></div>
+        </div>
+      </div>
+
+      <!-- シードリスト / ブラケットシミュレーション 切替バー -->
+      <div class="seeding-subview-bar">
+        <div class="subview-tabs" role="tablist" aria-label="シーディング表示切替">
+          <button id="subviewTabList" class="subview-tab-btn active" role="tab" aria-selected="true" onclick="switchSeedingSubView('list')">
+            📋 シードリスト
+          </button>
+          <button id="subviewTabBracket" class="subview-tab-btn" role="tab" aria-selected="false" onclick="switchSeedingSubView('bracket')">
+            🏆 ブラケットシミュレーション
+          </button>
+        </div>
+        <div id="bracketChampionSlot"></div>
+      </div>
+
+      <!-- シードリスト表示エリア -->
+      <div id="seedListView" class="seed-table-wrap">
+        <table class="seed-table">
+          <thead>
+            <tr>
+              <th style="width: 78px; text-align: center;">Seed</th>
+              <th style="width: 28%;">Player</th>
+              <th style="width: 28%;">警告 <span style="font-size:0.74rem; font-weight:normal;">(初期下位半分×要確認)</span></th>
+              <th style="width: 26%;">Result <span style="font-size:0.74rem; font-weight:normal;">(直近3大会)</span></th>
+              <th style="width: 90px; text-align: right;">Score</th>
+            </tr>
+          </thead>
+          <tbody id="seedListBody"></tbody>
+        </table>
+      </div>
+
+      <!-- ブラケットシミュレーション表示エリア -->
+      <div id="bracketSimView" class="hidden">
+        <div class="bracket-toolbar">
+          <div class="bracket-toolbar-group">
+            <button class="bracket-action-btn primary" onclick="autoAdvanceBracketBySeed()">
+              ⚡ シード通り自動進行
+            </button>
+            <button class="bracket-action-btn" onclick="resetBracketSimulation()">
+              🔄 勝敗リセット
+            </button>
+          </div>
+          <div class="bracket-toolbar-group">
+            <button id="brFilterAll" class="bracket-action-btn active" onclick="setBracketSectionFilter('all')">すべて</button>
+            <button id="brFilterW" class="bracket-action-btn" onclick="setBracketSectionFilter('winners')">Winners</button>
+            <button id="brFilterL" class="bracket-action-btn" onclick="setBracketSectionFilter('losers')">Losers</button>
+            <select id="bracketHighlightSelect" class="bracket-select" onchange="setBracketHighlight(this.value)" title="特定選手のルートをハイライト">
+              <option value="">🔎 選手ルートを強調...</option>
+            </select>
+          </div>
+        </div>
+        <div class="bracket-hint-bar">
+          <span>💡 各試合カードの選手名をクリックすると勝敗を進められます（再度クリックで解除）。リスト側のドラッグ＆ドロップ順とリアルタイム連動します。</span>
+          <span id="bracketMetaInfo"></span>
+        </div>
+        <div id="bracketCanvas"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =================================================================
+    // ⚙️ モード別エンドポイント＆設定（案A：既存2本のGASを維持して統合）
+    // =================================================================
+    const MTPR_GAS_URL = "https://script.google.com/macros/s/AKfycby7LcmYBeJ4RwtlUrjLkTcU_NyDCZg1jm9R3HVXdNMJsSE2p6Bh08tn7uIlWygTqFeleQ/exec";
+    const CTPR_GAS_URL = "https://script.google.com/macros/s/AKfycbwyGQVlQngplx7LhNBy30BtNFdaePW6-e8LofsUt_46lf9LZZ0Dw1fr5wTxXI3XduR3lA/exec";
+
+    const MODE_CONFIG = {
+      mtpr: {
+        key: "mtpr",
+        badge: "MTPR",
+        seedingTitle: "MTPR Seeding Tool",
+        gasUrl: MTPR_GAS_URL,
+        themeColor: "#0B3D91",
+        hasStation: true
+      },
+      ctpr: {
+        key: "ctpr",
+        badge: "CTPR",
+        seedingTitle: "CTPR Seeding Tool",
+        gasUrl: CTPR_GAS_URL,
+        themeColor: "#CC0A38",
+        hasStation: false
+      }
+    };
+
+    const FIGHTER_BASE_URL = "https://tesnoo.github.io/WSP-MTPR/fighters";
+    const STARTGG_ICON_URL = "https://i.imgur.com/fd8fScu.png";
+    const SUPERMAJOR_ICON_URL = "https://www.supermajor.gg/app-icon-cropped.png";
+    const CAUTION_IMG = '<img src="https://bizillust.nds-tyo.co.jp/wp-content/uploads/2020/12/other-warning-01-red.png" style="height:1.15em; vertical-align:-0.2em;" alt="注意">';
+
+    const LEFT_CANTON_FLAGS = new Set([
+      "us", "au", "nz", "tw", "gr", "my", "cl", "uy", "lr", "tg",
+      "pr", "ws", "to", "fj", "tv", "ck", "nu", "bm", "ky", "fk",
+      "ms", "pn", "sh", "tc", "vg"
+    ]);
+
+    // 状態管理
+    let currentMode = document.documentElement.getAttribute('data-mode') === 'ctpr' ? 'ctpr' : 'mtpr';
+    const rankingCache = { mtpr: null, ctpr: null };
+    const latestWspByMode = { mtpr: 0, ctpr: 0 };
+    const pageByMode = { mtpr: 1, ctpr: 1 };
+    const itemsPerPage = 50;
+
+    let gId = null;
+    let gList = [];
+    let gEventName = "";
+    let dragSrcIndex = null;
+    let stationPollTimer = null;
+    let toastTimer = null;
+
+    // モード別シードキャッシュ＆先読みリクエスト管理（タブ切替の待ち時間ゼロ化）
+    const seedingCache = { mtpr: null, ctpr: null };
+    const seedingInFlight = { mtpr: null, ctpr: null };
+
+    // ブラケットシミュレーション状態（モード別に勝敗を保持）
+    let seedingSubView = "list"; // "list" | "bracket"
+    const bracketWinnersByMode = { mtpr: {}, ctpr: {} };
+    let bracketSectionFilter = "all"; // "all" | "winners" | "losers"
+    let bracketHighlightId = "";
+    let lastSolvedBracket = null;
+
+    // 統合SSO認証（MTPR GAS を認証プロバイダとして使用）
+    const SEED_SESSION_STORAGE_KEY = "mtpr_seed_session_token";
+    const OAUTH_STATE_STORAGE_KEY  = "mtpr_oauth_state";
+    let seedSessionToken = "";
+    let seedAuthUser = null;
+    let oauthConfigCache = null;
+
+    function getActiveGasUrl() {
+      return MODE_CONFIG[currentMode].gasUrl;
+    }
+    function getAllData() {
+      return rankingCache[currentMode] || [];
+    }
+    function getLatestWspNum() {
+      return latestWspByMode[currentMode] || 0;
+    }
+
+    // =================================================================
+    // 🧩 汎用ユーティリティ
+    // =================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function showConfirmModal(message) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('confirmModal');
+        const msgEl = document.getElementById('confirmMessage');
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        if (!modal || !msgEl || !okBtn || !cancelBtn) { resolve(false); return; }
+        msgEl.textContent = message;
+        modal.classList.remove('hidden');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(result);
+        };
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    function getOrdinal(n) {
+      const s = ["th", "st", "nd", "rd"];
+      const v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+
+    function formatTimeHM(ts) {
+      if (!ts) return "";
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return "";
+      return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+    }
+
+    function copyTextSafely(text) {
+      return new Promise((resolve, reject) => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) { resolve(); return; }
+        } catch (e) {}
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(resolve).catch(reject);
+        } else {
+          reject(new Error("コピー非対応"));
+        }
+      });
+    }
+
+    function copyDisc(event, el) {
+      event.stopPropagation();
+      const text = el.getAttribute('data-disc') || "";
+      if (!text) return;
+      copyTextSafely(text)
+        .then(() => {
+          const originalHtml = el.innerHTML;
+          el.innerHTML = "✅ Copied!";
+          el.style.background = "var(--accent-grad)";
+          el.style.color = "#FFFFFF";
+          el.style.borderColor = "transparent";
+          setTimeout(() => {
+            el.innerHTML = originalHtml;
+            el.style.background = "";
+            el.style.color = "";
+            el.style.borderColor = "";
+          }, 1400);
+        })
+        .catch(() => showToast("コピーに失敗しました"));
+    }
+
+    // テーマ切替（トグルスイッチ）
+    function toggleTheme() {
+      const cb = document.getElementById('themeToggleCheckbox');
+      const next = (cb && cb.checked) ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('wsp_unified_theme', next); } catch (e) {}
+    }
+
+    function syncThemeCheckbox() {
+      const cb = document.getElementById('themeToggleCheckbox');
+      if (cb) {
+        cb.checked = (document.documentElement.getAttribute('data-theme') === 'dark');
+      }
+    }
+
+    // 検索バーのスクロール追従状態監視
+    function setupStickySearchObserver() {
+      const sentinel = document.getElementById('searchStickySentinel');
+      const bar = document.getElementById('searchStickyBar');
+      if (!sentinel || !bar || typeof IntersectionObserver === 'undefined') return;
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          bar.classList.toggle('is-stuck', !entry.isIntersecting);
+        });
+      }, { threshold: 0, rootMargin: "-10px 0px 0px 0px" });
+      obs.observe(sentinel);
+    }
+
+    // =================================================================
+    // 🎨 アイコン・バッジ生成（国旗 / 順位変動 / 全カラーファイター）
+    // =================================================================
+    function buildFlagHtml(countryCode, isSmall) {
+      if (!countryCode || typeof countryCode !== "string") return "";
+      const code = countryCode.trim().toLowerCase();
+      if (!/^[a-z]{2}$/.test(code)) return "";
+
+      const classes = ["flag-icon"];
+      if (isSmall) classes.push("flag-icon-sm");
+      if (code === "ch") classes.push("flag-pad-ch");
+      else if (code === "va") classes.push("flag-pad-va");
+      else if (code === "np") classes.push("flag-pad-np");
+      else if (LEFT_CANTON_FLAGS.has(code)) classes.push("flag-canton-left");
+
+      const upper = code.toUpperCase();
+      return `<img src="https://flagcdn.com/w80/${code}.png" srcset="https://flagcdn.com/w160/${code}.png 2x" alt="${upper}" title="${upper}" class="${classes.join(" ")}" loading="lazy" onerror="this.style.display='none'">`;
+    }
+
+    function buildRankChangeBadge(rankChange, isSmall) {
+      if (rankChange === null || rankChange === undefined || rankChange === "" || isNaN(Number(rankChange))) return "";
+      const delta = Number(rankChange);
+      const smClass = isSmall ? " rank-delta-sm" : "";
+      if (delta > 0) return `<span class="rank-delta rank-delta-up${smClass}" title="前回比 +${delta}位">▲ +${delta}</span>`;
+      if (delta < 0) return `<span class="rank-delta rank-delta-down${smClass}" title="前回比 ${delta}位">▼ ${delta}</span>`;
+      return `<span class="rank-delta rank-delta-same${smClass}" title="前回比 変動なし">±0</span>`;
+    }
+
+    function parseFighterSpec(raw) {
+      if (!raw) return null;
+      const cleaned = String(raw).replace(/★/g, "").trim();
+      if (!cleaned) return null;
+
+      let name = cleaned;
+      let color = 0;
+      const match = cleaned.match(/^(.*):([0-7])$/);
+      if (match) {
+        name = match[1].trim();
+        color = parseInt(match[2], 10);
+      }
+
+      if (!name || name === "Unknown" || name === "Random Character" || name === "NoData" || name === "InvalidID") {
+        return null;
+      }
+      if (name === "Pyra and Mythra") name = "Pyra & Mythra";
+      return { name, color };
+    }
+
+    function getFighterFolderName(charName) {
+      return String(charName || "").trim().replace(/\.+$/, "");
+    }
+
+    function getCharIconCandidates(raw) {
+      const parsed = parseFighterSpec(raw);
+      if (!parsed) return [];
+      const list = [];
+      const pushUnique = (u) => { if (u && !list.includes(u)) list.push(u); };
+
+      const folderName = getFighterFolderName(parsed.name);
+      const encFolder = encodeURIComponent(folderName);
+      const encName = encodeURIComponent(parsed.name);
+
+      pushUnique(`${FIGHTER_BASE_URL}/${encFolder}/${parsed.color}.png`);
+      if (parsed.color !== 0) pushUnique(`${FIGHTER_BASE_URL}/${encFolder}/0.png`);
+      pushUnique(`${FIGHTER_BASE_URL}/${encName}.png`);
+      if (encFolder !== encName) pushUnique(`${FIGHTER_BASE_URL}/${encFolder}.png`);
+      return list;
+    }
+
+    function handleCharIconError(img) {
+      if (!img) return;
+      const idx = parseInt(img.dataset.fbIndex || "0", 10) + 1;
+      let list = [];
+      try { list = JSON.parse(img.dataset.fallbacks || "[]"); } catch (e) {}
+      if (idx < list.length) {
+        img.dataset.fbIndex = String(idx);
+        img.src = list[idx];
+      } else {
+        img.onerror = null;
+        img.style.display = "none";
+      }
+    }
+
+    function buildCharIconHtml(raw) {
+      const parsed = parseFighterSpec(raw);
+      if (!parsed) return "";
+      const candidates = getCharIconCandidates(raw);
+      if (candidates.length === 0) return "";
+      const safeChar = escapeHtml(parsed.name);
+      const safeFallbacks = escapeHtml(JSON.stringify(candidates));
+      return `<img src="${candidates[0]}" class="char-icon" title="${safeChar}" alt="${safeChar}" loading="lazy" data-fb-index="0" data-fallbacks="${safeFallbacks}" onerror="handleCharIconError(this)">`;
+    }
+
+    function getDisplayScore(rawScore) {
+      const list = getAllData();
+      if (list.length === 0) return "0.00";
+      const maxScore = list[0].score;
+      if (rawScore <= 0 || maxScore <= 0) return "0.00";
+      return ((Math.log10(rawScore + 1) / Math.log10(maxScore + 1)) * 100).toFixed(2);
+    }
+
+    function checkLongAbsenceCaution(player) {
+      if (!player || !Array.isArray(player.history) || player.history.length === 0) return false;
+      const lastWsp = parseInt(player.history[0].wsp, 10);
+      if (isNaN(lastWsp) || (getLatestWspNum() - lastWsp < 25)) return false;
+      return player.history.slice(0, 3).some(h => {
+        const pl = (h.calcPlacement !== undefined && h.calcPlacement !== null) ? h.calcPlacement : h.placement;
+        return pl && h.entrants && (pl <= h.entrants / 2);
+      });
+    }
+
+    // =================================================================
+    // 🔀 MTPR / CTPR モード切替
+    // =================================================================
+    function applyModeUI(mode) {
+      const cfg = MODE_CONFIG[mode];
+      document.documentElement.setAttribute('data-mode', mode);
+
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', cfg.themeColor);
+
+      const hBadge = document.getElementById('headerModeBadge');
+      if (hBadge) hBadge.textContent = cfg.badge;
+
+      const sTitle = document.getElementById('seedingTitleText');
+      if (sTitle) sTitle.textContent = cfg.seedingTitle;
+
+      const sBadge = document.getElementById('seedingModeBadge');
+      if (sBadge) sBadge.textContent = cfg.badge;
+
+      ['rankingModeSwitcher', 'seedingModeSwitcher'].forEach(id => {
+        const sw = document.getElementById(id);
+        if (sw) sw.setAttribute('data-active', mode);
+      });
+
+      const isMtpr = mode === 'mtpr';
+      const setTabActive = (id, active) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.toggle('active', active);
+          el.setAttribute('aria-selected', active ? 'true' : 'false');
+        }
+      };
+      setTabActive('tabBtnMtpr', isMtpr);
+      setTabActive('tabBtnCtpr', !isMtpr);
+      setTabActive('seedTabBtnMtpr', isMtpr);
+      setTabActive('seedTabBtnCtpr', !isMtpr);
+
+      // StationパネルはMTPR時のみ表示
+      const stPanel = document.getElementById('stationPanelBox');
+      const dashGrid = document.getElementById('seedingDashboardGrid');
+      if (stPanel && dashGrid) {
+        stPanel.classList.toggle('hidden', !cfg.hasStation);
+        dashGrid.classList.toggle('single-col', !cfg.hasStation);
+      }
+    }
+
+    function syncTabUrlParam_(mode) {
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('code') || url.searchParams.has('error')) return;
+        url.searchParams.set('tab', mode === 'ctpr' ? 'ctpr' : 'mtpr');
+        window.history.replaceState({}, document.title, url.toString());
+      } catch (e) {}
+    }
+
+    function switchMode(nextMode) {
+      if (!MODE_CONFIG[nextMode] || nextMode === currentMode) return;
+      currentMode = nextMode;
+      applyModeUI(currentMode);
+
+      // URLの ?tab=mtpr / ?tab=ctpr を常に明示更新
+      syncTabUrlParam_(currentMode);
+
+      // 検索サジェストをリセット
+      const suggestList = document.getElementById('suggestList');
+      if (suggestList) suggestList.classList.add('hidden');
+
+      // 切替前のStationポーリングを停止
+      stopStationStatusPolling();
+
+      loadRankingForMode(currentMode);
+
+      // シーディング画面表示中なら、キャッシュから即復元（未取得なら自動生成）
+      const seedingView = document.getElementById('view-seeding');
+      if (seedingView && !seedingView.classList.contains('hidden')) {
+        restoreOrFetchSeedingForCurrentMode_();
+      }
+    }
+
+    function loadRankingForMode(mode, options) {
+      const silent = Boolean(options && options.silent);
+      const loadingEl = document.getElementById('loading');
+      const listEl = document.getElementById('ranking-list');
+      const pagTop = document.getElementById('pagination-top');
+      const pagBot = document.getElementById('pagination-bottom');
+
+      if (rankingCache[mode]) {
+        if (!silent && currentMode === mode) {
+          loadingEl.style.display = 'none';
+          renderPage(pageByMode[mode] || 1);
+        }
+        return Promise.resolve(rankingCache[mode]);
+      }
+
+      if (!silent && currentMode === mode) {
+        listEl.innerHTML = '';
+        pagTop.innerHTML = '';
+        pagBot.innerHTML = '';
+        loadingEl.style.display = 'block';
+        loadingEl.innerHTML = `${MODE_CONFIG[mode].badge} ランキングデータを読み込み中...`;
+      }
+
+      return fetch(MODE_CONFIG[mode].gasUrl + "?action=getRanking")
+        .then(res => res.json())
+        .then(data => {
+          if (data.error) throw new Error(data.error);
+          const arr = Array.isArray(data) ? data : [];
+          rankingCache[mode] = arr;
+          latestWspByMode[mode] = arr.length > 0 ? Math.max(...arr.map(p => p.lastWspNum || 0)) : 0;
+
+          if (currentMode === mode) {
+            loadingEl.style.display = 'none';
+            renderPage(pageByMode[mode] || 1);
+            // シーディング画面表示中なら Result列・Score正規化を最新データで再描画
+            const seedingView = document.getElementById('view-seeding');
+            if (seedingView && !seedingView.classList.contains('hidden') && gList.length > 0) {
+              renderSeedTable();
+            }
+          }
+          return arr;
+        })
+        .catch(err => {
+          if (!silent && currentMode === mode) {
+            loadingEl.innerHTML = `<b style="color:#DC2626;">⚠️ ${MODE_CONFIG[mode].badge} データの取得に失敗しました</b><br><span style="font-size:0.86rem; color:var(--text-muted);">${escapeHtml(err.message)}</span>`;
+          }
+          return null;
+        });
+    }
+
+    // =================================================================
+    // 📋 ランキング一覧・検索・ページネーション
+    // =================================================================
+    function toggleCard(element, event) {
+      if (
+        event.target.tagName.toLowerCase() === 'a' ||
+        event.target.closest('.disc-chip') ||
+        event.target.tagName.toLowerCase() === 'img'
+      ) {
+        return;
+      }
+      element.classList.toggle('expanded');
+    }
+
+    function handleSearchInput() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const suggestList = document.getElementById('suggestList');
+      suggestList.innerHTML = '';
+      if (!query) { suggestList.classList.add('hidden'); return; }
+
+      const allData = getAllData();
+      const matched = allData.filter(p =>
+        p.name.toLowerCase().includes(query) || (p.disc && p.disc.toLowerCase().includes(query))
+      ).slice(0, 15);
+
+      if (matched.length === 0) { suggestList.classList.add('hidden'); return; }
+
+      const totalPlayers = allData.length;
+      const escapedRegex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+
+      matched.forEach(p => {
+        const li = document.createElement('li');
+        li.className = 'suggest-item';
+        li.onmousedown = () => selectSuggest(p);
+
+        const highlightedName = escapeHtml(p.name).replace(escapedRegex, '<span class="match-text">$1</span>');
+        const flagHtml = buildFlagHtml(p.country, true);
+        const deltaHtml = buildRankChangeBadge(p.rankChange, true);
+        const badgeHtml = p.officialRank ? `<span class="suggest-official">📊 ${escapeHtml(p.officialRank)}</span>` : '';
+        const formattedScore = getDisplayScore(p.score);
+        const isCaution = checkLongAbsenceCaution(p);
+        const cautionIcon = isCaution
+          ? `<span style="font-size:0.7rem; background:#FACC15; color:#0B152E; padding:1px 4px; border-radius:6px; font-weight:800; display:inline-flex; align-items:center;">${CAUTION_IMG}</span>`
+          : "";
+
+        li.innerHTML = `
+          <span class="suggest-rank">${getOrdinal(p.rank)}/${totalPlayers}</span>
+          ${deltaHtml}
+          <div class="suggest-name-wrapper">
+            ${flagHtml}
+            <span class="suggest-name">${highlightedName}</span>
+            ${cautionIcon}
+          </div>
+          ${badgeHtml}
+          <span class="suggest-score">Score ${formattedScore}</span>
+        `;
+        suggestList.appendChild(li);
+      });
+
+      suggestList.classList.remove('hidden');
+    }
+
+    document.getElementById('searchInput').addEventListener('blur', () => {
+      setTimeout(() => { document.getElementById('suggestList').classList.add('hidden'); }, 150);
+    });
+
+    function selectSuggest(player) {
+      document.getElementById('searchInput').value = player.name;
+      document.getElementById('suggestList').classList.add('hidden');
+      searchPlayer();
+    }
+
+    function searchPlayer() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      document.getElementById('suggestList').classList.add('hidden');
+      if (!query) return;
+
+      const allData = getAllData();
+      const index = allData.findIndex(p =>
+        p.name.toLowerCase().includes(query) || (p.disc && p.disc.toLowerCase().includes(query))
+      );
+
+      if (index !== -1) {
+        const targetPage = Math.floor(index / itemsPerPage) + 1;
+        if (pageByMode[currentMode] !== targetPage) changePage(targetPage);
+        setTimeout(() => {
+          const cards = document.querySelectorAll('.player-card');
+          const indexOnPage = index % itemsPerPage;
+          if (cards[indexOnPage]) {
+            cards[indexOnPage].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            cards[indexOnPage].style.boxShadow = '0 0 0 3px var(--accent-main), var(--card-shadow-hover)';
+            setTimeout(() => { cards[indexOnPage].style.boxShadow = ''; }, 2000);
+          }
+        }, 100);
+      } else {
+        showToast("該当するプレイヤーが見つかりませんでした。");
+      }
+    }
+
+    function renderPage(page) {
+      const allData = getAllData();
+      const container = document.getElementById('ranking-list');
+      container.innerHTML = '';
+
+      const startIndex = (page - 1) * itemsPerPage;
+      const pageData = allData.slice(startIndex, startIndex + itemsPerPage);
+      const maxScore = allData.length > 0 ? allData[0].score : 1;
+
+      if (pageData.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-muted);">ランキングデータがありません。</div>`;
+        renderPaginationControls();
+        return;
+      }
+
+      pageData.forEach(player => {
+        let historyHtml = '';
+        (player.history || []).forEach(h => {
+          if (h.wsp && h.placement) {
+            historyHtml += `
+              <div class="history-card">
+                <div class="history-event">#${escapeHtml(h.wsp)}</div>
+                <div class="history-date">${escapeHtml(h.dateStr || "")}</div>
+                <div class="history-place">${getOrdinal(h.placement)}/${escapeHtml(h.entrants)}</div>
+              </div>
+            `;
+          }
+        });
+
+        const isCaution = checkLongAbsenceCaution(player);
+        let cautionBadgeHtml = '';
+        if (isCaution && player.history && player.history[0]) {
+          const lastEv = player.history[0];
+          cautionBadgeHtml = `<div class="caution-badge">${CAUTION_IMG} 最終出場: #${escapeHtml(lastEv.wsp)} (${escapeHtml(lastEv.dateStr)})</div>`;
+        }
+        const cautionClass = isCaution ? ' caution-card' : '';
+
+        const safeDisc = escapeHtml(player.disc || "");
+        const discSlug = encodeURIComponent((player.disc || "").split('-')[0]);
+        const startGgHtml = `<a href="https://start.gg/user/${discSlug}" target="_blank" rel="noopener" class="startgg-link" title="start.gg Profile">
+          <img src="${STARTGG_ICON_URL}" alt="start.gg" class="startgg-icon" onerror="this.outerHTML='start.gg'">
+        </a>`;
+
+        let supermajorHtml = '';
+        const mainCharBase = String(player.mainChar || "").replace(/★/g, "").split(":")[0].trim();
+        if (player.playerId && mainCharBase !== "InvalidID") {
+          supermajorHtml = `<a href="https://www.supermajor.gg/ultimate/player/${encodeURIComponent(player.name)}?id=S${encodeURIComponent(player.playerId)}" target="_blank" rel="noopener" class="supermajor-link" title="Supermajor Profile">
+            <img src="${SUPERMAJOR_ICON_URL}" alt="Supermajor" class="supermajor-icon" onerror="this.outerHTML='Supermajor'">
+          </a>`;
+        } else {
+          supermajorHtml = `<span class="supermajor-link" title="Supermajorデータなし" style="opacity: 0.28; filter: grayscale(100%); cursor: not-allowed;">
+            <img src="${SUPERMAJOR_ICON_URL}" alt="Supermajor" class="supermajor-icon">
+          </span>`;
+        }
+
+        let charIconsHtml = '';
+        [player.mainChar, player.subChar1, player.subChar2].forEach(cName => {
+          charIconsHtml += buildCharIconHtml(cName);
+        });
+        const charGroupDiv = charIconsHtml ? `<div class="char-icon-group">${charIconsHtml}</div>` : '';
+        const officialRankHtml = player.officialRank
+          ? `<div class="official-rank-badge" title="公式ランキング実績">📊 ${escapeHtml(player.officialRank)}</div>`
+          : '';
+
+        const flagHtml = buildFlagHtml(player.country, false);
+        const rankDeltaHtml = buildRankChangeBadge(player.rankChange, false);
+
+        let displayScore = 0;
+        if (player.score > 0 && maxScore > 0) {
+          displayScore = (Math.log10(player.score + 1) / Math.log10(maxScore + 1)) * 100;
+        }
+        const formattedScore = displayScore.toFixed(2);
+
+        const card = document.createElement('div');
+        card.className = 'player-card' + cautionClass;
+        card.setAttribute('onclick', 'toggleCard(this, event)');
+        card.innerHTML = `
+          ${cautionBadgeHtml}
+          <div class="rank-row">
+            <div class="rank-text">${getOrdinal(player.rank)}</div>
+            ${rankDeltaHtml}
+          </div>
+          <div class="card-main-row">
+            <div class="card-left-col">
+              <div class="name-char-container scrollable-x">
+                ${flagHtml}
+                <h2 class="name-text">${escapeHtml(player.name)}</h2>
+                ${charGroupDiv}
+              </div>
+              <div class="scrollable-x">${officialRankHtml}</div>
+            </div>
+            <div class="score-box">
+              <div class="score-label">Score</div>
+              <div class="score-text">${formattedScore}</div>
+            </div>
+          </div>
+          <div class="links-row">
+            ${startGgHtml}
+            ${supermajorHtml}
+            <div class="disc-chip" data-disc="${safeDisc}" onclick="copyDisc(event, this)" title="クリックしてコピー">📄 ${safeDisc}</div>
+          </div>
+          <div class="history-wrapper">
+            <div class="history-grid">${historyHtml}</div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      renderPaginationControls();
+    }
+
+    function renderPaginationControls() {
+      const allData = getAllData();
+      const curPage = pageByMode[currentMode] || 1;
+      const totalPages = Math.max(1, Math.ceil(allData.length / itemsPerPage));
+      let html = `<button class="page-btn" onclick="changePageWithScroll(${curPage - 1})" ${curPage === 1 ? 'disabled' : ''}>&lt; Prev</button>`;
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= curPage - 2 && i <= curPage + 2)) {
+          html += `<button class="page-btn ${i === curPage ? 'active' : ''}" onclick="changePageWithScroll(${i})">${i}</button>`;
+        } else if (i === curPage - 3 || i === curPage + 3) {
+          html += `<span style="color:var(--text-muted); padding:0 4px;">...</span>`;
+        }
+      }
+      html += `<button class="page-btn" onclick="changePageWithScroll(${curPage + 1})" ${curPage === totalPages ? 'disabled' : ''}>Next &gt;</button>`;
+      document.getElementById('pagination-top').innerHTML = html;
+      document.getElementById('pagination-bottom').innerHTML = html;
+    }
+
+    function changePage(newPage) {
+      const totalPages = Math.max(1, Math.ceil(getAllData().length / itemsPerPage));
+      if (newPage >= 1 && newPage <= totalPages) {
+        pageByMode[currentMode] = newPage;
+        renderPage(newPage);
+      }
+    }
+
+    function changePageWithScroll(newPage) {
+      changePage(newPage);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =================================================================
+    // 🔐 start.gg OAuth2 SSO認証（MTPR GASで1回認証すれば両モード共通）
+    // =================================================================
+    function getStoredSeedSessionToken() {
+      if (seedSessionToken) return seedSessionToken;
+      try { seedSessionToken = localStorage.getItem(SEED_SESSION_STORAGE_KEY) || ""; } catch (e) {}
+      return seedSessionToken;
+    }
+
+    function saveStoredSeedSessionToken(token, user) {
+      seedSessionToken = token || "";
+      seedAuthUser = user || null;
+      try {
+        if (seedSessionToken) localStorage.setItem(SEED_SESSION_STORAGE_KEY, seedSessionToken);
+        else localStorage.removeItem(SEED_SESSION_STORAGE_KEY);
+      } catch (e) {}
+      updateSeedingAuthHeader();
+    }
+
+    function clearSeedSession() {
+      seedSessionToken = "";
+      seedAuthUser = null;
+      seedingCache.mtpr = null;
+      seedingCache.ctpr = null;
+      seedingInFlight.mtpr = null;
+      seedingInFlight.ctpr = null;
+      try { localStorage.removeItem(SEED_SESSION_STORAGE_KEY); } catch (e) {}
+      updateSeedingAuthHeader();
+    }
+
+    function updateSeedingAuthHeader() {
+      const area = document.getElementById('seedAuthUserArea');
+      if (!area) return;
+      if (!seedAuthUser) { area.innerHTML = ""; return; }
+      const tag = escapeHtml(seedAuthUser.gamerTag || "Staff");
+      const role = escapeHtml(seedAuthUser.role || "Manager");
+      area.innerHTML = `
+        <span class="auth-user-badge">👤 ${tag} <span class="auth-role-tag">${role}</span></span>
+        <button class="logout-btn" onclick="logoutSeeding()">ログアウト</button>
+      `;
+    }
+
+    function openOAuthModal(errorMsg, isLoading) {
+      const modal = document.getElementById('oauthModal');
+      const errBox = document.getElementById('oauthErrorBox');
+      const loadBox = document.getElementById('oauthLoadingBox');
+      const actionArea = document.getElementById('oauthActionArea');
+      const loginBtn = document.getElementById('oauthLoginBtn');
+      if (!modal) return;
+      if (loginBtn) loginBtn.disabled = false;
+
+      if (errorMsg) { errBox.textContent = errorMsg; errBox.classList.remove('hidden'); }
+      else { errBox.textContent = ""; errBox.classList.add('hidden'); }
+
+      loadBox.classList.toggle('hidden', !isLoading);
+      actionArea.classList.toggle('hidden', Boolean(isLoading));
+      modal.classList.remove('hidden');
+    }
+
+    function closeOAuthModal() {
+      const modal = document.getElementById('oauthModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function fetchOAuthConfig() {
+      if (oauthConfigCache && oauthConfigCache.configured) return oauthConfigCache;
+      const res = await fetch(MTPR_GAS_URL + "?action=getOAuthConfig");
+      const cfg = await res.json();
+      if (cfg && !cfg.error) {
+        oauthConfigCache = cfg;
+        const condBox = document.getElementById('oauthConditionBox');
+        if (condBox && cfg.latestWspNum) {
+          condBox.innerHTML = `最新回（<strong>#${escapeHtml(cfg.latestWspNum)}</strong>）の大会ページで <strong>Manager権限以上</strong>（Admin / Manager）を保持している必要があります。`;
+        }
+      }
+      return cfg;
+    }
+
+    function handleAuthExpired(res) {
+      if (res && res.authRequired) {
+        clearSeedSession();
+        showRanking();
+        openOAuthModal("セッションの有効期限が切れました。start.gg で再ログインしてください。", false);
+        return true;
+      }
+      return false;
+    }
+
+    async function startStartGGOAuthLogin() {
+      const btn = document.getElementById('oauthLoginBtn');
+      if (btn) btn.disabled = true;
+      openOAuthModal("", true);
+
+      try {
+        const cfg = await fetchOAuthConfig();
+        if (!cfg || cfg.error) throw new Error(cfg?.error || "OAuth設定の取得に失敗しました。");
+        if (!cfg.configured || !cfg.clientId) throw new Error("GAS側の start.gg OAuth 設定が未登録です。");
+
+        const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        try {
+          sessionStorage.setItem(OAUTH_STATE_STORAGE_KEY, state);
+          sessionStorage.setItem("wsp_oauth_return_mode", currentMode);
+        } catch (e) {}
+
+        const redirectUri = cfg.redirectUri || (window.location.origin + window.location.pathname);
+        const scope = cfg.scope || "user.identity";
+        window.location.href = "https://start.gg/oauth/authorize"
+          + "?response_type=code"
+          + "&client_id=" + encodeURIComponent(cfg.clientId)
+          + "&scope=" + encodeURIComponent(scope)
+          + "&redirect_uri=" + encodeURIComponent(redirectUri)
+          + "&state=" + encodeURIComponent(state);
+      } catch (err) {
+        if (btn) btn.disabled = false;
+        openOAuthModal(err.message, false);
+      }
+    }
+
+    async function handleOAuthCallbackIfPresent() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
+      const oauthError = params.get("error");
+      const returnedState = params.get("state");
+      if (!code && !oauthError) return;
+
+      // ログイン前のタブ（mtpr / ctpr）を復元
+      let returnMode = currentMode;
+      try {
+        const savedMode = sessionStorage.getItem("wsp_oauth_return_mode");
+        if (savedMode === 'mtpr' || savedMode === 'ctpr') returnMode = savedMode;
+        sessionStorage.removeItem("wsp_oauth_return_mode");
+      } catch (e) {}
+
+      try {
+        const cleanUrl = window.location.origin + window.location.pathname + '?tab=' + (returnMode === 'ctpr' ? 'ctpr' : 'mtpr');
+        window.history.replaceState({}, document.title, cleanUrl);
+      } catch (e) {}
+
+      if (returnMode !== currentMode) {
+        currentMode = returnMode;
+        applyModeUI(currentMode);
+      }
+
+      if (oauthError) {
+        openOAuthModal(`start.gg のログインがキャンセルされました。（詳細: ${params.get("error_description") || oauthError}）`, false);
+        return;
+      }
+
+      let expectedState = "";
+      try {
+        expectedState = sessionStorage.getItem(OAUTH_STATE_STORAGE_KEY) || "";
+        sessionStorage.removeItem(OAUTH_STATE_STORAGE_KEY);
+      } catch (e) {}
+
+      if (expectedState && returnedState && expectedState !== returnedState) {
+        openOAuthModal("セキュリティ検証（state）が一致しませんでした。もう一度ログインしてください。", false);
+        return;
+      }
+
+      openOAuthModal("", true);
+      try {
+        const res = await fetch(MTPR_GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "exchangeOAuthCode",
+            code: code,
+            redirectUri: window.location.origin + window.location.pathname
+          })
+        });
+        const data = await res.json();
+        if (!data || data.error || !data.sessionToken) {
+          openOAuthModal(data?.error || "権限の確認に失敗しました。", false);
+          return;
+        }
+        saveStoredSeedSessionToken(data.sessionToken, data.user);
+        closeOAuthModal();
+        showSeedingView_();
+        showToast(`✅ ${data.user.gamerTag}（${data.user.role}）としてログインしました`);
+      } catch (err) {
+        openOAuthModal("認証サーバーとの通信に失敗しました: " + err.message, false);
+      }
+    }
+
+    function showSeedingView_() {
+      updateSeedingAuthHeader();
+      document.getElementById('view-ranking').classList.add('hidden');
+      document.getElementById('view-seeding').classList.remove('hidden');
+      // すでに現在モードのキャッシュがあれば即座に復元表示
+      if (seedingCache[currentMode]) {
+        applySeedingCacheToView_(seedingCache[currentMode]);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function openSeeding() {
+      const token = getStoredSeedSessionToken();
+      if (token) {
+        openOAuthModal("", true);
+        try {
+          const res = await fetch(MTPR_GAS_URL + "?action=verifySeedSession&sessionToken=" + encodeURIComponent(token));
+          const data = await res.json();
+          if (data && data.valid && data.user) {
+            saveStoredSeedSessionToken(token, data.user);
+            closeOAuthModal();
+            showSeedingView_();
+            return;
+          }
+        } catch (e) {}
+        clearSeedSession();
+      }
+      openOAuthModal("", false);
+      fetchOAuthConfig().catch(() => {});
+    }
+
+    async function logoutSeeding() {
+      const token = getStoredSeedSessionToken();
+      clearSeedSession();
+      showRanking();
+      showToast("ログアウトしました");
+      if (token) {
+        fetch(MTPR_GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "logoutSeedSession", sessionToken: token })
+        }).catch(() => {});
+      }
+    }
+
+    function showRanking() {
+      stopStationStatusPolling();
+      document.getElementById('view-seeding').classList.add('hidden');
+      document.getElementById('view-ranking').classList.remove('hidden');
+    }
+
+    // =================================================================
+    // 🎛️ Station 自動割り振り（MTPRモード専用）
+    // =================================================================
+    function stopStationStatusPolling() {
+      if (stationPollTimer) { clearInterval(stationPollTimer); stationPollTimer = null; }
+    }
+
+    function startStationStatusPolling() {
+      stopStationStatusPolling();
+      if (!gId || !MODE_CONFIG[currentMode].hasStation) return;
+      stationPollTimer = setInterval(() => {
+        if (!gId || currentMode !== 'mtpr' || document.getElementById('view-seeding').classList.contains('hidden')) {
+          stopStationStatusPolling();
+          return;
+        }
+        fetch(MTPR_GAS_URL + "?action=getStationStatus&eventId=" + encodeURIComponent(gId) + "&sessionToken=" + encodeURIComponent(getStoredSeedSessionToken()))
+          .then(res => res.json())
+          .then(st => {
+            if (handleAuthExpired(st)) { stopStationStatusPolling(); return; }
+            if (!st || st.error) return;
+            const bar = document.getElementById('stationStatusBar');
+            const prevStatus = bar ? (bar.dataset.status || "") : "";
+            renderStationWatchStatus(st);
+            if (prevStatus === "watching" && st.status === "completed") {
+              showToast(`✅ Stationの自動割り振りが完了しました！（${st.assignedCount || 0}試合）`);
+              stopStationStatusPolling();
+            } else if (st.status !== "watching") {
+              stopStationStatusPolling();
+            }
+          })
+          .catch(() => {});
+      }, 20000);
+    }
+
+    function formatStationDetailsChips(details) {
+      if (!Array.isArray(details) || details.length === 0) return "";
+      const order = [];
+      const byRound = {};
+      details.forEach(item => {
+        const s = String(item || "").trim();
+        if (!s) return;
+        let roundName = s, stationsText = "";
+        if (s.includes("：")) {
+          const p = s.split("："); roundName = p[0].trim(); stationsText = p.slice(1).join("：").replace(/^台/, "").trim();
+        } else if (s.includes("→")) {
+          const p = s.split("→"); roundName = p[0].trim(); stationsText = p.slice(1).join("→").replace(/^台/, "").trim();
+        }
+        if (!byRound[roundName]) { byRound[roundName] = []; order.push(roundName); }
+        if (stationsText) {
+          stationsText.split(",").map(v => v.trim()).filter(Boolean).forEach(v => {
+            if (!byRound[roundName].includes(v)) byRound[roundName].push(v);
+          });
+        }
+      });
+      const chips = order.map(r => {
+        const nums = byRound[r];
+        return nums.length > 0
+          ? `<span class="station-detail-chip"><span class="station-chip-round">${escapeHtml(r)}</span><span class="station-chip-num">台 ${escapeHtml(nums.join(", "))}</span></span>`
+          : `<span class="station-detail-chip">${escapeHtml(r)}</span>`;
+      }).join("");
+      return chips ? `<div class="station-chips-wrap">${chips}</div>` : "";
+    }
+
+    function renderStationWatchStatus(st) {
+      const toggle = document.getElementById('autoStationToggle');
+      const bar = document.getElementById('stationStatusBar');
+      if (seedingCache.mtpr && gId && String(seedingCache.mtpr.eventId) === String(gId)) {
+        seedingCache.mtpr.stationWatch = st || { status: "off" };
+      }
+      if (!bar) return;
+
+      const status = (st && st.status) ? st.status : "off";
+      bar.dataset.status = status;
+      bar.className = "station-status-bar";
+      if (toggle) toggle.checked = (status === "watching" || status === "completed");
+
+      if (status === "watching") {
+        bar.classList.add("watching");
+        const exp = formatTimeHM(st.expiresAt);
+        const chk = formatTimeHM(st.lastCheckedAt);
+        bar.innerHTML = `
+          <div><span class="pulse-dot"></span>自動割り振り予約中（1分おきに監視中 / ${exp ? exp + "まで" : "最大6時間"}）</div>
+          <span class="station-status-sub">状態: ${escapeHtml(st.lastMessage || "In Progress待ち")}${chk ? "（最終確認 " + chk + "）" : ""}</span>
+        `;
+        startStationStatusPolling();
+      } else if (status === "completed") {
+        bar.classList.add("completed");
+        const doneAt = formatTimeHM(st.completedAt);
+        const chipsHtml = formatStationDetailsChips(st.details);
+        bar.innerHTML = `
+          <div>✅ 自動割り振り完了${doneAt ? "（" + doneAt + " 完了）" : ""}</div>
+          ${chipsHtml || `<span class="station-status-sub">${escapeHtml(st.lastMessage || "割り当て済み")}</span>`}
+        `;
+        stopStationStatusPolling();
+      } else if (status === "expired") {
+        bar.classList.add("expired");
+        bar.innerHTML = `<div>⌛ 自動待機の期限が終了しました。再度ONにするか「今すぐ割り振る」を実行してください。</div>`;
+        stopStationStatusPolling();
+      } else {
+        bar.innerHTML = "";
+        stopStationStatusPolling();
+      }
+    }
+
+    function toggleAutoStation() {
+      const toggle = document.getElementById('autoStationToggle');
+      if (!toggle || !gId || currentMode !== 'mtpr') {
+        if (toggle) toggle.checked = false;
+        showToast("先にMTPRのシードを作成してください");
+        return;
+      }
+      const wantEnable = toggle.checked;
+      toggle.disabled = true;
+
+      fetch(MTPR_GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          action: "setAutoStation",
+          eventId: gId,
+          enabled: wantEnable,
+          eventName: gEventName,
+          sessionToken: getStoredSeedSessionToken()
+        })
+      })
+      .then(res => res.json())
+      .then(res => {
+        toggle.disabled = false;
+        if (handleAuthExpired(res)) return;
+        if (res.error) { toggle.checked = !wantEnable; showToast("エラー: " + res.error); return; }
+        renderStationWatchStatus(res);
+        if (res.status === "watching") showToast("⏳ Station自動割り振りを予約しました");
+        else if (res.status === "completed") showToast(`✅ Stationの割り振りが完了しました！（${res.assignedCount || 0}試合）`);
+        else showToast("Station自動待機をOFFにしました");
+      })
+      .catch(err => {
+        toggle.disabled = false;
+        toggle.checked = !wantEnable;
+        showToast("通信エラー: " + err.message);
+      });
+    }
+
+    function assignStationsNow() {
+      if (!gId || currentMode !== 'mtpr') { showToast("先にMTPRのシードを作成してください"); return; }
+      const btn = document.getElementById('assignStationNowBtn');
+      btn.disabled = true;
+      btn.innerText = "⏳ 割り振り中...";
+
+      fetch(MTPR_GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          action: "assignStations",
+          eventId: gId,
+          eventName: gEventName,
+          sessionToken: getStoredSeedSessionToken()
+        })
+      })
+      .then(res => res.json())
+      .then(res => {
+        btn.disabled = false;
+        btn.innerText = "⚡ 今すぐ割り振る";
+        if (handleAuthExpired(res)) return;
+        if (res.error) { showToast("エラー: " + res.error); return; }
+        renderStationWatchStatus({
+          status: "completed",
+          completedAt: Date.now(),
+          assignedCount: res.assignedCount || 0,
+          details: res.details || [],
+          lastMessage: res.message || ""
+        });
+        showToast(`✅ ${res.assignedCount || 0}試合にStationを割り振りました！`);
+      })
+      .catch(err => {
+        btn.disabled = false;
+        btn.innerText = "⚡ 今すぐ割り振る";
+        showToast("通信エラー: " + err.message);
+      });
+    }
+
+    // =================================================================
+    // 🔢 シード生成・警告判定・ドラッグ＆ドロップ並び替え・start.gg反映
+    // =================================================================
+    function normalizeSeedSlug_(rawInput) {
+      const trimmed = String(rawInput || "").trim();
+      if (!trimmed) return "";
+      return trimmed.toLowerCase() === "test" ? "weekly-smash-party-test" : trimmed;
+    }
+
+    function applySeedingCacheToView_(cached) {
+      const loadingEl = document.getElementById("seed-loading");
+      const resArea = document.getElementById("resultArea");
+      if (!cached) {
+        gId = null;
+        gEventName = "";
+        gList = [];
+        if (loadingEl) loadingEl.style.display = "none";
+        if (resArea) resArea.style.display = "none";
+        return;
+      }
+
+      gId = cached.eventId;
+      gEventName = cached.eventName || "";
+      gList = cached.list || [];
+
+      const evNameEl = document.getElementById("eventName");
+      if (evNameEl) evNameEl.innerText = `${gEventName} (${cached.entrantsCount}人)`;
+      if (MODE_CONFIG[currentMode].hasStation) {
+        renderStationWatchStatus(cached.stationWatch || { status: "off" });
+      }
+      renderSeedTable();
+      if (seedingSubView === "bracket") {
+        renderBracketSimulator();
+      }
+      if (loadingEl) loadingEl.style.display = "none";
+      if (resArea) resArea.style.display = "block";
+    }
+
+    // 指定モードのシードを取得してキャッシュに保存（進行中リクエストの重複防止付き）
+    function fetchSeedingForMode_(mode, rawInput, options) {
+      const slug = normalizeSeedSlug_(rawInput);
+      const force = Boolean(options && options.force);
+      const silent = Boolean(options && options.silent);
+      if (!slug) return Promise.resolve(null);
+
+      // すでに同じ大会番号で取得中なら、そのPromiseを共有する
+      const existingFlight = seedingInFlight[mode];
+      if (!force && existingFlight && existingFlight.slug === slug) {
+        return existingFlight.promise;
+      }
+
+      const promise = fetch(
+        MODE_CONFIG[mode].gasUrl
+        + "?action=generateSeed&slug=" + encodeURIComponent(slug)
+        + "&sessionToken=" + encodeURIComponent(getStoredSeedSessionToken())
+      )
+        .then(res => res.json())
+        .then(res => {
+          if (seedingInFlight[mode] && seedingInFlight[mode].promise === promise) {
+            seedingInFlight[mode] = null;
+          }
+          if (handleAuthExpired(res)) return null;
+          if (!res || res.error) {
+            if (!silent && currentMode === mode) {
+              showToast(res?.error || "シードの作成に失敗しました");
+            }
+            return { error: res?.error || "シードの作成に失敗しました" };
+          }
+
+          const cached = {
+            slug: slug,
+            rawInput: String(rawInput || "").trim(),
+            eventId: res.eventId,
+            eventName: res.eventName || "",
+            entrantsCount: res.entrantsCount || (res.list || []).length,
+            list: (res.list || []).map((p, idx) => ({ ...p, initialSeed: idx + 1 })),
+            stationWatch: res.stationWatch || { status: "off" }
+          };
+          seedingCache[mode] = cached;
+          return cached;
+        })
+        .catch(err => {
+          if (seedingInFlight[mode] && seedingInFlight[mode].promise === promise) {
+            seedingInFlight[mode] = null;
+          }
+          if (!silent && currentMode === mode) {
+            showToast("通信エラー: " + err.message);
+          }
+          return { error: err.message };
+        });
+
+      seedingInFlight[mode] = { slug, promise };
+      return promise;
+    }
+
+    // タブ切替時にキャッシュ即復元 / 先読み完了待ち / 自動取得を判定
+    function restoreOrFetchSeedingForCurrentMode_() {
+      const mode = currentMode;
+      const rawInput = (document.getElementById("tSlug")?.value || "").trim();
+      const targetSlug = normalizeSeedSlug_(rawInput);
+      const cached = seedingCache[mode];
+      const loadingEl = document.getElementById("seed-loading");
+      const resArea = document.getElementById("resultArea");
+
+      // 1. キャッシュが存在し、入力欄が空または同じ大会番号なら 0秒で即復元
+      if (cached && (!targetSlug || cached.slug === targetSlug)) {
+        if (!rawInput && cached.rawInput) {
+          const slugEl = document.getElementById("tSlug");
+          if (slugEl) slugEl.value = cached.rawInput;
+        }
+        applySeedingCacheToView_(cached);
+        return;
+      }
+
+      // 2. 入力欄に大会番号が入っていれば、先読み中を待機または自動で取得開始
+      if (targetSlug) {
+        gId = null;
+        gList = [];
+        gEventName = "";
+        if (resArea) resArea.style.display = "none";
+        if (loadingEl) loadingEl.style.display = "block";
+
+        const inFlight = seedingInFlight[mode];
+        const reqPromise = (inFlight && inFlight.slug === targetSlug)
+          ? inFlight.promise
+          : fetchSeedingForMode_(mode, rawInput, { force: false, silent: false });
+
+        reqPromise.then(result => {
+          if (currentMode !== mode) return;
+          if (loadingEl) loadingEl.style.display = "none";
+          if (result && !result.error && result.eventId) {
+            applySeedingCacheToView_(result);
+          } else if (result && result.error && inFlight) {
+            // 先読み(silent)がエラーだった場合は切替後に1回だけ通知
+            showToast(result.error);
+          }
+        });
+        return;
+      }
+
+      // 3. 入力もキャッシュも無ければ待機状態へ
+      applySeedingCacheToView_(null);
+    }
+
+    function genSeed() {
+      const rawInput = document.getElementById("tSlug").value.trim();
+      if (!rawInput) { showToast("大会番号またはURLを入力してください"); return; }
+
+      const mode = currentMode;
+      const otherMode = mode === 'mtpr' ? 'ctpr' : 'mtpr';
+      const targetSlug = normalizeSeedSlug_(rawInput);
+
+      document.getElementById("seed-loading").style.display = "block";
+      document.getElementById("resultArea").style.display = "none";
+      stopStationStatusPolling();
+
+      // 1. 現在タブのシードを取得（ボタン押下時は最新状態で再取得）
+      fetchSeedingForMode_(mode, rawInput, { force: true, silent: false }).then(result => {
+        if (currentMode !== mode) return;
+        document.getElementById("seed-loading").style.display = "none";
+        if (result && !result.error && result.eventId) {
+          applySeedingCacheToView_(result);
+        }
+      });
+
+      // 2. もう片方のモードも裏で静かに先読み（同じ大会番号のキャッシュが無い場合）
+      if (!rankingCache[otherMode]) {
+        loadRankingForMode(otherMode, { silent: true });
+      }
+      if (!seedingCache[otherMode] || seedingCache[otherMode].slug !== targetSlug) {
+        fetchSeedingForMode_(otherMode, rawInput, { force: false, silent: true });
+      }
+    }
+
+    function getSeedWarningItems(p, totalCount, prPlayer) {
+      const initSeed = p.initialSeed || 0;
+      if (!totalCount || initSeed <= totalCount / 2) return [];
+
+      const warnings = [];
+      let hasTopHalf = false;
+      if (typeof p.hasTopHalfHistory === "boolean") {
+        hasTopHalf = p.hasTopHalfHistory;
+      } else if (prPlayer && Array.isArray(prPlayer.history)) {
+        hasTopHalf = prPlayer.history.some(h => {
+          const pl = (h.calcPlacement !== undefined && h.calcPlacement !== null) ? h.calcPlacement : h.placement;
+          return pl && h.entrants && (pl <= h.entrants / 2);
+        });
+      }
+      if (hasTopHalf) {
+        const note = p.bestTopHalfNote ? ` ${escapeHtml(p.bestTopHalfNote)}` : "";
+        warnings.push(`<span class="seed-warn-chip" title="過去のスマパで半数以上の順位実績あり（DQ補正済）">⚠️ 過去上位実績あり${note}</span>`);
+      }
+      if (p.officialRank) {
+        warnings.push(`<span class="seed-warn-chip warn-rank" title="公式ランキング保持者">📊 ランキング保持者</span>`);
+      }
+      const isFirst = (typeof p.isFirstTime === "boolean") ? p.isFirstTime : !p.isPR;
+      if (isFirst) {
+        warnings.push(`<span class="seed-warn-chip warn-first" title="スマパ初出場">🆕 初出場</span>`);
+      }
+      return warnings;
+    }
+
+    function renderSeedTable() {
+      const tb = document.getElementById("seedListBody");
+      const summaryRow = document.getElementById("seedingSummaryRow");
+      if (!tb) return;
+      tb.innerHTML = "";
+
+      const allData = getAllData();
+      const totalCount = gList.length;
+      const halfLimit = Math.floor(totalCount / 2);
+      const maxScore = allData.length > 0 ? allData[0].score : 1;
+      let warningPlayerCount = 0;
+
+      gList.forEach((p, i) => {
+        if (i === halfLimit && halfLimit > 0 && halfLimit < totalCount) {
+          const divTr = document.createElement('tr');
+          divTr.className = 'seed-half-divider';
+          divTr.innerHTML = `<td colspan="5">▲ 上位半分（Seed 1〜${halfLimit}） / ▼ 下位半分（Seed ${halfLimit + 1}〜${totalCount}：以下が警告判定対象）</td>`;
+          tb.appendChild(divTr);
+        }
+
+        const prPlayer = (p.disc && p.disc !== "なし")
+          ? allData.find(d => d.disc && d.disc.toLowerCase() === p.disc.toLowerCase())
+          : null;
+
+        const warnings = getSeedWarningItems(p, totalCount, prPlayer);
+        if (warnings.length > 0) warningPlayerCount++;
+
+        const warningHtml = warnings.length > 0
+          ? `<div class="seed-warning-list">${warnings.join("")}</div>`
+          : `<span class="seed-warn-empty">-</span>`;
+
+        const champBadge = p.lastPlacement === 1
+          ? `<span class="champ-badge">👑 #${escapeHtml(p.lastWspNum)}優勝</span>`
+          : "";
+        const officialRankBadge = p.officialRank
+          ? `<span class="seed-rank-badge" title="公式ランキング">📊 ${escapeHtml(p.officialRank)}</span>`
+          : "";
+
+        let playerNameHtml = escapeHtml(p.rawTag || p.name);
+        if (p.disc && p.disc !== "なし") {
+          const userSlug = encodeURIComponent(p.disc.split('-')[0]);
+          playerNameHtml = `<a href="https://start.gg/user/${userSlug}" target="_blank" rel="noopener" class="player-link">${escapeHtml(p.rawTag || p.name)}</a>`;
+        }
+
+        let historyText = "-";
+        if (prPlayer && Array.isArray(prPlayer.history) && prPlayer.history.length > 0) {
+          const results = prPlayer.history
+            .filter(h => h.wsp && h.placement)
+            .slice(0, 3)
+            .map(h => `#${h.wsp}(${getOrdinal(h.placement)}/${h.entrants})`)
+            .join(", ");
+          if (results) historyText = results;
+        }
+
+        let formattedScore = "-";
+        if (p.score !== -1 && p.score !== undefined) {
+          formattedScore = (p.score > 0 && maxScore > 0)
+            ? ((Math.log10(p.score + 1) / Math.log10(maxScore + 1)) * 100).toFixed(2)
+            : "0.00";
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'seed-row' + (warnings.length > 0 ? ' has-warning' : '');
+        tr.draggable = true;
+        tr.dataset.index = String(i);
+
+        tr.addEventListener('dragstart', handleRowDragStart);
+        tr.addEventListener('dragover', handleRowDragOver);
+        tr.addEventListener('dragleave', handleRowDragLeave);
+        tr.addEventListener('drop', handleRowDrop);
+        tr.addEventListener('dragend', handleRowDragEnd);
+
+        tr.innerHTML = `
+          <td class="seed-num-cell"><span class="drag-handle">☰</span>${i + 1}</td>
+          <td><div class="seed-player-cell">${playerNameHtml} ${champBadge} ${officialRankBadge}</div></td>
+          <td>${warningHtml}</td>
+          <td style="font-size: 0.84rem; color: var(--text-muted);">${escapeHtml(historyText)}</td>
+          <td style="text-align: right; font-weight: bold;">${formattedScore}</td>
+        `;
+        tb.appendChild(tr);
+      });
+
+      if (summaryRow) {
+        summaryRow.innerHTML = `
+          <span class="summary-pill">👥 参加者 ${totalCount}名</span>
+          <span class="summary-pill">✂️ 半数ライン Seed ${halfLimit}</span>
+          <span class="summary-pill ${warningPlayerCount > 0 ? 'warn' : ''}">⚠️ 警告対象 ${warningPlayerCount}名</span>
+        `;
+      }
+    }
+
+    function handleRowDragStart(e) {
+      dragSrcIndex = Number(this.dataset.index);
+      this.classList.add('dragging');
+      if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragSrcIndex)); }
+    }
+    function handleRowDragOver(e) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'; this.classList.add('drag-over'); }
+    function handleRowDragLeave() { this.classList.remove('drag-over'); }
+    function handleRowDrop(e) {
+      e.preventDefault();
+      this.classList.remove('drag-over');
+      const targetIndex = Number(this.dataset.index);
+      if (dragSrcIndex === null || isNaN(targetIndex) || dragSrcIndex === targetIndex) return;
+      const moved = gList.splice(dragSrcIndex, 1)[0];
+      gList.splice(targetIndex, 0, moved);
+      dragSrcIndex = null;
+      renderSeedTable();
+      if (seedingSubView === "bracket") {
+        renderBracketSimulator();
+      }
+      persistSeedOrderToServer();
+    }
+    function handleRowDragEnd() {
+      this.classList.remove('dragging');
+      document.querySelectorAll('.seed-row.drag-over').forEach(r => r.classList.remove('drag-over'));
+      dragSrcIndex = null;
+    }
+
+    function persistSeedOrderToServer() {
+      if (!gId || !Array.isArray(gList)) return;
+      fetch(getActiveGasUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          action: "saveSeedOrder",
+          eventId: gId,
+          order: gList.map(p => String(p.entrantId)),
+          sessionToken: getStoredSeedSessionToken()
+        })
+      }).then(r => r.json()).then(r => handleAuthExpired(r)).catch(() => {});
+    }
+
+    async function resetManualSeedOrder() {
+      if (!gId || !Array.isArray(gList) || gList.length === 0) return;
+      const ok = await showConfirmModal("手動で行ったシードの並び替えをリセットし、純粋なスコア順（優勝者優先）に戻しますか？");
+      if (!ok) return;
+
+      gList.sort((a, b) => {
+        const aChamp = a.lastPlacement === 1;
+        const bChamp = b.lastPlacement === 1;
+        if (aChamp && !bChamp) return -1;
+        if (!aChamp && bChamp) return 1;
+        if (aChamp && bChamp && a.lastWspNum !== b.lastWspNum) return b.lastWspNum - a.lastWspNum;
+        if (b.score !== a.score) return b.score - a.score;
+        return String(a.rawTag || "").localeCompare(String(b.rawTag || ""));
+      });
+      gList.forEach((p, idx) => { p.initialSeed = idx + 1; });
+      if (seedingCache[currentMode]) {
+        seedingCache[currentMode].list = gList;
+      }
+      bracketWinnersByMode[currentMode] = {};
+      renderSeedTable();
+      if (seedingSubView === "bracket") {
+        renderBracketSimulator();
+      }
+
+      fetch(getActiveGasUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: "saveSeedOrder", eventId: gId, order: [], sessionToken: getStoredSeedSessionToken() })
+      }).then(r => r.json()).then(r => {
+        if (handleAuthExpired(r)) return;
+        showToast("🔄 シード順をスコア順にリセットしました");
+      }).catch(() => showToast("🔄 ローカル表示をリセットしました"));
+    }
+
+    async function reflectSeed() {
+      if (!gId || !Array.isArray(gList) || gList.length === 0) { showToast("反映するシードデータがありません"); return; }
+      const ok = await showConfirmModal(`「${gEventName}」のシード（全${gList.length}名）を start.gg に自動反映しますか？`);
+      if (!ok) return;
+
+      const btn = document.getElementById('reflectBtn');
+      btn.disabled = true;
+      btn.innerText = "⏳ start.gg へ反映中...";
+
+      fetch(getActiveGasUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          action: "updateSeed",
+          eventId: gId,
+          seedingList: gList.map(p => ({ entrantId: p.entrantId })),
+          sessionToken: getStoredSeedSessionToken()
+        })
+      })
+      .then(r => r.json())
+      .then(res => {
+        btn.disabled = false;
+        btn.innerText = "🚀 start.ggへシードを自動反映する";
+        if (handleAuthExpired(res)) return;
+        if (res.error) showToast("反映エラー: " + res.error);
+        else showToast("✅ start.ggへのシード反映が完了しました！");
+      })
+      .catch(err => {
+        btn.disabled = false;
+        btn.innerText = "🚀 start.ggへシードを自動反映する";
+        showToast("通信エラー: " + err.message);
+      });
+    }
+
+    // =================================================================
+    // 🏆 ダブルエリミネーション ブラケットシミュレーション（start.gg準拠）
+    // =================================================================
+    function switchSeedingSubView(view) {
+      seedingSubView = (view === "bracket") ? "bracket" : "list";
+      const listView = document.getElementById("seedListView");
+      const brView = document.getElementById("bracketSimView");
+      const tabList = document.getElementById("subviewTabList");
+      const tabBr = document.getElementById("subviewTabBracket");
+      const seedingContainer = document.getElementById("view-seeding");
+
+      const isBracket = (seedingSubView === "bracket");
+      if (listView) listView.classList.toggle("hidden", isBracket);
+      if (brView) brView.classList.toggle("hidden", !isBracket);
+      if (tabList) {
+        tabList.classList.toggle("active", !isBracket);
+        tabList.setAttribute("aria-selected", !isBracket ? "true" : "false");
+      }
+      if (tabBr) {
+        tabBr.classList.toggle("active", isBracket);
+        tabBr.setAttribute("aria-selected", isBracket ? "true" : "false");
+      }
+      if (seedingContainer) {
+        seedingContainer.classList.toggle("bracket-wide", isBracket);
+      }
+
+      if (isBracket) {
+        renderBracketSimulator();
+      }
+    }
+
+    function setBracketSectionFilter(filter) {
+      bracketSectionFilter = filter;
+      const setAct = (id, cond) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("active", cond);
+      };
+      setAct("brFilterAll", filter === "all");
+      setAct("brFilterW", filter === "winners");
+      setAct("brFilterL", filter === "losers");
+      renderBracketSimulator();
+    }
+
+    function setBracketHighlight(entrantId) {
+      bracketHighlightId = entrantId || "";
+      renderBracketSimulator();
+    }
+
+    // 標準トーナメントのシード配置順を生成（例: B=8 -> [1, 8, 4, 5, 2, 7, 3, 6]）
+    function generateStandardSeedOrder_(bracketSize) {
+      let order = [1, 2];
+      while (order.length < bracketSize) {
+        const nextSize = order.length * 2;
+        const nextOrder = [];
+        for (let i = 0; i < order.length; i++) {
+          nextOrder.push(order[i]);
+          nextOrder.push(nextSize + 1 - order[i]);
+        }
+        order = nextOrder;
+      }
+      return order;
+    }
+
+    // ルーザーズドロップ時の再戦回避順マッピング（start.gg準拠）
+    function getLosersDropIndexOrder_(count, dropStep) {
+      const idx = [];
+      for (let i = 0; i < count; i++) idx.push(i);
+      if (count <= 1) return idx;
+      if (dropStep % 2 === 1) {
+        // 奇数ドロップ（WR2, WR4...）：全反転
+        return idx.reverse();
+      }
+      // 偶数ドロップ（WR3, WR5...）：前半・後半それぞれ反転して再戦を回避
+      const half = Math.floor(count / 2);
+      const firstHalf = idx.slice(0, half).reverse();
+      const secondHalf = idx.slice(half).reverse();
+      return [...firstHalf, ...secondHalf];
+    }
+
+    function getWinnersRoundName_(r, totalWRounds) {
+      const rem = totalWRounds - r;
+      if (rem === 0) return "Winners Final";
+      if (rem === 1) return "Winners Semi-Final";
+      if (rem === 2) return "Winners Quarter-Final";
+      return `Winners Round ${r}`;
+    }
+
+    function getLosersRoundInfo_(lr, totalLRounds) {
+      const rem = totalLRounds - lr;
+      if (rem === 0) return { name: "Losers Final", isStationTarget: false };
+      if (rem === 1) return { name: "Losers Semi-Final", isStationTarget: false };
+      if (rem === 2) return { name: "Losers Quarter-Final", isStationTarget: false };
+      if (rem === 3) return { name: "Losers Top 8", isStationTarget: true };
+      if (rem === 4) return { name: "Losers Top 12", isStationTarget: true };
+      if (rem === 5) return { name: "Losers Top 16", isStationTarget: true };
+      return { name: `Losers Round ${lr}`, isStationTarget: false };
+    }
+
+    // 現在の gList からダブルエリミネーション構造を構築
+    function buildDoubleElimBracket_(playersList) {
+      const n = playersList.length;
+      let B = 2;
+      while (B < n) B *= 2;
+      const wRoundsCount = Math.round(Math.log2(B));
+      const seedOrder = generateStandardSeedOrder_(B);
+
+      const playerBySeed = {};
+      playersList.forEach((p, idx) => {
+        playerBySeed[idx + 1] = {
+          id: String(p.entrantId),
+          seed: idx + 1,
+          name: p.rawTag || p.name || `Seed ${idx + 1}`,
+          isBye: false
+        };
+      });
+      const makeBye = () => ({ id: "__BYE__", seed: 99999, name: "BYE", isBye: true });
+
+      const matchesById = {};
+      const winnersRounds = [];
+      const losersRounds = [];
+
+      // 1. Winners Bracket 構築
+      for (let r = 1; r <= wRoundsCount; r++) {
+        const matchCount = B / Math.pow(2, r);
+        const roundMatches = [];
+        for (let i = 0; i < matchCount; i++) {
+          const id = `W_${r}_${i}`;
+          let sources;
+          if (r === 1) {
+            const sA = seedOrder[i * 2];
+            const sB = seedOrder[i * 2 + 1];
+            sources = [
+              { type: "seed", entry: playerBySeed[sA] || makeBye() },
+              { type: "seed", entry: playerBySeed[sB] || makeBye() }
+            ];
+          } else {
+            sources = [
+              { type: "winner", from: `W_${r - 1}_${i * 2}` },
+              { type: "winner", from: `W_${r - 1}_${i * 2 + 1}` }
+            ];
+          }
+          const m = { id, section: "winners", round: r, index: i, label: `W${r}-${i + 1}`, sources };
+          matchesById[id] = m;
+          roundMatches.push(m);
+        }
+        winnersRounds.push({ round: r, name: getWinnersRoundName_(r, wRoundsCount), matches: roundMatches });
+      }
+
+      // 2. Losers Bracket 構築（B >= 4 の場合）
+      const lRoundsCount = (B >= 4) ? 2 * (wRoundsCount - 1) : 0;
+      for (let lr = 1; lr <= lRoundsCount; lr++) {
+        const info = getLosersRoundInfo_(lr, lRoundsCount);
+        const roundMatches = [];
+
+        if (lr === 1) {
+          const matchCount = B / 4;
+          for (let i = 0; i < matchCount; i++) {
+            const id = `L_1_${i}`;
+            const m = {
+              id, section: "losers", round: 1, index: i, label: `L1-${i + 1}`,
+              sources: [
+                { type: "loser", from: `W_1_${i * 2}` },
+                { type: "loser", from: `W_1_${i * 2 + 1}` }
+              ]
+            };
+            matchesById[id] = m;
+            roundMatches.push(m);
+          }
+        } else if (lr % 2 === 0) {
+          // 偶数ラウンド（Drop-in）：前のルーザーズ勝者 vs Winners(lr/2 + 1) 敗者
+          const prevMatches = losersRounds[lr - 2].matches;
+          const wrDrop = (lr / 2) + 1;
+          const dropStep = lr / 2;
+          const matchCount = prevMatches.length;
+          const dropOrder = getLosersDropIndexOrder_(matchCount, dropStep);
+
+          for (let i = 0; i < matchCount; i++) {
+            const id = `L_${lr}_${i}`;
+            const m = {
+              id, section: "losers", round: lr, index: i, label: `L${lr}-${i + 1}`,
+              sources: [
+                { type: "loser", from: `W_${wrDrop}_${dropOrder[i]}` },
+                { type: "winner", from: `L_${lr - 1}_${i}` }
+              ]
+            };
+            matchesById[id] = m;
+            roundMatches.push(m);
+          }
+        } else {
+          // 奇数ラウンド（Consolidation）：前のルーザーズ勝者同士
+          const prevMatches = losersRounds[lr - 2].matches;
+          const matchCount = Math.floor(prevMatches.length / 2);
+          for (let i = 0; i < matchCount; i++) {
+            const id = `L_${lr}_${i}`;
+            const m = {
+              id, section: "losers", round: lr, index: i, label: `L${lr}-${i + 1}`,
+              sources: [
+                { type: "winner", from: `L_${lr - 1}_${i * 2}` },
+                { type: "winner", from: `L_${lr - 1}_${i * 2 + 1}` }
+              ]
+            };
+            matchesById[id] = m;
+            roundMatches.push(m);
+          }
+        }
+
+        losersRounds.push({
+          round: lr,
+          name: info.name,
+          isStationTarget: info.isStationTarget && MODE_CONFIG[currentMode].hasStation,
+          matches: roundMatches
+        });
+      }
+
+      // 3. Grand Finals 構築
+      const wfId = `W_${wRoundsCount}_0`;
+      const gfMatches = [];
+      if (lRoundsCount > 0) {
+        const lfId = `L_${lRoundsCount}_0`;
+        const gf1 = {
+          id: "GF_1", section: "finals", round: 1, index: 0, label: "GF",
+          sources: [
+            { type: "winner", from: wfId },
+            { type: "winner", from: lfId }
+          ]
+        };
+        const gf2 = {
+          id: "GF_2", section: "finals", round: 2, index: 0, label: "GF Reset",
+          isReset: true,
+          sources: [
+            { type: "gf_reset_0", from: "GF_1" },
+            { type: "gf_reset_1", from: "GF_1" }
+          ]
+        };
+        matchesById["GF_1"] = gf1;
+        matchesById["GF_2"] = gf2;
+        gfMatches.push(gf1, gf2);
+      } else {
+        // 参加者2名の場合は Winners Final がそのまま決勝
+        matchesById[wfId].isFinalOnly = true;
+      }
+
+      return { bracketSize: B, playerCount: n, winnersRounds, losersRounds, gfMatches, matchesById };
+    }
+
+    // 各試合の進出選手・BYE自動勝敗・選択済み勝敗を上から順に解決
+    function solveBracketState_(bracket, userPicks) {
+      const state = {}; // matchId -> { slots: [p0, p1], winner, loser, isAutoBye, active }
+      const makeBye = () => ({ id: "__BYE__", seed: 99999, name: "BYE", isBye: true });
+
+      const resolveSource = (src) => {
+        if (src.type === "seed") return src.entry;
+        const parent = state[src.from];
+        if (!parent) return null;
+        if (src.type === "winner") return parent.winner || null;
+        if (src.type === "loser") return parent.loser || null;
+        if (src.type === "gf_reset_0") {
+          // GF1でルーザーズ側(slot1)が勝った場合のみリセット発動
+          if (parent.winner && parent.slots[1] && parent.winner.id === parent.slots[1].id) {
+            return parent.slots[0];
+          }
+          return null;
+        }
+        if (src.type === "gf_reset_1") {
+          if (parent.winner && parent.slots[1] && parent.winner.id === parent.slots[1].id) {
+            return parent.slots[1];
+          }
+          return null;
+        }
+        return null;
+      };
+
+      const evaluateMatch = (m) => {
+        const s0 = resolveSource(m.sources[0]);
+        const s1 = resolveSource(m.sources[1]);
+        let winner = null;
+        let loser = null;
+        let isAutoBye = false;
+
+        if (s0 && s1) {
+          if (s0.isBye && s1.isBye) {
+            winner = makeBye();
+            loser = makeBye();
+            isAutoBye = true;
+          } else if (s0.isBye && !s1.isBye) {
+            winner = s1;
+            loser = makeBye();
+            isAutoBye = true;
+          } else if (!s0.isBye && s1.isBye) {
+            winner = s0;
+            loser = makeBye();
+            isAutoBye = true;
+          } else {
+            const pickedId = userPicks[m.id];
+            if (pickedId && pickedId === s0.id) {
+              winner = s0;
+              loser = s1;
+            } else if (pickedId && pickedId === s1.id) {
+              winner = s1;
+              loser = s0;
+            } else if (pickedId) {
+              // 上流変更で不整合となったピックを自動クリア
+              delete userPicks[m.id];
+            }
+          }
+        } else if (userPicks[m.id]) {
+          delete userPicks[m.id];
+        }
+
+        state[m.id] = { slots: [s0, s1], winner, loser, isAutoBye };
+      };
+
+      // トポロジカル順（W1 -> W2 ... -> L1 -> L2 ... -> GF1 -> GF2）で解決
+      bracket.winnersRounds.forEach(r => r.matches.forEach(evaluateMatch));
+      bracket.losersRounds.forEach(r => r.matches.forEach(evaluateMatch));
+      bracket.gfMatches.forEach(evaluateMatch);
+
+      // 優勝者判定
+      let champion = null;
+      if (bracket.gfMatches.length > 0) {
+        const gf1 = state["GF_1"];
+        const gf2 = state["GF_2"];
+        if (gf1 && gf1.winner) {
+          if (gf1.slots[0] && gf1.winner.id === gf1.slots[0].id) {
+            champion = gf1.winner;
+          } else if (gf2 && gf2.winner) {
+            champion = gf2.winner;
+          }
+        }
+      } else if (bracket.winnersRounds.length > 0) {
+        const lastW = bracket.winnersRounds[bracket.winnersRounds.length - 1].matches[0];
+        if (lastW && state[lastW.id]?.winner && !state[lastW.id].winner.isBye) {
+          champion = state[lastW.id].winner;
+        }
+      }
+
+      return { state, champion };
+    }
+
+    function pickBracketWinner(matchId, playerId) {
+      if (!matchId || !playerId) return;
+      const picks = bracketWinnersByMode[currentMode];
+      if (picks[matchId] === playerId) {
+        delete picks[matchId];
+      } else {
+        picks[matchId] = playerId;
+      }
+      renderBracketSimulator();
+    }
+
+    function autoAdvanceBracketBySeed() {
+      if (!gList || gList.length < 2) return;
+      const bracket = buildDoubleElimBracket_(gList);
+      const picks = bracketWinnersByMode[currentMode];
+
+      // 全試合が解決するまでシード上位側（番号が小さい方）を勝者にして進める
+      const orderedMatches = [];
+      bracket.winnersRounds.forEach(r => orderedMatches.push(...r.matches));
+      bracket.losersRounds.forEach(r => orderedMatches.push(...r.matches));
+      bracket.gfMatches.forEach(m => orderedMatches.push(m));
+
+      for (let pass = 0; pass < 3; pass++) {
+        const solved = solveBracketState_(bracket, picks);
+        let changed = false;
+        orderedMatches.forEach(m => {
+          const st = solved.state[m.id];
+          if (!st || st.isAutoBye || st.winner) return;
+          const [s0, s1] = st.slots;
+          if (s0 && s1 && !s0.isBye && !s1.isBye) {
+            picks[m.id] = (s0.seed <= s1.seed) ? s0.id : s1.id;
+            changed = true;
+          }
+        });
+        if (!changed) break;
+      }
+
+      renderBracketSimulator();
+      showToast("⚡ 全試合をシード通り（Chalk）で自動進行しました");
+    }
+
+    function resetBracketSimulation() {
+      bracketWinnersByMode[currentMode] = {};
+      renderBracketSimulator();
+      showToast("🔄 ブラケットの勝敗シミュレーションをリセットしました");
+    }
+
+    function renderBracketMatchCardHtml_(m, st) {
+      const [s0, s1] = st.slots;
+      const canClick = Boolean(s0 && s1 && !s0.isBye && !s1.isBye);
+      const isByeMatch = Boolean(st.isAutoBye);
+      const isHighlighted = Boolean(
+        bracketHighlightId &&
+        ((s0 && s0.id === bracketHighlightId) || (s1 && s1.id === bracketHighlightId))
+      );
+
+      // シード下位が勝った場合は UPSET 表示
+      let upsetHtml = "";
+      if (canClick && st.winner && st.loser && st.winner.seed > st.loser.seed) {
+        upsetHtml = `<span class="bracket-upset-tag">🔥 UPSET</span>`;
+      } else if (isByeMatch) {
+        upsetHtml = `<span>BYE</span>`;
+      }
+
+      const renderSlot = (slot) => {
+        if (!slot) {
+          return `<div class="bracket-slot is-tbd"><span class="bracket-seed-pill">-</span><span class="bracket-player-name">TBD</span></div>`;
+        }
+        if (slot.isBye) {
+          return `<div class="bracket-slot is-bye"><span class="bracket-seed-pill">-</span><span class="bracket-player-name">BYE</span></div>`;
+        }
+        const isWin = Boolean(st.winner && st.winner.id === slot.id);
+        const isLose = Boolean(st.loser && st.loser.id === slot.id);
+        const isHl = Boolean(bracketHighlightId && slot.id === bracketHighlightId);
+
+        const cls = ["bracket-slot"];
+        if (canClick) cls.push("clickable");
+        if (isWin) cls.push("is-winner");
+        if (isLose) cls.push("is-loser");
+        if (isHl) cls.push("is-hl-player");
+
+        const winMark = isWin ? `<span class="bracket-win-mark">${isByeMatch ? "PASS" : "WIN"}</span>` : "";
+        const clickAttr = canClick
+          ? `onclick="pickBracketWinner('${escapeHtml(m.id)}', '${escapeHtml(slot.id)}')"`
+          : "";
+
+        return `
+          <button type="button" class="${cls.join(" ")}" ${clickAttr} title="${escapeHtml(slot.name)} (Seed #${slot.seed})">
+            <span class="bracket-seed-pill">${slot.seed}</span>
+            <span class="bracket-player-name">${escapeHtml(slot.name)}</span>
+            ${winMark}
+          </button>
+        `;
+      };
+
+      const cardCls = ["bracket-match-card"];
+      if (isByeMatch) cardCls.push("is-bye-match");
+      if (isHighlighted) cardCls.push("is-highlighted");
+
+      return `
+        <div class="${cardCls.join(" ")}">
+          <div class="bracket-match-meta">
+            <span>${escapeHtml(m.label)}</span>
+            ${upsetHtml}
+          </div>
+          ${renderSlot(s0)}
+          ${renderSlot(s1)}
+        </div>
+      `;
+    }
+
+    function renderBracketSimulator() {
+      const canvas = document.getElementById("bracketCanvas");
+      const metaInfo = document.getElementById("bracketMetaInfo");
+      const champSlot = document.getElementById("bracketChampionSlot");
+      const hlSelect = document.getElementById("bracketHighlightSelect");
+      if (!canvas) return;
+
+      if (!gList || gList.length < 2) {
+        canvas.innerHTML = `<div style="text-align:center; padding:36px; color:var(--text-muted); font-weight:700;">ブラケットを生成するには2名以上の参加者が必要です。</div>`;
+        if (champSlot) champSlot.innerHTML = "";
+        return;
+      }
+
+      // 選手ハイライト用プルダウンを最新 gList に同期
+      if (hlSelect) {
+        const prevVal = bracketHighlightId;
+        let optHtml = `<option value="">🔎 選手ルートを強調...</option>`;
+        gList.forEach((p, idx) => {
+          const eid = String(p.entrantId);
+          optHtml += `<option value="${escapeHtml(eid)}" ${eid === prevVal ? "selected" : ""}>#${idx + 1} ${escapeHtml(p.rawTag || p.name)}</option>`;
+        });
+        hlSelect.innerHTML = optHtml;
+      }
+
+      const bracket = buildDoubleElimBracket_(gList);
+      const picks = bracketWinnersByMode[currentMode];
+      const { state, champion } = solveBracketState_(bracket, picks);
+      lastSolvedBracket = { bracket, state };
+
+      const byeCount = bracket.bracketSize - bracket.playerCount;
+      if (metaInfo) {
+        metaInfo.textContent = `Double Elimination（枠: ${bracket.bracketSize} / 参加: ${bracket.playerCount}名 / BYE: ${byeCount}）`;
+      }
+      if (champSlot) {
+        champSlot.innerHTML = champion
+          ? `<div class="bracket-champion-banner">🏆 想定優勝: #${champion.seed} ${escapeHtml(champion.name)}</div>`
+          : "";
+      }
+
+      let html = "";
+
+      // Winners + Grand Finals セクション
+      if (bracketSectionFilter === "all" || bracketSectionFilter === "winners") {
+        let wColsHtml = bracket.winnersRounds.map(r => {
+          const cards = r.matches.map(m => renderBracketMatchCardHtml_(m, state[m.id])).join("");
+          return `
+            <div class="bracket-round-col">
+              <div class="bracket-round-header">${escapeHtml(r.name)}</div>
+              <div class="bracket-matches-col">${cards}</div>
+            </div>
+          `;
+        }).join("");
+
+        // Grand Finals 列を Winners 右端に連結
+        if (bracket.gfMatches.length > 0) {
+          const gf1 = bracket.gfMatches[0];
+          const gf2 = bracket.gfMatches[1];
+          const gf1St = state[gf1.id];
+          const gf2St = state[gf2.id];
+          const showReset = Boolean(gf2St && gf2St.slots[0] && gf2St.slots[1]);
+
+          wColsHtml += `
+            <div class="bracket-round-col">
+              <div class="bracket-round-header" style="border-color: var(--accent-main); background: var(--accent-soft); color: var(--accent-deep);">
+                🏆 Grand Finals
+              </div>
+              <div class="bracket-matches-col">
+                ${renderBracketMatchCardHtml_(gf1, gf1St)}
+                ${showReset ? renderBracketMatchCardHtml_(gf2, gf2St) : ""}
+              </div>
+            </div>
+          `;
+        }
+
+        html += `
+          <div class="bracket-section">
+            <div class="bracket-section-header">
+              <span>🟦 Winners Bracket &amp; Grand Finals</span>
+              <span class="bracket-section-badge">全 ${bracket.winnersRounds.length} ラウンド</span>
+            </div>
+            <div class="bracket-scroll-area">
+              <div class="bracket-rounds-row">${wColsHtml}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Losers セクション
+      if (bracket.losersRounds.length > 0 && (bracketSectionFilter === "all" || bracketSectionFilter === "losers")) {
+        const lColsHtml = bracket.losersRounds.map(r => {
+          const cards = r.matches.map(m => renderBracketMatchCardHtml_(m, state[m.id])).join("");
+          const stBadge = r.isStationTarget ? `<span class="bracket-station-tag">🎛️ Station対象</span>` : "";
+          return `
+            <div class="bracket-round-col">
+              <div class="bracket-round-header ${r.isStationTarget ? "station-target" : ""}">
+                <span>${escapeHtml(r.name)}</span>
+                ${stBadge}
+              </div>
+              <div class="bracket-matches-col">${cards}</div>
+            </div>
+          `;
+        }).join("");
+
+        html += `
+          <div class="bracket-section">
+            <div class="bracket-section-header">
+              <span>🟥 Losers Bracket</span>
+              <span class="bracket-section-badge">全 ${bracket.losersRounds.length} ラウンド</span>
+            </div>
+            <div class="bracket-scroll-area">
+              <div class="bracket-rounds-row">${lColsHtml}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      canvas.innerHTML = html;
+    }
+
+    // =================================================================
+    // 🚀 初期化
+    // =================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      syncThemeCheckbox();
+      applyModeUI(currentMode);
+      syncTabUrlParam_(currentMode);
+      setupStickySearchObserver();
+      handleOAuthCallbackIfPresent();
+      loadRankingForMode(currentMode);
+    });
+  </script>
+</body>
+</html>
