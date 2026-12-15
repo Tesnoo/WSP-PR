@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="ja" data-mode="mtpr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WSP-PR Admin | MTPR &amp; CTPR 統合管理</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#6B2881">
+  <link rel="icon" href="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png">
+
+  <!-- フォント統一: Noto Sans JP / JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- テーマ＆初期タブの即時適用 -->
+  <script>
+    (function() {
+      try {
+        const savedTheme = localStorage.getItem('wsp_unified_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const tab = (params.get('tab') || '').toLowerCase();
+        if (tab === 'ctpr' || tab === 'casual') {
+          document.documentElement.setAttribute('data-mode', 'ctpr');
+        } else {
+          document.documentElement.setAttribute('data-mode', 'mtpr');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* =========================================================
+       カラー変数：WSP-PR 本体と完全統一（白基調 × Blue / Red）
+       ========================================================= */
+    :root {
+      --bg-page: #F3F6FB;
+      --bg-surface: #FFFFFF;
+      --bg-input: #F1F5F9;
+      --bg-hover: #F8FAFF;
+      --text-high: #0B152E;
+      --text-main: #334155;
+      --text-muted: #64748B;
+      --border-color: #DCE3F0;
+      --card-shadow: 0 4px 16px rgba(11, 21, 46, 0.06);
+      --card-shadow-hover: 0 10px 26px rgba(11, 21, 46, 0.11);
+      --modal-bg: rgba(11, 21, 46, 0.58);
+      --icon-bg: #F1F5F9;
+
+      /* MTPR (Red Bull Blue) */
+      --accent-deep: #072268;
+      --accent-main: #0B46C8;
+      --accent-bright: #1D63FF;
+      --accent-grad: linear-gradient(135deg, #072268 0%, #0B46C8 55%, #1D63FF 100%);
+      --accent-soft: #EEF4FF;
+      --accent-border: #C5D9FF;
+      --accent-glow: rgba(11, 70, 200, 0.28);
+
+      /* 統合ブランドグラデーション（赤×青） */
+      --brand-grad: linear-gradient(135deg, #0A46C9 0%, #6B2881 50%, #CC0A38 100%);
+
+      /* ステータス色 */
+      --ok-bg: #F0FDF4;
+      --ok-border: #86EFAC;
+      --ok-text: #15803D;
+      --warn-bg: #FFFBEB;
+      --warn-border: #F59E0B;
+      --warn-text: #B45309;
+      --danger-bg: #FEF2F2;
+      --danger-border: #EF4444;
+      --danger-text: #B91C1C;
+    }
+
+    :root[data-mode="ctpr"] {
+      --bg-hover: #FFF6F8;
+      --accent-deep: #8C0526;
+      --accent-main: #CC0A38;
+      --accent-bright: #EF1D48;
+      --accent-grad: linear-gradient(135deg, #8C0526 0%, #CC0A38 55%, #EF1D48 100%);
+      --accent-soft: #FFF1F4;
+      --accent-border: #FECDD7;
+      --accent-glow: rgba(204, 10, 56, 0.28);
+    }
+
+    :root[data-theme="dark"] {
+      --bg-page: #070C1D;
+      --bg-surface: #111930;
+      --bg-input: #0B1124;
+      --bg-hover: #172342;
+      --text-high: #F8FAFC;
+      --text-main: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border-color: #243252;
+      --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      --card-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.48);
+      --modal-bg: rgba(4, 8, 22, 0.82);
+      --icon-bg: rgba(255, 255, 255, 0.06);
+
+      --accent-deep: #60A5FA;
+      --accent-main: #3B82F6;
+      --accent-bright: #2563EB;
+      --accent-grad: linear-gradient(135deg, #0D328A 0%, #1D5BFF 100%);
+      --accent-soft: rgba(37, 99, 235, 0.16);
+      --accent-border: rgba(96, 165, 250, 0.38);
+      --accent-glow: rgba(37, 99, 235, 0.4);
+
+      --ok-bg: rgba(34, 197, 94, 0.15);
+      --ok-border: rgba(74, 222, 128, 0.45);
+      --ok-text: #4ADE80;
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --warn-border: rgba(251, 191, 36, 0.55);
+      --warn-text: #FBBF24;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --danger-border: rgba(248, 113, 113, 0.55);
+      --danger-text: #F87171;
+    }
+
+    :root[data-theme="dark"][data-mode="ctpr"] {
+      --bg-hover: #241428;
+      --accent-deep: #FB7185;
+      --accent-main: #F43F5E;
+      --accent-bright: #E11D48;
+      --accent-grad: linear-gradient(135deg, #9B062B 0%, #EF1D48 100%);
+      --accent-soft: rgba(225, 29, 72, 0.17);
+      --accent-border: rgba(251, 113, 133, 0.4);
+      --accent-glow: rgba(225, 29, 72, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 18px 64px;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Noto Sans JP', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    input, button, select, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* =========================================================
+       トップヘッダー
+       ========================================================= */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
+      object-fit: contain;
+      background: #FFFFFF;
+      padding: 4px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      flex-shrink: 0;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 900;
+      color: var(--text-high);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 23px;
+      padding: 0 10px 1px;
+      line-height: 1;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+
+    .pill-badge.brand {
+      background: var(--brand-grad);
+      box-shadow: 0 2px 8px rgba(107, 40, 129, 0.28);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 14px 1px;
+      line-height: 1;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-high);
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: var(--card-shadow);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .nav-link-btn:hover {
+      border-color: var(--accent-main);
+      color: var(--accent-main);
+      transform: translateY(-1px);
+    }
+
+    .auth-status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 12px 1px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+    }
+    .auth-status-chip.is-verified {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    /* ライト/ダークトグル */
+    .theme-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 62px;
+      height: 34px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .theme-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .theme-switch-track {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+    }
+    .theme-switch-icon {
+      position: absolute;
+      top: 50%;
+      width: 15px;
+      height: 15px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .theme-switch-icon.sun { left: 16px; transform: translate(-50%, -50%); color: #FFFFFF; }
+    .theme-switch-icon.moon { right: 16px; transform: translate(50%, -50%); color: var(--text-muted); opacity: 0.7; }
+    .theme-switch input:checked + .theme-switch-track .theme-switch-icon.sun { color: var(--text-muted); opacity: 0.65; }
+    .theme-switch input:checked + .theme-switch-track .theme-switch-icon.moon { color: #FFFFFF; opacity: 1; }
+    .theme-switch-knob {
+      position: absolute;
+      top: 50%;
+      left: 3px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      transform: translate(0, -50%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+    .theme-switch input:checked + .theme-switch-track .theme-switch-knob { transform: translate(28px, -50%); }
+
+    /* =========================================================
+       上部コントロール：MTPR / CTPR 切替 ＋ セクションタブ
+       ========================================================= */
+    .top-control-row {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .mode-switcher {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 13px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+    }
+    .mode-tab-slider {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      border-radius: 9px;
+      background: var(--accent-grad);
+      box-shadow: 0 3px 12px var(--accent-glow);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease;
+      z-index: 1;
+    }
+    .mode-switcher[data-active="ctpr"] .mode-tab-slider { transform: translateX(100%); }
+
+    .mode-tab-btn {
+      position: relative;
+      z-index: 2;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      height: 40px;
+      padding: 0 10px 1px;
+      border-radius: 9px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .mode-tab-btn.active { color: #FFFFFF; }
+
+    /* Admin メインナビゲーションタブ */
+    .admin-nav-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 13px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow);
+      overflow-x: auto;
+    }
+    .admin-nav-btn {
+      flex: 1 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 40px;
+      padding: 0 15px 1px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .admin-nav-btn:hover:not(.active) {
+      background: var(--bg-input);
+      color: var(--text-high);
+    }
+    .admin-nav-btn.active {
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px var(--accent-glow);
+    }
+    .admin-nav-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 900;
+      background: rgba(100, 116, 139, 0.16);
+      color: inherit;
+    }
+    .admin-nav-btn.active .admin-nav-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+    }
+
+    /* =========================================================
+       統計サマリーカード行
+       ========================================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--accent-main);
+      border-radius: 13px;
+      padding: 14px 16px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-card.warn { border-left-color: #F59E0B; }
+    .stat-card.ok { border-left-color: #22C55E; }
+    .stat-card.purple { border-left-color: #6B2881; }
+
+    .stat-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--text-high);
+      line-height: 1.1;
+    }
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* =========================================================
+       共通カード＆フォーム部品
+       ========================================================= */
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 18px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 900;
+      color: var(--text-high);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 18px 1px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px var(--accent-glow);
+      transition: opacity 0.18s, transform 0.15s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary.brand { background: var(--brand-grad); box-shadow: 0 3px 10px rgba(107, 40, 129, 0.28); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 15px 1px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-high);
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-secondary:hover { border-color: var(--accent-main); color: var(--accent-main); }
+
+    .btn-danger-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-danger-ghost:hover {
+      border-color: #EF4444;
+      color: #EF4444;
+      background: var(--danger-bg);
+    }
+
+    .text-input,
+    .select-input,
+    .textarea-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-high);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.18s;
+    }
+    .text-input:focus,
+    .select-input:focus,
+    .textarea-input:focus {
+      border-color: var(--accent-main);
+    }
+
+    /* =========================================================
+       タブ1：🎮 ファイター手動編集（MTPR / CTPR 両対応）
+       ========================================================= */
+    .filter-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .filter-search-box {
+      flex: 1 1 260px;
+    }
+    .filter-chip-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-chip {
+      height: 36px;
+      padding: 0 12px 1px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .filter-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-main);
+      color: var(--accent-deep);
+    }
+
+    .player-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+    .admin-table th {
+      text-align: left;
+      padding: 11px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
+    }
+    .admin-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.88rem;
+      vertical-align: middle;
+    }
+    .admin-table tr:last-child td { border-bottom: none; }
+    .admin-table tr:hover td { background: var(--bg-hover); }
+
+    .p-name {
+      font-weight: 900;
+      color: var(--text-high);
+      font-size: 0.94rem;
+    }
+    .p-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 2px;
+    }
+    .char-preview-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .char-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px 4px 6px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-high);
+    }
+    .char-pill.is-protected {
+      border-color: #F59E0B;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .char-pill.is-alert {
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+    .char-pill img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .row-edit-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 13px 1px;
+      border-radius: 8px;
+      border: 1.5px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .row-edit-btn:hover {
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
+    .ext-mini-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      text-decoration: none;
+    }
+    .ext-mini-link img { width: 17px; height: 17px; object-fit: contain; }
+
+    .table-pager {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* =========================================================
+       タブ2：📝 改修メモ管理
+       ========================================================= */
+    .memo-add-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .memo-tag-presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tag-insert-btn {
+      height: 28px;
+      padding: 0 10px 1px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tag-insert-btn:hover { border-color: var(--accent-main); color: var(--accent-main); }
+
+    .memo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .memo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      transition: border-color 0.16s;
+    }
+    .memo-item.is-done { opacity: 0.62; }
+    .memo-item input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--accent-main);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .memo-text-input {
+      flex: 1;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-high);
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      outline: none;
+    }
+    .memo-text-input:focus {
+      background: var(--bg-surface);
+      border-color: var(--accent-main);
+    }
+    .memo-item.is-done .memo-text-input { text-decoration: line-through; }
+
+    .memo-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .icon-mini-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .icon-mini-btn:hover { border-color: var(--accent-main); color: var(--accent-main); }
+    .icon-mini-btn.del:hover { border-color: #EF4444; color: #EF4444; background: var(--danger-bg); }
+
+    /* =========================================================
+       タブ3：🎨 Discord 埋め込み (OGP) ライブプレビューエディタ内蔵
+       ========================================================= */
+    .ogp-layout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .form-group { margin-bottom: 13px; }
+    .form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-high);
+    }
+    .char-counter {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px 3px 4px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+    }
+    input[type="color"] {
+      width: 30px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .color-hex-input {
+      width: 84px !important;
+      padding: 4px 6px !important;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.82rem !important;
+    }
+    .color-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-high);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .color-chip:hover { border-color: var(--accent-main); }
+    .swatch { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+    }
+    .seg-btn {
+      height: 34px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--brand-grad);
+      color: #FFFFFF;
+    }
+
+    /* Discord 再現ステージ */
+    .discord-theme-tabs {
+      display: inline-flex;
+      gap: 3px;
+      background: var(--bg-input);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+    .discord-theme-btn {
+      height: 24px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .discord-theme-btn.active { background: #5865F2; color: #FFFFFF; }
+
+    .discord-stage {
+      border-radius: 13px;
+      padding: 18px 16px;
+      font-family: 'gg sans', 'Noto Sans JP', sans-serif;
+    }
+    .discord-stage[data-dtheme="dark"] {
+      background: #313338;
+      color: #DBDEE1;
+      --dc-embed-bg: #2B2D31;
+      --dc-embed-border: rgba(255, 255, 255, 0.04);
+      --dc-link: #00A8FC;
+      --dc-site: #B5BAC1;
+      --dc-desc: #DBDEE1;
+      --dc-time: #949BA4;
+      --dc-user: #F2F3F5;
+    }
+    .discord-stage[data-dtheme="onyx"] {
+      background: #1A1A1E;
+      color: #DBDEE1;
+      --dc-embed-bg: #242429;
+      --dc-embed-border: rgba(255, 255, 255, 0.06);
+      --dc-link: #00A8FC;
+      --dc-site: #B5BAC1;
+      --dc-desc: #DBDEE1;
+      --dc-time: #949BA4;
+      --dc-user: #F2F3F5;
+    }
+    .discord-stage[data-dtheme="light"] {
+      background: #FFFFFF;
+      color: #313338;
+      border: 1px solid #E3E5E8;
+      --dc-embed-bg: #F2F3F5;
+      --dc-embed-border: rgba(0, 0, 0, 0.06);
+      --dc-link: #006CE7;
+      --dc-site: #4E5058;
+      --dc-desc: #313338;
+      --dc-time: #5C5E66;
+      --dc-user: #060607;
+    }
+
+    .dc-msg { display: flex; gap: 12px; align-items: flex-start; }
+    .dc-avatar {
+      width: 38px; height: 38px; border-radius: 50%; background: #FFFFFF;
+      object-fit: contain; padding: 3px; flex-shrink: 0;
+    }
+    .dc-body { flex: 1; min-width: 0; }
+    .dc-msg-header { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+    .dc-username { font-size: 0.92rem; font-weight: 700; color: var(--dc-user); }
+    .dc-timestamp { font-size: 0.7rem; color: var(--dc-time); }
+    .dc-msg-link { font-size: 0.9rem; color: var(--dc-link); word-break: break-all; margin-bottom: 8px; display: inline-block; text-decoration: none; }
+    .dc-embed {
+      max-width: 460px;
+      background: var(--dc-embed-bg);
+      border: 1px solid var(--dc-embed-border);
+      border-left: 4px solid #6B2881;
+      border-radius: 4px;
+      padding: 12px 14px 14px 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: start;
+    }
+    .dc-embed.is-large { grid-template-columns: 1fr; }
+    .dc-embed-site { font-size: 0.74rem; color: var(--dc-site); margin-bottom: 4px; }
+    .dc-embed-title { font-size: 0.95rem; font-weight: 700; color: var(--dc-link); margin-bottom: 6px; word-break: break-word; }
+    .dc-embed-desc { font-size: 0.84rem; color: var(--dc-desc); line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+    .dc-embed-thumb { width: 78px; height: 78px; border-radius: 6px; object-fit: cover; background: rgba(255,255,255,0.08); }
+    .dc-embed-large-img { width: 100%; max-height: 230px; border-radius: 6px; object-fit: cover; margin-top: 8px; display: block; }
+
+    .code-box {
+      background: #0D1326;
+      color: #E2E8F0;
+      border-radius: 11px;
+      padding: 13px 15px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      margin: 12px 0;
+      border: 1px solid #1E2A4A;
+    }
+
+    /* =========================================================
+       タブ4：🧰 運用ツール＆クイックランチャー
+       ========================================================= */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
+    }
+    .hub-card {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all 0.18s ease;
+    }
+    .hub-card:hover {
+      border-color: var(--accent-main);
+      transform: translateY(-2px);
+      box-shadow: var(--card-shadow);
+    }
+    .hub-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hub-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+    .hub-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: var(--text-high);
+    }
+    .hub-desc {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      flex: 1;
+    }
+    .hub-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    /* =========================================================
+       キャラ＆カラー編集モーダル
+       ========================================================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 18px;
+      backdrop-filter: blur(4px);
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--accent-main);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 50px rgba(11, 21, 46, 0.35);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--text-high);
+    }
+    .modal-close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-high);
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .slot-editor-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 12px;
+    }
+    .slot-editor-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .slot-title {
+      font-size: 0.84rem;
+      font-weight: 900;
+      color: var(--text-high);
+    }
+    .slot-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .slot-preview-img {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      object-fit: contain;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+
+    .alt-color-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .alt-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 46px;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 0.65rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .alt-btn:hover { border-color: var(--accent-main); }
+    .alt-btn.selected {
+      border-color: var(--accent-main);
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+    .alt-btn img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    /* トースト通知 */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-surface);
+      color: var(--text-high);
+      border: 1.5px solid var(--accent-main);
+      padding: 11px 22px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      box-shadow: 0 10px 28px rgba(11, 21, 46, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 9999;
+      max-width: 92vw;
+      text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 960px) {
+      .top-control-row { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .ogp-layout-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      body { padding: 16px 12px 48px; }
+      .panel { padding: 16px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .stat-value { font-size: 1.3rem; }
+      .brand-title { font-size: 1.18rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- トースト通知 -->
+  <div id="toast"></div>
+
+  <!-- 汎用確認モーダル -->
+  <div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal-box" style="max-width:420px;">
+      <p id="confirmMessage" style="margin:0 0 18px; color:var(--text-high); font-weight:700; line-height:1.65; white-space:pre-line;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button id="confirmCancelBtn" type="button" class="btn-secondary">キャンセル</button>
+        <button id="confirmOkBtn" type="button" class="btn-primary">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- キャラ＆カラー手動編集モーダル -->
+  <div id="charEditModal" class="modal-overlay hidden" onclick="if(event.target===this) closeCharEditModal()">
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <h3 id="charEditModalTitle" class="modal-title">🎮 ファイター手動編集</h3>
+          <div id="charEditModalSub" style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;"></div>
+        </div>
+        <button type="button" class="modal-close-btn" onclick="closeCharEditModal()">✕</button>
+      </div>
+
+      <div style="padding:9px 12px; border-radius:9px; background:var(--warn-bg); border:1px solid var(--warn-border); color:var(--warn-text); font-size:0.78rem; font-weight:700; margin-bottom:14px;">
+        ★ Main を設定して保存すると自動的に手動保護（★）が付き、Supermajor 定期パトロールの上書き対象外になります。Main を「未設定」にして保存すると保護が解除されます。
+      </div>
+
+      <!-- Main -->
+      <div class="slot-editor-card">
+        <div class="slot-editor-top">
+          <span class="slot-title">🥇 Main Character（保護対象）</span>
+          <button type="button" class="btn-danger-ghost" onclick="clearSlotEditor('main')">未設定に戻す</button>
+        </div>
+        <div class="slot-row">
+          <img id="previewImg_main" class="slot-preview-img" src="" alt="" style="visibility:hidden;">
+          <select id="selectChar_main" class="select-input" onchange="onSlotCharChange('main')"></select>
+        </div>
+        <div id="altStrip_main" class="alt-color-strip"></div>
+      </div>
+
+      <!-- Sub 1 -->
+      <div class="slot-editor-card">
+        <div class="slot-editor-top">
+          <span class="slot-title">🥈 Secondary 1</span>
+          <button type="button" class="btn-danger-ghost" onclick="clearSlotEditor('sub1')">クリア</button>
+        </div>
+        <div class="slot-row">
+          <img id="previewImg_sub1" class="slot-preview-img" src="" alt="" style="visibility:hidden;">
+          <select id="selectChar_sub1" class="select-input" onchange="onSlotCharChange('sub1')"></select>
+        </div>
+        <div id="altStrip_sub1" class="alt-color-strip"></div>
+      </div>
+
+      <!-- Sub 2 -->
+      <div class="slot-editor-card">
+        <div class="slot-editor-top">
+          <span class="slot-title">🥉 Secondary 2</span>
+          <button type="button" class="btn-danger-ghost" onclick="clearSlotEditor('sub2')">クリア</button>
+        </div>
+        <div class="slot-row">
+          <img id="previewImg_sub2" class="slot-preview-img" src="" alt="" style="visibility:hidden;">
+          <select id="selectChar_sub2" class="select-input" onchange="onSlotCharChange('sub2')"></select>
+        </div>
+        <div id="altStrip_sub2" class="alt-color-strip"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" onclick="closeCharEditModal()">キャンセル</button>
+        <button id="saveCharBtn" type="button" class="btn-primary" onclick="saveCharEdit()">💾 スプレッドシートへ保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- ヘッダー -->
+    <header class="top-header">
+      <div class="brand-area">
+        <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Logo" class="brand-logo" onerror="this.style.display='none'">
+        <div class="brand-title-wrap">
+          <div class="brand-title-row">
+            <h1 class="brand-title">WSP-PR Admin Console</h1>
+            <span id="headerModeBadge" class="pill-badge">MTPR</span>
+          </div>
+          <span class="brand-sub">MTPR &amp; CTPR 統合管理・ファイター編集・改修メモ・Discord OGP エディタ</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="authStatusChip" class="auth-status-chip">🔓 運営セッション確認中...</span>
+        <a id="backToPublicLink" class="nav-link-btn" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr">
+          ↩ WSP-PR 本体へ
+        </a>
+        <label class="theme-switch" title="ライト / ダークモード切替">
+          <input type="checkbox" id="themeToggleCheckbox" onchange="toggleTheme()">
+          <span class="theme-switch-track">
+            <span class="theme-switch-knob"></span>
+            <svg class="theme-switch-icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+            <svg class="theme-switch-icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          </span>
+        </label>
+      </div>
+    </header>
+
+    <!-- MTPR / CTPR モード切替 ＋ 機能タブ -->
+    <div class="top-control-row">
+      <div id="adminModeSwitcher" class="mode-switcher" data-active="mtpr" role="tablist" aria-label="管理対象モード切替">
+        <div class="mode-tab-slider" aria-hidden="true"></div>
+        <button id="modeTabMtpr" class="mode-tab-btn active" onclick="switchMode('mtpr')">SPECIAL 1on1 (MTPR)</button>
+        <button id="modeTabCtpr" class="mode-tab-btn" onclick="switchMode('ctpr')">カジュアル (CTPR)</button>
+      </div>
+
+      <nav class="admin-nav-tabs" role="tablist" aria-label="管理セクション切替">
+        <button id="secBtnChars" class="admin-nav-btn active" onclick="switchSection('chars')">
+          <span>🎮 キャラ手動編集</span>
+          <span id="navCountChars" class="admin-nav-count">-</span>
+        </button>
+        <button id="secBtnMemos" class="admin-nav-btn" onclick="switchSection('memos')">
+          <span>📝 改修メモ</span>
+          <span id="navCountMemos" class="admin-nav-count">-</span>
+        </button>
+        <button id="secBtnOgp" class="admin-nav-btn" onclick="switchSection('ogp')">
+          <span>🎨 Discord 埋め込みエディタ</span>
+        </button>
+        <button id="secBtnHub" class="admin-nav-btn" onclick="switchSection('hub')">
+          <span>🧰 ツール＆リンク集</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- 統計サマリー（現在モード） -->
+    <section class="stats-grid" aria-label="現在モードの統計情報">
+      <div class="stat-card">
+        <span class="stat-label" id="statPlayersLabel">MTPR 登録プレイヤー</span>
+        <span class="stat-value" id="statTotalPlayers">-</span>
+        <span class="stat-sub" id="statModeDesc">読み込み中...</span>
+      </div>
+      <div class="stat-card ok">
+        <span class="stat-label">ファイター登録済み</span>
+        <span class="stat-value" id="statHasChar">-</span>
+        <span class="stat-sub" id="statProtectedSub">★手動保護: -名</span>
+      </div>
+      <div class="stat-card warn">
+        <span class="stat-label">キャラ要確認 (空欄/NoData/InvalidID)</span>
+        <span class="stat-value" id="statNeedChar">-</span>
+        <span class="stat-sub">ワンクリックで絞り込み可能</span>
+      </div>
+      <div class="stat-card purple">
+        <span class="stat-label">改修メモ 未完了タスク</span>
+        <span class="stat-value" id="statOpenMemos">-</span>
+        <span class="stat-sub" id="statTotalMemosSub">全 -件</span>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         セクション1：🎮 ファイター手動編集
+         ========================================================= -->
+    <section id="section-chars" class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>🎮 ファイター＆カラー手動編集</span>
+          <span id="charsModeBadge" class="pill-badge">MTPR</span>
+        </h2>
+        <button type="button" class="btn-secondary" onclick="reloadCurrentModeData()">🔄 最新データを再取得</button>
+      </div>
+
+      <div class="filter-toolbar">
+        <div class="filter-search-box">
+          <input
+            type="text"
+            id="playerSearchInput"
+            class="text-input"
+            placeholder="プレイヤー名 / Discriminator / Player ID / キャラ名で検索..."
+            oninput="onPlayerFilterChange()"
+          >
+        </div>
+        <div class="filter-chip-group">
+          <button type="button" class="filter-chip active" data-pfilter="all" onclick="setPlayerFilterMode('all')">すべて</button>
+          <button type="button" class="filter-chip" data-pfilter="missing" onclick="setPlayerFilterMode('missing')">⚠️ 未設定/NoData/InvalidID</button>
+          <button type="button" class="filter-chip" data-pfilter="protected" onclick="setPlayerFilterMode('protected')">★ 手動保護のみ</button>
+        </div>
+      </div>
+
+      <div id="charsLoading" style="text-align:center; padding:34px; color:var(--accent-main); font-weight:800;">
+        ⏳ 管理データを読み込み中...
+      </div>
+
+      <div id="charsTableWrap" class="player-table-wrap hidden">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width:26%;">プレイヤー / Discriminator</th>
+              <th style="width:12%;">外部リンク</th>
+              <th style="width:48%;">現在の登録ファイター（Main / Sub1 / Sub2）</th>
+              <th style="width:14%; text-align:right;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="playerTableBody"></tbody>
+        </table>
+      </div>
+
+      <div id="charsPager" class="table-pager hidden">
+        <span id="charsPagerInfo">0件</span>
+        <div style="display:flex; gap:8px;">
+          <button id="charsPrevBtn" type="button" class="btn-secondary" style="height:32px; padding:0 12px; font-size:0.8rem;" onclick="changePlayerPage(-1)">&lt; 前へ</button>
+          <button id="charsNextBtn" type="button" class="btn-secondary" style="height:32px; padding:0 12px; font-size:0.8rem;" onclick="changePlayerPage(1)">次へ &gt;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         セクション2：📝 改修メモ管理
+         ========================================================= -->
+    <section id="section-memos" class="panel hidden">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>📝 改修メモ管理</span>
+          <span id="memosModeBadge" class="pill-badge">MTPR</span>
+        </h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; cursor:pointer;">
+            <input type="checkbox" id="hideDoneMemosCb" onchange="renderMemoList()">
+            <span>完了済みを隠す</span>
+          </label>
+          <button id="saveMemosBtn" type="button" class="btn-primary" onclick="saveMemosToServer()">
+            💾 変更をスプレッドシートへ保存
+          </button>
+        </div>
+      </div>
+
+      <div class="memo-add-bar">
+        <input
+          type="text"
+          id="newMemoInput"
+          class="text-input"
+          style="flex:1 1 280px;"
+          placeholder="新しい改修メモ・アイデアを入力して Enter または追加..."
+          onkeydown="if(event.key==='Enter') addNewMemo()"
+        >
+        <button type="button" class="btn-primary" onclick="addNewMemo()">＋ メモを追加</button>
+      </div>
+
+      <div class="memo-tag-presets">
+        <span style="font-size:0.75rem; font-weight:800; color:var(--text-muted); align-self:center;">タグ挿入:</span>
+        <button type="button" class="tag-insert-btn" onclick="prependMemoTag('[🔧 改修] ')">[🔧 改修]</button>
+        <button type="button" class="tag-insert-btn" onclick="prependMemoTag('[💡 アイデア] ')">[💡 アイデア]</button>
+        <button type="button" class="tag-insert-btn" onclick="prependMemoTag('[🐛 バグ] ')">[🐛 バグ]</button>
+        <button type="button" class="tag-insert-btn" onclick="prependMemoTag('[🎨 デザイン] ')">[🎨 デザイン]</button>
+      </div>
+
+      <div id="memoDirtyNotice" class="hidden" style="margin-bottom:12px; padding:8px 12px; border-radius:9px; background:var(--warn-bg); border:1px solid var(--warn-border); color:var(--warn-text); font-size:0.8rem; font-weight:800;">
+        ⚠️ 未保存の変更があります。「変更をスプレッドシートへ保存」を押すと確定します。
+      </div>
+
+      <div id="memoListContainer" class="memo-list"></div>
+    </section>
+
+    <!-- =========================================================
+         セクション3：🎨 Discord 埋め込み (OGP) ライブプレビューエディタ
+         ========================================================= -->
+    <section id="section-ogp" class="panel hidden">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>🎨 Discord 埋め込み (OGP) ライブプレビューエディタ</span>
+          <span class="pill-badge brand">WSP-PR 共通</span>
+        </h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="tag-insert-btn" onclick="applyOgpPreset('current')">現在の設定</button>
+          <button type="button" class="tag-insert-btn" onclick="applyOgpPreset('compact')">シンプル短文案</button>
+          <button type="button" class="tag-insert-btn" onclick="applyOgpPreset('english')">英語クール案</button>
+          <a class="nav-link-btn" style="height:30px; font-size:0.76rem; padding:0 11px;" href="./discord_ogp_editor.html" target="_blank" rel="noopener" title="別ファイルとして配置している場合は単独ページでも開けます">
+            ↗️ 単独ページで開く
+          </a>
+        </div>
+      </div>
+
+      <div class="ogp-layout-grid">
+        <!-- 左：編集フォーム -->
+        <div>
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="field-label" for="ogpSiteName">サイト名 (og:site_name)</label>
+              <span id="cntOgpSite" class="char-counter">0</span>
+            </div>
+            <input type="text" id="ogpSiteName" class="text-input" oninput="updateOgpPreview()">
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="field-label" for="ogpTitle">タイトル (og:title / twitter:title)</label>
+              <span id="cntOgpTitle" class="char-counter">0</span>
+            </div>
+            <input type="text" id="ogpTitle" class="text-input" oninput="updateOgpPreview()">
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="field-label" for="ogpDesc">説明文 (og:description)</label>
+              <span id="cntOgpDesc" class="char-counter">0</span>
+            </div>
+            <textarea id="ogpDesc" class="textarea-input" rows="3" oninput="updateOgpPreview()"></textarea>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="field-label" for="ogpUrl">ページURL (og:url)</label>
+            </div>
+            <input type="url" id="ogpUrl" class="text-input" oninput="updateOgpPreview()">
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="field-label">左ラインカラー (theme-color)</label>
+            </div>
+            <div class="color-row">
+              <div class="color-picker-wrap">
+                <input type="color" id="ogpColorPicker" oninput="syncOgpColorFromPicker(this.value)">
+                <input type="text" id="ogpColorHex" class="text-input color-hex-input" maxlength="7" oninput="syncOgpColorFromHex(this.value)">
+              </div>
+              <button type="button" class="color-chip" onclick="setOgpColor('#6B2881')"><span class="swatch" style="background:#6B2881;"></span>中間 #6B2881</button>
+              <button type="button" class="color-chip" onclick="setOgpColor('#0A46C9')"><span class="swatch" style="background:#0A46C9;"></span>青 #0A46C9</button>
+              <button type="button" class="color-chip" onclick="setOgpColor('#CC0A38')"><span class="swatch" style="background:#CC0A38;"></span>赤 #CC0A38</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="field-label">カード画像レイアウト (twitter:card)</label>
+            </div>
+            <div class="seg-group">
+              <button type="button" id="ogpCardSummary" class="seg-btn active" onclick="setOgpCardType('summary')">右に小サムネ (summary)</button>
+              <button type="button" id="ogpCardLarge" class="seg-btn" onclick="setOgpCardType('summary_large_image')">下に横長大画像 (large)</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <div class="form-label-row">
+              <label class="field-label" for="ogpImage">サムネイル画像URL (og:image)</label>
+            </div>
+            <input type="url" id="ogpImage" class="text-input" oninput="onOgpImageUrlInput()">
+            <div style="margin-top:6px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.74rem; color:var(--text-muted);">
+              <span>※ 手元の画像ファイルを仮プレビューできます</span>
+              <button type="button" class="tag-insert-btn" onclick="document.getElementById('ogpLocalImg').click()">🖼️ ローカル画像で試す</button>
+              <input type="file" id="ogpLocalImg" accept="image/*" style="display:none;" onchange="handleOgpLocalImage(this)">
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：Discord ライブプレビュー＆コピー -->
+        <div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+            <span style="font-size:0.86rem; font-weight:900; color:var(--text-high);">💬 Discord 表示プレビュー</span>
+            <div class="discord-theme-tabs">
+              <button type="button" class="discord-theme-btn active" data-dt="dark" onclick="setDiscordTheme('dark')">Dark</button>
+              <button type="button" class="discord-theme-btn" data-dt="onyx" onclick="setDiscordTheme('onyx')">Onyx</button>
+              <button type="button" class="discord-theme-btn" data-dt="light" onclick="setDiscordTheme('light')">Light</button>
+            </div>
+          </div>
+
+          <div id="discordStage" class="discord-stage" data-dtheme="dark">
+            <div class="dc-msg">
+              <img class="dc-avatar" src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="User" onerror="this.style.visibility='hidden'">
+              <div class="dc-body">
+                <div class="dc-msg-header">
+                  <span class="dc-username">WSP 運営</span>
+                  <span class="dc-timestamp">今日 21:00</span>
+                </div>
+                <a id="ogpPrevLink" class="dc-msg-link" href="https://tesnoo.github.io/WSP-PR/" target="_blank" rel="noopener">https://tesnoo.github.io/WSP-PR/</a>
+                <div id="ogpPrevEmbed" class="dc-embed">
+                  <div style="min-width:0;">
+                    <div id="ogpPrevSite" class="dc-embed-site"></div>
+                    <div id="ogpPrevTitle" class="dc-embed-title"></div>
+                    <div id="ogpPrevDesc" class="dc-embed-desc"></div>
+                    <img id="ogpPrevLargeImg" class="dc-embed-large-img" src="" alt="" style="display:none;">
+                  </div>
+                  <img id="ogpPrevThumb" class="dc-embed-thumb" src="" alt="">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <pre id="ogpMetaOutput" class="code-box"></pre>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-primary brand" onclick="copyOgpMetaTags()">📋 &lt;meta&gt; タグをコピー</button>
+            <button type="button" class="btn-secondary" onclick="copyOgpChatSpec()">💬 チャット反映依頼用にコピー</button>
+          </div>
+          <p style="margin:10px 0 0; font-size:0.75rem; color:var(--text-muted); line-height:1.5;">
+            💡 Discord は URL の埋め込みをキャッシュします。デプロイ直後に新文言を確認したいときは URL 末尾に <code>?v=3</code> 等を付けて投稿してください。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         セクション4：🧰 ツール＆ページ遷移ハブ
+         ========================================================= -->
+    <section id="section-hub" class="panel hidden">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>🧰 運営ツール＆クイックランチャー</span>
+          <span class="pill-badge brand">WSP-PR Hub</span>
+        </h2>
+      </div>
+
+      <div class="hub-grid">
+        <div class="hub-card">
+          <div class="hub-card-top">
+            <span class="hub-icon">🏆</span>
+            <span class="pill-badge">公開ページ</span>
+          </div>
+          <h3 class="hub-title">WSP-PR ランキング本体</h3>
+          <p class="hub-desc">MTPR（SPECIAL 1on1）と CTPR（カジュアルトーナメント）の統合公開ページおよびシーディング画面へ移動します。</p>
+          <div class="hub-actions">
+            <a class="btn-primary" style="height:34px; font-size:0.8rem; text-decoration:none;" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr" target="_blank" rel="noopener">MTPR を開く</a>
+            <a class="btn-secondary" style="height:34px; font-size:0.8rem;" href="https://tesnoo.github.io/WSP-PR/?tab=ctpr" target="_blank" rel="noopener">CTPR を開く</a>
+          </div>
+        </div>
+
+        <div class="hub-card">
+          <div class="hub-card-top">
+            <span class="hub-icon">🎨</span>
+            <span class="pill-badge brand">OGP</span>
+          </div>
+          <h3 class="hub-title">Discord 埋め込みプレビューエディタ</h3>
+          <p class="hub-desc">Discord 上での表示（Dark / Onyx / Light）を見ながら、サイト名・タイトル・説明文・左ラインカラーを編集＆メタタグ生成します。</p>
+          <div class="hub-actions">
+            <button type="button" class="btn-primary brand" style="height:34px; font-size:0.8rem;" onclick="switchSection('ogp')">この画面で開く</button>
+            <a class="btn-secondary" style="height:34px; font-size:0.8rem;" href="./discord_ogp_editor.html" target="_blank" rel="noopener">↗️ 単独ページ</a>
+          </div>
+        </div>
+
+        <div class="hub-card">
+          <div class="hub-card-top">
+            <span class="hub-icon">🗂️</span>
+            <span class="pill-badge">素材管理</span>
+          </div>
+          <h3 class="hub-title">Fighters 画像フォルダ変換ツール</h3>
+          <p class="hub-desc">Stock Icons.zip を 86 キャラ×8カラーの <code>fighters/{キャラ名}/0〜7.png</code> 構成へ自動変換する補助ツールです。</p>
+          <div class="hub-actions">
+            <a class="btn-secondary" style="height:34px; font-size:0.8rem;" href="./fighter_zip_converter.html" target="_blank" rel="noopener">↗️ 変換ツールを開く</a>
+          </div>
+        </div>
+
+        <div class="hub-card">
+          <div class="hub-card-top">
+            <span class="hub-icon">🔔</span>
+            <span class="pill-badge">監視Bot</span>
+          </div>
+          <h3 class="hub-title">Cloudflare Workers DM Relay</h3>
+          <p class="hub-desc">GAS 定期実行エラー・Supermajor API 連続失敗・未集計ナンバリングを Discord Bot DM へ中継する Worker の死活確認リンクです。</p>
+          <div class="hub-actions">
+            <a class="btn-secondary" style="height:34px; font-size:0.8rem;" href="https://wsp-dm-relay.d79cmnr66t.workers.dev" target="_blank" rel="noopener">🩺 Worker 状態確認</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =================================================================
+    // ⚙️ モード別エンドポイント＆ファイター定義（本体と完全統一）
+    // =================================================================
+    const MTPR_GAS_URL = "https://script.google.com/macros/s/AKfycby7LcmYBeJ4RwtlUrjLkTcU_NyDCZg1jm9R3HVXdNMJsSE2p6Bh08tn7uIlWygTqFeleQ/exec";
+    const CTPR_GAS_URL = "https://script.google.com/macros/s/AKfycbwyGQVlQngplx7LhNBy30BtNFdaePW6-e8LofsUt_46lf9LZZ0Dw1fr5wTxXI3XduR3lA/exec";
+
+    const MODE_CONFIG = {
+      mtpr: { key: "mtpr", badge: "MTPR", name: "SPECIAL 1on1 (MTPR)", gasUrl: MTPR_GAS_URL },
+      ctpr: { key: "ctpr", badge: "CTPR", name: "カジュアル (CTPR)", gasUrl: CTPR_GAS_URL }
+    };
+
+    const FIGHTER_BASE_URL = "https://tesnoo.github.io/WSP-MTPR/fighters";
+    const STARTGG_ICON_URL = "https://i.imgur.com/fd8fScu.png";
+    const SUPERMAJOR_ICON_URL = "https://www.supermajor.gg/app-icon-cropped.png";
+    const SEED_SESSION_STORAGE_KEY = "mtpr_seed_session_token";
+
+    const FIGHTER_NAMES = [
+      "Banjo-Kazooie", "Bayonetta", "Bowser", "Bowser Jr.", "Byleth",
+      "Captain Falcon", "Chrom", "Cloud", "Corrin", "Daisy",
+      "Dark Pit", "Dark Samus", "Diddy Kong", "Donkey Kong", "Dr. Mario",
+      "Duck Hunt", "Falco", "Fox", "Ganondorf", "Greninja",
+      "Hero", "Ice Climbers", "Ike", "Incineroar", "Inkling",
+      "Isabelle", "Jigglypuff", "Joker", "Kazuya", "Ken",
+      "King Dedede", "King K. Rool", "Kirby", "Link", "Little Mac",
+      "Lucario", "Lucas", "Lucina", "Luigi", "Mario",
+      "Marth", "Mega Man", "Meta Knight", "Mewtwo", "Mii Brawler",
+      "Mii Gunner", "Mii Swordfighter", "Min Min", "Mr. Game & Watch", "Ness",
+      "Olimar", "Pac-Man", "Palutena", "Peach", "Pichu",
+      "Pikachu", "Piranha Plant", "Pit", "Pokemon Trainer", "Pyra & Mythra",
+      "R.O.B.", "Richter", "Ridley", "Robin", "Rosalina",
+      "Roy", "Ryu", "Samus", "Sephiroth", "Sheik",
+      "Shulk", "Simon Belmont", "Snake", "Sonic", "Sora",
+      "Steve", "Terry", "Toon Link", "Villager", "Wario",
+      "Wii Fit Trainer", "Wolf", "Yoshi", "Young Link", "Zelda",
+      "Zero Suit Samus"
+    ];
+
+    // 状態管理
+    let currentMode = document.documentElement.getAttribute('data-mode') === 'ctpr' ? 'ctpr' : 'mtpr';
+    let currentSection = "chars"; // "chars" | "memos" | "ogp" | "hub"
+    const adminCache = { mtpr: null, ctpr: null };
+    const memoDirtyByMode = { mtpr: false, ctpr: false };
+
+    let playerFilterMode = "all"; // "all" | "missing" | "protected"
+    let playerPage = 1;
+    const PLAYERS_PER_PAGE = 40;
+
+    // キャラ編集モーダル状態
+    let editingPlayerDisc = "";
+    const slotState = {
+      main: { name: "", color: 0 },
+      sub1: { name: "", color: 0 },
+      sub2: { name: "", color: 0 }
+    };
+
+    // OGPエディタ状態
+    let ogpCardType = "summary";
+    let ogpLocalImgUrl = "";
+    let toastTimer = null;
+
+    // =================================================================
+    // 🧩 ユーティリティ
+    // =================================================================
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    function showConfirmModal(message) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('confirmModal');
+        const msgEl = document.getElementById('confirmMessage');
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        msgEl.textContent = message;
+        modal.classList.remove('hidden');
+
+        const done = (val) => {
+          modal.classList.add('hidden');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(val);
+        };
+        okBtn.onclick = () => done(true);
+        cancelBtn.onclick = () => done(false);
+      });
+    }
+
+    function copyTextSafely(text) {
+      return new Promise((resolve, reject) => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) { resolve(); return; }
+        } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(resolve).catch(reject);
+        } else {
+          reject(new Error("コピー非対応"));
+        }
+      });
+    }
+
+    function toggleTheme() {
+      const cb = document.getElementById('themeToggleCheckbox');
+      const next = (cb && cb.checked) ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('wsp_unified_theme', next); } catch (e) {}
+    }
+
+    function syncThemeCheckbox() {
+      const cb = document.getElementById('themeToggleCheckbox');
+      if (cb) cb.checked = (document.documentElement.getAttribute('data-theme') === 'dark');
+    }
+
+    function parseFighterSpec(raw) {
+      if (!raw) return null;
+      const isProtected = String(raw).includes("★");
+      const cleaned = String(raw).replace(/★/g, "").trim();
+      if (!cleaned) return null;
+      let name = cleaned;
+      let color = 0;
+      const m = cleaned.match(/^(.*):([0-7])$/);
+      if (m) {
+        name = m[1].trim();
+        color = parseInt(m[2], 10);
+      }
+      if (name === "Pyra and Mythra") name = "Pyra & Mythra";
+      const isSpecialStatus = (name === "Unknown" || name === "Random Character" || name === "NoData" || name === "InvalidID");
+      return { name, color, isProtected, isSpecialStatus };
+    }
+
+    function getFighterFolderName(charName) {
+      return String(charName || "").trim().replace(/\.+$/, "");
+    }
+
+    function getCharIconUrl(charName, color) {
+      if (!charName) return "";
+      const folder = encodeURIComponent(getFighterFolderName(charName));
+      const c = (color >= 0 && color <= 7) ? color : 0;
+      return `${FIGHTER_BASE_URL}/${folder}/${c}.png`;
+    }
+
+    function formatFighterCellValue(name, color) {
+      if (!name) return "";
+      return (color >= 1 && color <= 7) ? `${name}:${color}` : name;
+    }
+
+    // =================================================================
+    // 🔐 運営SSOセッション確認（メインページのログイン状態を共有表示）
+    // =================================================================
+    async function checkStaffSessionBadge() {
+      const chip = document.getElementById('authStatusChip');
+      if (!chip) return;
+      let token = "";
+      try { token = localStorage.getItem(SEED_SESSION_STORAGE_KEY) || ""; } catch (e) {}
+      if (!token) {
+        chip.textContent = "ℹ️ start.gg 未ログイン（閲覧・編集可）";
+        return;
+      }
+      try {
+        const res = await fetch(MTPR_GAS_URL + "?action=verifySeedSession&sessionToken=" + encodeURIComponent(token));
+        const data = await res.json();
+        if (data && data.valid && data.user) {
+          chip.classList.add('is-verified');
+          chip.textContent = `✅ ${data.user.gamerTag} (${data.user.role})`;
+        } else {
+          chip.textContent = "ℹ️ start.gg セッション期限切れ";
+        }
+      } catch (e) {
+        chip.textContent = "ℹ️ オフライン / セッション未確認";
+      }
+    }
+
+    // =================================================================
+    // 🔀 モード切替（MTPR / CTPR）＆ セクション切替
+    // =================================================================
+    function applyModeUI(mode) {
+      const cfg = MODE_CONFIG[mode];
+      document.documentElement.setAttribute('data-mode', mode);
+      document.getElementById('headerModeBadge').textContent = cfg.badge;
+      document.getElementById('charsModeBadge').textContent = cfg.badge;
+      document.getElementById('memosModeBadge').textContent = cfg.badge;
+      document.getElementById('statPlayersLabel').textContent = `${cfg.badge} 登録プレイヤー`;
+
+      const sw = document.getElementById('adminModeSwitcher');
+      if (sw) sw.setAttribute('data-active', mode);
+      document.getElementById('modeTabMtpr').classList.toggle('active', mode === 'mtpr');
+      document.getElementById('modeTabCtpr').classList.toggle('active', mode === 'ctpr');
+
+      const backLink = document.getElementById('backToPublicLink');
+      if (backLink) {
+        backLink.href = `https://tesnoo.github.io/WSP-PR/?tab=${mode}`;
+      }
+    }
+
+    function syncUrlParams() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', currentMode);
+        url.searchParams.set('section', currentSection);
+        window.history.replaceState({}, document.title, url.toString());
+      } catch (e) {}
+    }
+
+    function switchMode(nextMode) {
+      if (!MODE_CONFIG[nextMode] || nextMode === currentMode) return;
+      currentMode = nextMode;
+      playerPage = 1;
+      applyModeUI(currentMode);
+      syncUrlParams();
+      loadAdminDataForMode(currentMode, false);
+    }
+
+    function switchSection(sec) {
+      const allowed = ["chars", "memos", "ogp", "hub"];
+      if (!allowed.includes(sec)) sec = "chars";
+      currentSection = sec;
+
+      allowed.forEach(s => {
+        const el = document.getElementById(`section-${s}`);
+        if (el) el.classList.toggle('hidden', s !== sec);
+      });
+      document.getElementById('secBtnChars').classList.toggle('active', sec === 'chars');
+      document.getElementById('secBtnMemos').classList.toggle('active', sec === 'memos');
+      document.getElementById('secBtnOgp').classList.toggle('active', sec === 'ogp');
+      document.getElementById('secBtnHub').classList.toggle('active', sec === 'hub');
+
+      syncUrlParams();
+    }
+
+    // =================================================================
+    // 📡 GAS getAdminData 読み込み（両モードキャッシュ＆先読み）
+    // =================================================================
+    function loadAdminDataForMode(mode, forceReload, silent) {
+      if (!forceReload && adminCache[mode]) {
+        if (!silent && currentMode === mode) {
+          renderStatsAndTables();
+        }
+        return Promise.resolve(adminCache[mode]);
+      }
+
+      if (!silent && currentMode === mode) {
+        document.getElementById('charsLoading').classList.remove('hidden');
+        document.getElementById('charsLoading').textContent = `⏳ ${MODE_CONFIG[mode].badge} 管理データを読み込み中...`;
+        document.getElementById('charsTableWrap').classList.add('hidden');
+        document.getElementById('charsPager').classList.add('hidden');
+      }
+
+      return fetch(MODE_CONFIG[mode].gasUrl + "?action=getAdminData")
+        .then(res => res.json())
+        .then(data => {
+          if (data.error) throw new Error(data.error);
+          adminCache[mode] = {
+            players: Array.isArray(data.players) ? data.players : [],
+            memos: Array.isArray(data.memos) ? data.memos : []
+          };
+          memoDirtyByMode[mode] = false;
+
+          if (currentMode === mode) {
+            renderStatsAndTables();
+          }
+          return adminCache[mode];
+        })
+        .catch(err => {
+          if (!silent && currentMode === mode) {
+            document.getElementById('charsLoading').innerHTML =
+              `<span style="color:var(--danger-text);">⚠️ ${MODE_CONFIG[mode].badge} データの読み込みに失敗しました: ${escapeHtml(err.message)}</span>`;
+          }
+          return null;
+        });
+    }
+
+    function reloadCurrentModeData() {
+      loadAdminDataForMode(currentMode, true, false).then(d => {
+        if (d) showToast(`🔄 ${MODE_CONFIG[currentMode].badge} の最新データを再取得しました`);
+      });
+    }
+
+    function isPlayerMissingChar_(p) {
+      const m = parseFighterSpec(p.main);
+      return !m || m.isSpecialStatus;
+    }
+
+    function isPlayerProtected_(p) {
+      return String(p.main || "").includes("★");
+    }
+
+    function renderStatsAndTables() {
+      const data = adminCache[currentMode];
+      if (!data) return;
+
+      const players = data.players || [];
+      const memos = data.memos || [];
+
+      const totalPlayers = players.length;
+      const missingCount = players.filter(isPlayerMissingChar_).length;
+      const hasCharCount = totalPlayers - missingCount;
+      const protectedCount = players.filter(isPlayerProtected_).length;
+      const openMemos = memos.filter(m => !m.done).length;
+
+      document.getElementById('statTotalPlayers').textContent = `${totalPlayers}名`;
+      document.getElementById('statModeDesc').textContent = `${MODE_CONFIG[currentMode].name} シート同期済`;
+      document.getElementById('statHasChar').textContent = `${hasCharCount}名`;
+      document.getElementById('statProtectedSub').textContent = `★手動保護: ${protectedCount}名`;
+      document.getElementById('statNeedChar').textContent = `${missingCount}名`;
+      document.getElementById('statOpenMemos').textContent = `${openMemos}件`;
+      document.getElementById('statTotalMemosSub').textContent = `全 ${memos.length}件（完了 ${memos.length - openMemos}件）`;
+
+      document.getElementById('navCountChars').textContent = String(totalPlayers);
+      document.getElementById('navCountMemos').textContent = String(openMemos);
+
+      renderPlayerTable();
+      renderMemoList();
+    }
+
+    // =================================================================
+    // 🎮 セクション1：キャラ手動編集テーブル＆カラー編集モーダル
+    // =================================================================
+    function setPlayerFilterMode(mode) {
+      playerFilterMode = mode;
+      playerPage = 1;
+      document.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pfilter === mode);
+      });
+      renderPlayerTable();
+    }
+
+    function onPlayerFilterChange() {
+      playerPage = 1;
+      renderPlayerTable();
+    }
+
+    function changePlayerPage(delta) {
+      playerPage += delta;
+      renderPlayerTable();
+    }
+
+    function buildCharPillHtml_(raw, roleLabel) {
+      const spec = parseFighterSpec(raw);
+      if (!spec) return "";
+      if (spec.isSpecialStatus) {
+        return `<span class="char-pill is-alert">${escapeHtml(roleLabel)}: ${escapeHtml(spec.name)}</span>`;
+      }
+      const iconUrl = getCharIconUrl(spec.name, spec.color);
+      const colorText = spec.color > 0 ? ` (C${spec.color})` : "";
+      const star = spec.isProtected ? "★ " : "";
+      const cls = spec.isProtected ? "char-pill is-protected" : "char-pill";
+      return `
+        <span class="${cls}" title="${escapeHtml(roleLabel)}: ${escapeHtml(spec.name)}${colorText}">
+          <img src="${iconUrl}" alt="" loading="lazy" onerror="this.src='${getCharIconUrl(spec.name, 0)}'; this.onerror=null;">
+          <span>${star}${escapeHtml(spec.name)}${colorText}</span>
+        </span>
+      `;
+    }
+
+    function renderPlayerTable() {
+      const data = adminCache[currentMode];
+      const loadingEl = document.getElementById('charsLoading');
+      const tableWrap = document.getElementById('charsTableWrap');
+      const pager = document.getElementById('charsPager');
+      const tbody = document.getElementById('playerTableBody');
+      if (!data || !tbody) return;
+
+      loadingEl.classList.add('hidden');
+      tableWrap.classList.remove('hidden');
+
+      const q = (document.getElementById('playerSearchInput')?.value || "").trim().toLowerCase();
+      const filtered = data.players.filter(p => {
+        if (playerFilterMode === "missing" && !isPlayerMissingChar_(p)) return false;
+        if (playerFilterMode === "protected" && !isPlayerProtected_(p)) return false;
+        if (!q) return true;
+        return (
+          String(p.name || "").toLowerCase().includes(q) ||
+          String(p.disc || "").toLowerCase().includes(q) ||
+          String(p.playerId || "").toLowerCase().includes(q) ||
+          String(p.main || "").toLowerCase().includes(q) ||
+          String(p.sub1 || "").toLowerCase().includes(q) ||
+          String(p.sub2 || "").toLowerCase().includes(q)
+        );
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PLAYERS_PER_PAGE));
+      playerPage = Math.min(Math.max(1, playerPage), totalPages);
+      const start = (playerPage - 1) * PLAYERS_PER_PAGE;
+      const slice = filtered.slice(start, start + PLAYERS_PER_PAGE);
+
+      if (slice.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:30px; color:var(--text-muted); font-weight:700;">条件に一致するプレイヤーが見つかりませんでした。</td></tr>`;
+      } else {
+        tbody.innerHTML = slice.map(p => {
+          const discSlug = encodeURIComponent(String(p.disc || "").split('-')[0]);
+          const smLink = (p.playerId && String(p.playerId) !== "NoData")
+            ? `<a class="ext-mini-link" href="https://www.supermajor.gg/ultimate/player/${encodeURIComponent(p.name)}?id=S${encodeURIComponent(p.playerId)}" target="_blank" rel="noopener" title="Supermajor"><img src="${SUPERMAJOR_ICON_URL}" alt="SM"></a>`
+            : "";
+          const pills = [
+            buildCharPillHtml_(p.main, "Main"),
+            buildCharPillHtml_(p.sub1, "Sub1"),
+            buildCharPillHtml_(p.sub2, "Sub2")
+          ].filter(Boolean).join("");
+
+          return `
+            <tr>
+              <td>
+                <div class="p-name">${escapeHtml(p.name)}</div>
+                <div class="p-meta">${escapeHtml(p.disc)}${p.playerId ? " / ID:" + escapeHtml(p.playerId) : ""}</div>
+              </td>
+              <td>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <a class="ext-mini-link" href="https://start.gg/user/${discSlug}" target="_blank" rel="noopener" title="start.gg"><img src="${STARTGG_ICON_URL}" alt="gg"></a>
+                  ${smLink}
+                </div>
+              </td>
+              <td>
+                <div class="char-preview-row">${pills || `<span style="color:var(--text-muted); font-size:0.8rem;">未設定</span>`}</div>
+              </td>
+              <td style="text-align:right;">
+                <button type="button" class="row-edit-btn" data-disc="${escapeHtml(p.disc)}" onclick="openCharEditModal(this.dataset.disc)">✏️ 編集</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      pager.classList.remove('hidden');
+      document.getElementById('charsPagerInfo').textContent =
+        `表示中: ${filtered.length}件中 ${filtered.length === 0 ? 0 : start + 1}〜${Math.min(start + PLAYERS_PER_PAGE, filtered.length)}件（${playerPage} / ${totalPages}ページ）`;
+      document.getElementById('charsPrevBtn').disabled = (playerPage <= 1);
+      document.getElementById('charsNextBtn').disabled = (playerPage >= totalPages);
+    }
+
+    function initFighterSelectOptions_() {
+      const optHtml = `<option value="">-- 未設定 --</option>` +
+        FIGHTER_NAMES.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      ["main", "sub1", "sub2"].forEach(slot => {
+        const sel = document.getElementById(`selectChar_${slot}`);
+        if (sel) sel.innerHTML = optHtml;
+      });
+    }
+
+    function openCharEditModal(disc) {
+      const data = adminCache[currentMode];
+      if (!data) return;
+      const player = data.players.find(p => String(p.disc) === String(disc));
+      if (!player) return;
+
+      editingPlayerDisc = player.disc;
+      document.getElementById('charEditModalTitle').textContent = `🎮 ${player.name} のファイター編集`;
+      document.getElementById('charEditModalSub').textContent =
+        `${MODE_CONFIG[currentMode].badge} / Discriminator: ${player.disc}${player.playerId ? " / Player ID: " + player.playerId : ""}`;
+
+      const initSlot = (slotKey, rawVal) => {
+        const spec = parseFighterSpec(rawVal);
+        if (spec && !spec.isSpecialStatus && FIGHTER_NAMES.includes(spec.name)) {
+          slotState[slotKey] = { name: spec.name, color: spec.color };
+        } else {
+          slotState[slotKey] = { name: "", color: 0 };
+        }
+        const sel = document.getElementById(`selectChar_${slotKey}`);
+        if (sel) sel.value = slotState[slotKey].name;
+        renderSlotColorPicker(slotKey);
+      };
+
+      initSlot("main", player.main);
+      initSlot("sub1", player.sub1);
+      initSlot("sub2", player.sub2);
+
+      document.getElementById('charEditModal').classList.remove('hidden');
+    }
+
+    function closeCharEditModal() {
+      document.getElementById('charEditModal').classList.add('hidden');
+      editingPlayerDisc = "";
+    }
+
+    function onSlotCharChange(slotKey) {
+      const sel = document.getElementById(`selectChar_${slotKey}`);
+      const newName = sel ? sel.value : "";
+      slotState[slotKey].name = newName;
+      slotState[slotKey].color = 0;
+      renderSlotColorPicker(slotKey);
+    }
+
+    function selectSlotColor(slotKey, colorNum) {
+      slotState[slotKey].color = colorNum;
+      renderSlotColorPicker(slotKey);
+    }
+
+    function clearSlotEditor(slotKey) {
+      slotState[slotKey] = { name: "", color: 0 };
+      const sel = document.getElementById(`selectChar_${slotKey}`);
+      if (sel) sel.value = "";
+      renderSlotColorPicker(slotKey);
+    }
+
+    function renderSlotColorPicker(slotKey) {
+      const st = slotState[slotKey];
+      const img = document.getElementById(`previewImg_${slotKey}`);
+      const strip = document.getElementById(`altStrip_${slotKey}`);
+      if (!st.name) {
+        if (img) { img.style.visibility = "hidden"; img.src = ""; }
+        if (strip) strip.innerHTML = `<span style="font-size:0.74rem; color:var(--text-muted);">キャラを選ぶとカラー(0〜7)を選択できます</span>`;
+        return;
+      }
+
+      if (img) {
+        img.style.visibility = "visible";
+        img.src = getCharIconUrl(st.name, st.color);
+        img.onerror = () => { img.src = getCharIconUrl(st.name, 0); img.onerror = null; };
+      }
+
+      let html = "";
+      for (let c = 0; c <= 7; c++) {
+        const url = getCharIconUrl(st.name, c);
+        const isSel = st.color === c;
+        html += `
+          <button type="button" class="alt-btn ${isSel ? "selected" : ""}" onclick="selectSlotColor('${slotKey}', ${c})" title="カラー ${c}">
+            <img src="${url}" alt="C${c}" onerror="this.parentElement.style.display='none'">
+            <span>C${c}</span>
+          </button>
+        `;
+      }
+      if (strip) strip.innerHTML = html;
+    }
+
+    async function saveCharEdit() {
+      if (!editingPlayerDisc) return;
+      const btn = document.getElementById('saveCharBtn');
+      btn.disabled = true;
+      btn.textContent = "⏳ 保存中...";
+
+      const mainVal = formatFighterCellValue(slotState.main.name, slotState.main.color);
+      const sub1Val = formatFighterCellValue(slotState.sub1.name, slotState.sub1.color);
+      const sub2Val = formatFighterCellValue(slotState.sub2.name, slotState.sub2.color);
+      const mode = currentMode;
+
+      try {
+        const res = await fetch(MODE_CONFIG[mode].gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "updateCharacter",
+            disc: editingPlayerDisc,
+            main: mainVal,
+            sub1: sub1Val,
+            sub2: sub2Val
+          })
+        });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+
+        // ローカルキャッシュへ即時反映
+        const p = adminCache[mode]?.players.find(x => String(x.disc) === String(editingPlayerDisc));
+        if (p) {
+          p.main = mainVal ? "★" + mainVal : "";
+          p.sub1 = sub1Val;
+          p.sub2 = sub2Val;
+        }
+        closeCharEditModal();
+        renderStatsAndTables();
+        showToast(`✅ ${MODE_CONFIG[mode].badge} のファイター情報を保存しました！`);
+      } catch (err) {
+        showToast("❌ 保存エラー: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 スプレッドシートへ保存";
+      }
+    }
+
+    // =================================================================
+    // 📝 セクション2：改修メモ管理（スプレッドシート 改修メモ シート同期）
+    // =================================================================
+    function markMemoDirty_() {
+      memoDirtyByMode[currentMode] = true;
+      const notice = document.getElementById('memoDirtyNotice');
+      if (notice) notice.classList.remove('hidden');
+    }
+
+    function prependMemoTag(tag) {
+      const inp = document.getElementById('newMemoInput');
+      if (!inp) return;
+      inp.value = tag + inp.value;
+      inp.focus();
+    }
+
+    function addNewMemo() {
+      const inp = document.getElementById('newMemoInput');
+      const text = (inp?.value || "").trim();
+      if (!text) return;
+      if (!adminCache[currentMode]) adminCache[currentMode] = { players: [], memos: [] };
+      adminCache[currentMode].memos.unshift({ done: false, text: text });
+      inp.value = "";
+      markMemoDirty_();
+      renderStatsAndTables();
+    }
+
+    function toggleMemoDone(idx) {
+      const memos = adminCache[currentMode]?.memos;
+      if (!memos || !memos[idx]) return;
+      memos[idx].done = !memos[idx].done;
+      markMemoDirty_();
+      renderStatsAndTables();
+    }
+
+    function updateMemoText(idx, val) {
+      const memos = adminCache[currentMode]?.memos;
+      if (!memos || !memos[idx]) return;
+      memos[idx].text = val;
+      markMemoDirty_();
+    }
+
+    function moveMemo(idx, delta) {
+      const memos = adminCache[currentMode]?.memos;
+      if (!memos) return;
+      const target = idx + delta;
+      if (target < 0 || target >= memos.length) return;
+      const tmp = memos[idx];
+      memos[idx] = memos[target];
+      memos[target] = tmp;
+      markMemoDirty_();
+      renderMemoList();
+    }
+
+    async function deleteMemo(idx) {
+      const memos = adminCache[currentMode]?.memos;
+      if (!memos || !memos[idx]) return;
+      const ok = await showConfirmModal(`以下のメモを削除しますか？\n\n「${memos[idx].text}」`);
+      if (!ok) return;
+      memos.splice(idx, 1);
+      markMemoDirty_();
+      renderStatsAndTables();
+    }
+
+    function renderMemoList() {
+      const container = document.getElementById('memoListContainer');
+      const notice = document.getElementById('memoDirtyNotice');
+      const hideDone = Boolean(document.getElementById('hideDoneMemosCb')?.checked);
+      if (!container) return;
+
+      if (notice) notice.classList.toggle('hidden', !memoDirtyByMode[currentMode]);
+
+      const memos = adminCache[currentMode]?.memos || [];
+      const rows = memos
+        .map((m, idx) => ({ m, idx }))
+        .filter(({ m }) => !(hideDone && m.done));
+
+      if (rows.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:32px; color:var(--text-muted); font-weight:700;">表示する改修メモはありません。</div>`;
+        return;
+      }
+
+      container.innerHTML = rows.map(({ m, idx }) => `
+        <div class="memo-item ${m.done ? "is-done" : ""}">
+          <input type="checkbox" ${m.done ? "checked" : ""} onchange="toggleMemoDone(${idx})" title="完了切替">
+          <input type="text" class="memo-text-input" value="${escapeHtml(m.text)}" oninput="updateMemoText(${idx}, this.value)">
+          <div class="memo-item-actions">
+            <button type="button" class="icon-mini-btn" onclick="moveMemo(${idx}, -1)" title="上へ移動">↑</button>
+            <button type="button" class="icon-mini-btn" onclick="moveMemo(${idx}, 1)" title="下へ移動">↓</button>
+            <button type="button" class="icon-mini-btn del" onclick="deleteMemo(${idx})" title="削除">✕</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function saveMemosToServer() {
+      const mode = currentMode;
+      const memos = (adminCache[mode]?.memos || [])
+        .map(m => ({ done: Boolean(m.done), text: String(m.text || "").trim() }))
+        .filter(m => m.text.length > 0);
+
+      const btn = document.getElementById('saveMemosBtn');
+      btn.disabled = true;
+      btn.textContent = "⏳ 保存中...";
+
+      try {
+        const res = await fetch(MODE_CONFIG[mode].gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "saveMemo", memoList: memos })
+        });
+        const json = await res.json();
+        if (json.error) throw new Error(json.error);
+
+        adminCache[mode].memos = memos;
+        memoDirtyByMode[mode] = false;
+        renderStatsAndTables();
+        showToast(`✅ ${MODE_CONFIG[mode].badge} の改修メモをスプレッドシートへ保存しました！`);
+      } catch (err) {
+        showToast("❌ メモ保存エラー: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 変更をスプレッドシートへ保存";
+      }
+    }
+
+    // =================================================================
+    // 🎨 セクション3：Discord 埋め込み (OGP) ライブプレビューエディタ
+    // =================================================================
+    const OGP_PRESETS = {
+      current: {
+        siteName: "Weekly Smash Party",
+        title: "WSP Power Ranking｜MTPR & CTPR",
+        desc: "Weekly Smash Party（スマパ）の公式パワーランキング。SPECIAL 1on1（MTPR）＆カジュアルトーナメント（CTPR）の戦績・順位変動・シード管理を統合表示。",
+        url: "https://tesnoo.github.io/WSP-PR/",
+        color: "#6B2881",
+        cardType: "summary",
+        image: "https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png"
+      },
+      compact: {
+        siteName: "Weekly Smash Party",
+        title: "WSP Power Ranking (MTPR / CTPR)",
+        desc: "スマパ SPECIAL 1on1 / カジュアルトーナメントのパワーランキング＆戦績データベース",
+        url: "https://tesnoo.github.io/WSP-PR/",
+        color: "#6B2881",
+        cardType: "summary",
+        image: "https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png"
+      },
+      english: {
+        siteName: "Weekly Smash Party",
+        title: "WSP Power Ranking | MTPR & CTPR",
+        desc: "Official Power Rankings for Weekly Smash Party — SPECIAL 1on1 (MTPR) & Casual Tournament (CTPR).",
+        url: "https://tesnoo.github.io/WSP-PR/",
+        color: "#6B2881",
+        cardType: "summary",
+        image: "https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png"
+      }
+    };
+
+    function applyOgpPreset(key) {
+      const p = OGP_PRESETS[key] || OGP_PRESETS.current;
+      document.getElementById('ogpSiteName').value = p.siteName;
+      document.getElementById('ogpTitle').value = p.title;
+      document.getElementById('ogpDesc').value = p.desc;
+      document.getElementById('ogpUrl').value = p.url;
+      document.getElementById('ogpImage').value = p.image;
+      ogpLocalImgUrl = "";
+      setOgpColor(p.color);
+      setOgpCardType(p.cardType);
+      updateOgpPreview();
+    }
+
+    function setOgpColor(hex) {
+      const clean = String(hex || "#6B2881").trim().toUpperCase();
+      if (!/^#[0-9A-F]{6}$/.test(clean)) return;
+      document.getElementById('ogpColorPicker').value = clean;
+      document.getElementById('ogpColorHex').value = clean;
+      updateOgpPreview();
+    }
+
+    function syncOgpColorFromPicker(val) {
+      document.getElementById('ogpColorHex').value = String(val || "").toUpperCase();
+      updateOgpPreview();
+    }
+
+    function syncOgpColorFromHex(val) {
+      const clean = String(val || "").trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(clean)) {
+        document.getElementById('ogpColorPicker').value = clean;
+        updateOgpPreview();
+      }
+    }
+
+    function setOgpCardType(type) {
+      ogpCardType = (type === "summary_large_image") ? "summary_large_image" : "summary";
+      document.getElementById('ogpCardSummary').classList.toggle('active', ogpCardType === "summary");
+      document.getElementById('ogpCardLarge').classList.toggle('active', ogpCardType === "summary_large_image");
+      updateOgpPreview();
+    }
+
+    function setDiscordTheme(theme) {
+      document.getElementById('discordStage').setAttribute('data-dtheme', theme);
+      document.querySelectorAll('.discord-theme-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.dt === theme);
+      });
+    }
+
+    function onOgpImageUrlInput() {
+      ogpLocalImgUrl = "";
+      updateOgpPreview();
+    }
+
+    function handleOgpLocalImage(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (ogpLocalImgUrl) { try { URL.revokeObjectURL(ogpLocalImgUrl); } catch (e) {} }
+      ogpLocalImgUrl = URL.createObjectURL(file);
+      updateOgpPreview();
+      showToast("🖼️ ローカル画像を仮プレビューに適用しました");
+    }
+
+    function getOgpState_() {
+      const hex = (document.getElementById('ogpColorHex').value || "").trim().toUpperCase();
+      const color = /^#[0-9A-F]{6}$/.test(hex) ? hex : document.getElementById('ogpColorPicker').value.toUpperCase();
+      return {
+        siteName: document.getElementById('ogpSiteName').value.trim(),
+        title: document.getElementById('ogpTitle').value.trim(),
+        desc: document.getElementById('ogpDesc').value.trim(),
+        url: document.getElementById('ogpUrl').value.trim(),
+        color,
+        cardType: ogpCardType,
+        image: document.getElementById('ogpImage').value.trim()
+      };
+    }
+
+    function buildOgpMetaString_(st) {
+      return [
+        `  <!-- Discord / SNS 埋め込み（OGP）設定 -->`,
+        `  <meta property="og:site_name" content="${escapeHtml(st.siteName)}">`,
+        `  <meta property="og:title" content="${escapeHtml(st.title)}">`,
+        `  <meta property="og:description" content="${escapeHtml(st.desc)}">`,
+        `  <meta property="og:url" content="${escapeHtml(st.url)}">`,
+        `  <meta property="og:image" content="${escapeHtml(st.image)}">`,
+        `  <meta property="og:type" content="website">`,
+        `  <meta property="og:locale" content="ja_JP">`,
+        `  <meta name="theme-color" content="${escapeHtml(st.color)}">`,
+        `  <meta name="twitter:card" content="${escapeHtml(st.cardType)}">`,
+        `  <meta name="twitter:title" content="${escapeHtml(st.title)}">`,
+        `  <meta name="twitter:description" content="${escapeHtml(st.desc)}">`,
+        `  <meta name="twitter:image" content="${escapeHtml(st.image)}">`
+      ].join("\n");
+    }
+
+    function updateOgpPreview() {
+      const st = getOgpState_();
+      document.getElementById('cntOgpSite').textContent = `${st.siteName.length}文字`;
+      document.getElementById('cntOgpTitle').textContent = `${st.title.length}文字`;
+      document.getElementById('cntOgpDesc').textContent = `${st.desc.length}文字`;
+
+      const linkEl = document.getElementById('ogpPrevLink');
+      linkEl.textContent = st.url || "https://tesnoo.github.io/WSP-PR/";
+      linkEl.href = st.url || "#";
+
+      const embedEl = document.getElementById('ogpPrevEmbed');
+      embedEl.style.borderLeftColor = st.color;
+      embedEl.classList.toggle('is-large', st.cardType === "summary_large_image");
+
+      const siteEl = document.getElementById('ogpPrevSite');
+      siteEl.textContent = st.siteName;
+      siteEl.style.display = st.siteName ? "block" : "none";
+      document.getElementById('ogpPrevTitle').textContent = st.title || "(タイトル未入力)";
+      document.getElementById('ogpPrevDesc').textContent = st.desc;
+
+      const imgSrc = ogpLocalImgUrl || st.image;
+      const thumbEl = document.getElementById('ogpPrevThumb');
+      const largeEl = document.getElementById('ogpPrevLargeImg');
+      if (st.cardType === "summary_large_image") {
+        thumbEl.style.display = "none";
+        largeEl.src = imgSrc;
+        largeEl.style.display = imgSrc ? "block" : "none";
+      } else {
+        largeEl.style.display = "none";
+        thumbEl.src = imgSrc;
+        thumbEl.style.display = imgSrc ? "block" : "none";
+      }
+
+      document.getElementById('ogpMetaOutput').textContent = buildOgpMetaString_(st);
+    }
+
+    function copyOgpMetaTags() {
+      copyTextSafely(buildOgpMetaString_(getOgpState_()))
+        .then(() => showToast("✅ <meta> タグをコピーしました！"))
+        .catch(() => showToast("⚠️ コピーに失敗しました"));
+    }
+
+    function copyOgpChatSpec() {
+      const st = getOgpState_();
+      const text = [
+        "Discord埋め込みを以下の内容で反映してください：",
+        `- og:site_name: ${st.siteName}`,
+        `- og:title: ${st.title}`,
+        `- og:description: ${st.desc}`,
+        `- theme-color: ${st.color}`,
+        `- twitter:card: ${st.cardType}`,
+        `- og:image: ${st.image}`
+      ].join("\n");
+      copyTextSafely(text)
+        .then(() => showToast("💬 反映依頼用テキストをコピーしました！そのままチャットに貼れます"))
+        .catch(() => showToast("⚠️ コピーに失敗しました"));
+    }
+
+    // =================================================================
+    // 🚀 初期化
+    // =================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      syncThemeCheckbox();
+      initFighterSelectOptions_();
+      applyModeUI(currentMode);
+      applyOgpPreset('current');
+
+      // URLパラメータ ?section=ogp 等があれば直接開く
+      try {
+        const secParam = (new URLSearchParams(window.location.search).get('section') || '').toLowerCase();
+        if (["chars", "memos", "ogp", "hub"].includes(secParam)) {
+          switchSection(secParam);
+        }
+      } catch (e) {}
+
+      checkStaffSessionBadge();
+
+      // 現在モードを読み込み、裏側でもう片方のモードも静かに先読み
+      loadAdminDataForMode(currentMode, false, false).then(() => {
+        const other = currentMode === 'mtpr' ? 'ctpr' : 'mtpr';
+        loadAdminDataForMode(other, false, true);
+      });
+    });
+  </script>
+</body>
+</html>
