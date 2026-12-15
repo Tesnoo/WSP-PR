@@ -213,7 +213,7 @@
       align-items: center;
       justify-content: center;
       height: 23px;
-      padding: 0 10px 1px;
+      padding: 0 10px 1.5px;
       line-height: 1;
       border-radius: 999px;
       font-size: 0.72rem;
@@ -242,7 +242,7 @@
       justify-content: center;
       gap: 6px;
       height: 36px;
-      padding: 0 14px 1px;
+      padding: 0 14px 1.5px;
       line-height: 1;
       border-radius: 10px;
       border: 1px solid var(--border-color);
@@ -256,10 +256,19 @@
       transition: all 0.18s ease;
       white-space: nowrap;
     }
+    .nav-link-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
     .nav-link-btn:hover {
       border-color: var(--accent-main);
       color: var(--accent-main);
       transform: translateY(-1px);
+    }
+    .nav-link-btn:hover svg {
+      transform: translateX(-2px);
     }
 
     .auth-status-chip {
@@ -267,7 +276,8 @@
       align-items: center;
       gap: 6px;
       height: 34px;
-      padding: 0 12px 1px;
+      padding: 0 12px 1.5px;
+      line-height: 1;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 800;
@@ -281,12 +291,12 @@
       color: var(--ok-text);
     }
 
-    /* ライト/ダークトグル */
+    /* ライト/ダークトグル（同心円配置） */
     .theme-switch {
       position: relative;
       display: inline-flex;
       align-items: center;
-      width: 62px;
+      width: 64px;
       height: 34px;
       flex-shrink: 0;
       cursor: pointer;
@@ -325,14 +335,15 @@
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       z-index: 1;
     }
-    .theme-switch input:checked + .theme-switch-track .theme-switch-knob { transform: translate(28px, -50%); }
+    .theme-switch input:checked + .theme-switch-track .theme-switch-knob { transform: translate(30px, -50%); }
 
     /* =========================================================
        上部コントロール：MTPR / CTPR 切替 ＋ セクションタブ
+       （※カジュアルトーナメント(CTPR)が見切れないよう十分な幅を確保）
        ========================================================= */
     .top-control-row {
       display: grid;
-      grid-template-columns: 390px 1fr;
+      grid-template-columns: minmax(456px, 476px) minmax(0, 1fr);
       gap: 14px;
       align-items: center;
       margin-bottom: 18px;
@@ -346,6 +357,7 @@
       border-radius: 13px;
       background: var(--bg-input);
       border: 1px solid var(--border-color);
+      min-width: 0;
     }
     .mode-tab-slider {
       position: absolute;
@@ -368,9 +380,10 @@
       background: transparent;
       color: var(--text-muted);
       height: 40px;
-      padding: 0 8px 1px;
+      padding: 0 10px 1.5px;
+      line-height: 1;
       border-radius: 9px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -378,6 +391,7 @@
       justify-content: center;
       gap: 5px;
       white-space: nowrap;
+      min-width: 0;
     }
     .mode-tab-btn.active { color: #FFFFFF; }
 
@@ -391,6 +405,7 @@
       border: 1px solid var(--border-color);
       box-shadow: var(--card-shadow);
       overflow-x: auto;
+      min-width: 0;
     }
     .admin-nav-btn {
       flex: 1 0 auto;
@@ -399,12 +414,13 @@
       justify-content: center;
       gap: 7px;
       height: 40px;
-      padding: 0 15px 1px;
+      padding: 0 14px 1.5px;
+      line-height: 1;
       border: none;
       border-radius: 9px;
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 800;
       cursor: pointer;
       transition: all 0.18s ease;
@@ -425,7 +441,8 @@
       justify-content: center;
       min-width: 20px;
       height: 18px;
-      padding: 0 6px;
+      padding: 0 6px 1px;
+      line-height: 1;
       border-radius: 999px;
       font-size: 0.68rem;
       font-weight: 900;
@@ -511,9 +528,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      height: 40px;
-      padding: 0 18px 1px;
+      gap: 7px;
+      height: 42px;
+      padding: 0 18px 1.5px;
+      line-height: 1;
       border-radius: 10px;
       border: none;
       background: var(--accent-grad);
@@ -530,13 +548,26 @@
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-primary.brand { background: var(--brand-grad); box-shadow: 0 3px 10px rgba(107, 40, 129, 0.28); }
 
+    /* MTPR / CTPR 固定カラーボタン（ツール＆リンク集用） */
+    .btn-primary.btn-mtpr {
+      background: linear-gradient(135deg, #072268 0%, #0B46C8 55%, #1D63FF 100%);
+      box-shadow: 0 3px 10px rgba(11, 70, 200, 0.28);
+      color: #FFFFFF;
+    }
+    .btn-primary.btn-ctpr {
+      background: linear-gradient(135deg, #8C0526 0%, #CC0A38 55%, #EF1D48 100%);
+      box-shadow: 0 3px 10px rgba(204, 10, 56, 0.28);
+      color: #FFFFFF;
+    }
+
     .btn-secondary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       height: 40px;
-      padding: 0 15px 1px;
+      padding: 0 15px 1.5px;
+      line-height: 1;
       border-radius: 10px;
       border: 1.5px solid var(--border-color);
       background: var(--bg-surface);
@@ -555,7 +586,8 @@
       align-items: center;
       justify-content: center;
       height: 30px;
-      padding: 0 11px;
+      padding: 0 11px 1px;
+      line-height: 1;
       border-radius: 8px;
       border: 1px solid var(--border-color);
       background: var(--bg-input);
@@ -575,7 +607,8 @@
       align-items: center;
       justify-content: center;
       height: 32px;
-      padding: 0 10px;
+      padding: 0 10px 1px;
+      line-height: 1;
       border-radius: 8px;
       border: 1px solid var(--border-color);
       background: transparent;
@@ -621,24 +654,25 @@
     }
     .auth-gate-card {
       width: 100%;
-      max-width: 460px;
+      max-width: 450px;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-top: 4px solid var(--accent-main);
       border-radius: 18px;
-      padding: 28px 26px;
+      padding: 30px 26px 26px;
       box-shadow: var(--card-shadow-hover);
       text-align: center;
     }
     .auth-gate-logo {
-      width: 58px;
-      height: 58px;
+      width: 60px;
+      height: 60px;
       border-radius: 14px;
       object-fit: contain;
       background: #FFFFFF;
       padding: 5px;
       border: 1px solid var(--border-color);
-      margin-bottom: 12px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 14px;
     }
     .auth-gate-title {
       margin: 0 0 8px;
@@ -647,10 +681,10 @@
       color: var(--text-high);
     }
     .auth-gate-desc {
-      margin: 0 0 18px;
-      font-size: 0.86rem;
+      margin: 0 0 20px;
+      font-size: 0.85rem;
       color: var(--text-muted);
-      line-height: 1.6;
+      line-height: 1.65;
     }
     .auth-gate-alert {
       padding: 12px 14px;
@@ -669,6 +703,58 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+    .gate-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 2px;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .gate-divider::before,
+    .gate-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-color);
+    }
+    /* 洗練された「WSP-PR 本体へ戻る」セカンダリボタン */
+    .gate-back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 42px;
+      padding: 0 16px 1.5px;
+      line-height: 1;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+    }
+    .gate-back-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+    .gate-back-btn:hover {
+      background: var(--bg-surface);
+      border-color: var(--accent-main);
+      color: var(--accent-main);
+      box-shadow: 0 4px 12px rgba(11, 21, 46, 0.08);
+      transform: translateY(-1px);
+    }
+    .gate-back-btn:hover svg {
+      transform: translateX(-3px);
     }
 
     /* =========================================================
@@ -691,7 +777,8 @@
     }
     .filter-chip {
       height: 36px;
-      padding: 0 12px 1px;
+      padding: 0 12px 1.5px;
+      line-height: 1;
       border-radius: 9px;
       border: 1.5px solid var(--border-color);
       background: var(--bg-input);
@@ -732,7 +819,8 @@
       justify-content: center;
       gap: 4px;
       height: 36px;
-      padding: 0 12px 1px;
+      padding: 0 12px 1.5px;
+      line-height: 1;
       border-radius: 9px;
       border: 1.5px solid var(--accent-border);
       background: var(--accent-soft);
@@ -842,7 +930,8 @@
       justify-content: center;
       gap: 5px;
       height: 34px;
-      padding: 0 13px 1px;
+      padding: 0 13px 1.5px;
+      line-height: 1;
       border-radius: 8px;
       border: 1.5px solid var(--accent-border);
       background: var(--accent-soft);
@@ -885,12 +974,17 @@
 
     /* =========================================================
        タブ2：🎨 Discord 埋め込み (OGP) ライブプレビューエディタ
+       （※minmax(0, ...) + min-width:0 で横はみ出しを完全防止）
        ========================================================= */
     .ogp-layout-grid {
       display: grid;
-      grid-template-columns: 1fr 1.12fr;
-      gap: 18px;
+      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.14fr);
+      gap: 20px;
       align-items: start;
+    }
+    .ogp-layout-grid > * {
+      min-width: 0;
+      max-width: 100%;
     }
     .form-group { margin-bottom: 13px; }
     .form-label-row {
@@ -909,6 +1003,7 @@
       font-size: 0.7rem;
       color: var(--text-muted);
       font-family: 'JetBrains Mono', monospace;
+      flex-shrink: 0;
     }
 
     .color-row {
@@ -1006,9 +1101,12 @@
     .discord-theme-btn.active { background: #5865F2; color: #FFFFFF; }
 
     .discord-stage {
+      width: 100%;
+      max-width: 100%;
       border-radius: 13px;
       padding: 18px 16px;
       font-family: 'gg sans', 'Noto Sans JP', sans-serif;
+      overflow: hidden;
     }
     .discord-stage[data-dtheme="dark"] {
       background: #313338;
@@ -1045,7 +1143,7 @@
       --dc-user: #060607;
     }
 
-    .dc-msg { display: flex; gap: 12px; align-items: flex-start; }
+    .dc-msg { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
     .dc-avatar {
       width: 38px; height: 38px; border-radius: 50%; background: #FFFFFF;
       object-fit: contain; padding: 3px; flex-shrink: 0;
@@ -1056,6 +1154,7 @@
     .dc-timestamp { font-size: 0.7rem; color: var(--dc-time); }
     .dc-msg-link { font-size: 0.9rem; color: var(--dc-link); word-break: break-all; margin-bottom: 8px; display: inline-block; text-decoration: none; }
     .dc-embed {
+      width: 100%;
       max-width: 460px;
       background: var(--dc-embed-bg);
       border: 1px solid var(--dc-embed-border);
@@ -1063,11 +1162,11 @@
       border-radius: 4px;
       padding: 12px 14px 14px 12px;
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 12px;
       align-items: start;
     }
-    .dc-embed.is-large { grid-template-columns: 1fr; }
+    .dc-embed.is-large { grid-template-columns: minmax(0, 1fr); }
     .dc-embed-site { font-size: 0.74rem; color: var(--dc-site); margin-bottom: 4px; }
     .dc-embed-title { font-size: 0.95rem; font-weight: 700; color: var(--dc-link); margin-bottom: 6px; word-break: break-word; }
     .dc-embed-desc { font-size: 0.84rem; color: var(--dc-desc); line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
@@ -1075,6 +1174,8 @@
     .dc-embed-large-img { width: 100%; max-height: 230px; border-radius: 6px; object-fit: cover; margin-top: 8px; display: block; }
 
     .code-box {
+      width: 100%;
+      max-width: 100%;
       background: #0D1326;
       color: #E2E8F0;
       border-radius: 11px;
@@ -1093,7 +1194,7 @@
        ========================================================= */
     .hub-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 14px;
     }
     .hub-card {
@@ -1305,8 +1406,10 @@
     }
     #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    @media (max-width: 960px) {
+    @media (max-width: 1140px) {
       .top-control-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 960px) {
       .stats-grid { grid-template-columns: repeat(3, 1fr); }
       .ogp-layout-grid { grid-template-columns: 1fr; }
     }
@@ -1316,6 +1419,7 @@
       .stats-grid { grid-template-columns: 1fr; gap: 8px; }
       .stat-value { font-size: 1.3rem; }
       .brand-title { font-size: 1.18rem; }
+      .mode-tab-btn { font-size: 0.72rem; padding: 0 4px 1.5px; }
     }
   </style>
 </head>
@@ -1403,8 +1507,13 @@
         <button id="gateLogoutBtn" type="button" class="btn-secondary hidden" style="width:100%;" onclick="logoutAdmin()">
           🚪 別アカウントで入り直す（ログアウト）
         </button>
-        <a id="gateBackLink" class="btn-secondary" style="width:100%;" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr">
-          ↩ WSP-PR 本体へ戻る
+        <div class="gate-divider">または</div>
+        <a id="gateBackLink" class="gate-back-btn" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>WSP-PR 本体へ戻る</span>
         </a>
       </div>
     </div>
@@ -1429,7 +1538,11 @@
         <span id="authStatusChip" class="auth-status-chip is-verified">✅ 管理者認証済</span>
         <button type="button" class="nav-link-btn" onclick="logoutAdmin()" title="ログアウト">ログアウト</button>
         <a id="backToPublicLink" class="nav-link-btn" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr">
-          ↩ WSP-PR 本体へ
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span>WSP-PR 本体へ</span>
         </a>
         <label class="theme-switch" title="ライト / ダークモード切替">
           <input type="checkbox" id="themeToggleCheckbox" onchange="toggleTheme()">
@@ -1705,8 +1818,8 @@
           <h3 class="hub-title">WSP-PR ランキング本体</h3>
           <p class="hub-desc">MTPR（SPECIAL 1on1）と CTPR（カジュアルトーナメント）の統合公開ページおよびシーディング画面へ移動します。</p>
           <div class="hub-actions">
-            <a class="btn-primary" style="height:34px; font-size:0.8rem;" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr" target="_blank" rel="noopener">MTPR を開く</a>
-            <a class="btn-secondary" style="height:34px; font-size:0.8rem;" href="https://tesnoo.github.io/WSP-PR/?tab=ctpr" target="_blank" rel="noopener">CTPR を開く</a>
+            <a class="btn-primary btn-mtpr" style="height:34px; font-size:0.8rem;" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr" target="_blank" rel="noopener">MTPR を開く</a>
+            <a class="btn-primary btn-ctpr" style="height:34px; font-size:0.8rem;" href="https://tesnoo.github.io/WSP-PR/?tab=ctpr" target="_blank" rel="noopener">CTPR を開く</a>
           </div>
         </div>
 
