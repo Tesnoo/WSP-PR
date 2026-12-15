@@ -1256,6 +1256,194 @@
     }
 
     /* =========================================================
+       タブ：📊 集計管理ページ（未集計ナンバリング検知＆ワンクリック集計）
+       ========================================================= */
+    .admin-nav-count.has-alert {
+      background: #F59E0B;
+      color: #0B152E;
+    }
+    .admin-nav-btn.active .admin-nav-count.has-alert {
+      background: #FEF08A;
+      color: #0B152E;
+    }
+
+    .agg-meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .agg-meta-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .agg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 11px 1px;
+      line-height: 1;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-high);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .agg-pill.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    .agg-pill.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .agg-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .agg-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      border-radius: 13px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-color);
+      border-left: 5px solid #F59E0B;
+      flex-wrap: wrap;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .agg-card:hover {
+      border-color: var(--accent-main);
+      box-shadow: var(--card-shadow);
+    }
+    .agg-card-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+    .agg-card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .agg-num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 11px 1px;
+      line-height: 1;
+      border-radius: 8px;
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+    }
+    .agg-event-name {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--text-high);
+    }
+    .agg-status-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 9px 1px;
+      line-height: 1;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+    .agg-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .agg-card-meta a {
+      color: var(--accent-main);
+      text-decoration: none;
+      font-weight: 800;
+    }
+    .agg-card-meta a:hover { text-decoration: underline; }
+
+    .agg-clean-box {
+      padding: 28px 20px;
+      border-radius: 13px;
+      background: var(--ok-bg);
+      border: 1.5px solid var(--ok-border);
+      color: var(--ok-text);
+      text-align: center;
+      font-weight: 800;
+    }
+    .agg-clean-sub {
+      margin-top: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .agg-upcoming-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px dashed var(--border-color);
+    }
+    .agg-upcoming-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+    }
+    .agg-manual-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .agg-manual-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================
        キャラ＆カラー編集モーダル
        ========================================================= */
     .modal-overlay {
@@ -1495,6 +1683,20 @@
     </div>
   </div>
 
+  <!-- 汎用確認モーダル（alert/confirm代替） -->
+  <div id="adminConfirmModal" class="modal-overlay hidden">
+    <div class="modal-box" style="max-width:460px;">
+      <div class="modal-header" style="margin-bottom:10px;">
+        <h3 id="adminConfirmTitle" class="modal-title">確認</h3>
+      </div>
+      <p id="adminConfirmMsg" style="margin:0 0 18px; font-size:0.9rem; line-height:1.65; color:var(--text-main); white-space:pre-line;"></p>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button id="adminConfirmCancelBtn" type="button" class="btn-secondary" style="height:38px;">キャンセル</button>
+        <button id="adminConfirmOkBtn" type="button" class="btn-primary" style="height:38px;">実行する</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 管理者認証ゲート（本人 cde684b6 のみ通過可能） -->
   <div id="authGateView" class="auth-gate-wrap">
     <div class="auth-gate-card">
@@ -1573,6 +1775,10 @@
         <button id="secBtnChars" class="admin-nav-btn active" onclick="switchSection('chars')">
           <span>🎮 キャラ手動編集</span>
           <span id="navCountChars" class="admin-nav-count">-</span>
+        </button>
+        <button id="secBtnAggregate" class="admin-nav-btn" onclick="switchSection('aggregate')">
+          <span>📊 集計管理ページ</span>
+          <span id="navCountAggregate" class="admin-nav-count">-</span>
         </button>
         <button id="secBtnOgp" class="admin-nav-btn" onclick="switchSection('ogp')">
           <span>🎨 Discord 埋め込みエディタ</span>
@@ -1666,6 +1872,48 @@
         <div style="display:flex; gap:8px;">
           <button id="charsPrevBtn" type="button" class="btn-secondary" style="height:32px; padding:0 12px; font-size:0.8rem;" onclick="changePlayerPage(-1)">&lt; 前へ</button>
           <button id="charsNextBtn" type="button" class="btn-secondary" style="height:32px; padding:0 12px; font-size:0.8rem;" onclick="changePlayerPage(1)">次へ &gt;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         セクション：📊 集計管理ページ（未集計ナンバリング検知＆ワンクリック集計）
+         ========================================================= -->
+    <section id="section-aggregate" class="panel hidden">
+      <div class="panel-header">
+        <h2 class="panel-title">
+          <span>📊 集計管理ページ</span>
+          <span id="aggModeBadge" class="pill-badge">MTPR</span>
+        </h2>
+        <button id="aggRescanBtn" type="button" class="btn-secondary" onclick="loadUnaggregatedForMode(currentMode, true, false)">🔍 未集計を再スキャン</button>
+      </div>
+
+      <div class="agg-meta-strip">
+        <div class="agg-meta-pills">
+          <span id="aggLatestPill" class="agg-pill">シート最新回: -</span>
+          <span id="aggPendingPill" class="agg-pill">未集計: -</span>
+        </div>
+        <span id="aggCheckedAt" style="font-size:0.76rem; color:var(--text-muted);">未スキャン</span>
+      </div>
+
+      <div id="aggLoading" style="text-align:center; padding:34px; color:var(--accent-main); font-weight:800;">
+        ⏳ start.gg と EventMeta を照合しています...
+      </div>
+
+      <div id="aggContentArea" class="hidden">
+        <div id="aggCandidatesList" class="agg-list"></div>
+        <div id="aggUpcomingBox" class="agg-upcoming-box hidden"></div>
+
+        <!-- 手動で任意のナンバリングを指定して集計する補助欄 -->
+        <div class="agg-manual-box">
+          <div>
+            <div style="font-size:0.84rem; font-weight:900; color:var(--text-high);">🛠️ 番号を手動指定して集計</div>
+            <div style="font-size:0.75rem; color:var(--text-muted);">EventMeta の A列最下段の1つ下にナンバリングを書き込み、DailyUpdate を実行します。</div>
+          </div>
+          <div class="agg-manual-controls">
+            <input type="number" id="manualAggNumInput" class="text-input" style="width:130px; height:38px; padding:0 12px;" placeholder="例: 261" min="1">
+            <button id="manualAggBtn" type="button" class="btn-primary" style="height:38px; font-size:0.82rem;" onclick="runManualNumberingAggregate()">このナンバリングを集計する</button>
+          </div>
         </div>
       </div>
     </section>
@@ -1831,6 +2079,18 @@
 
         <div class="hub-card">
           <div class="hub-card-top">
+            <span class="hub-icon">📊</span>
+            <span class="pill-badge">集計管理</span>
+          </div>
+          <h3 class="hub-title">集計管理ページ</h3>
+          <p class="hub-desc">未集計のナンバリングを一覧表示し、ワンクリックで EventMeta 追記＆DailyUpdate（戦績取得・PR再計算）を実行します。</p>
+          <div class="hub-actions">
+            <button type="button" class="btn-primary" style="height:34px; font-size:0.8rem;" onclick="switchSection('aggregate')">集計管理ページを開く</button>
+          </div>
+        </div>
+
+        <div class="hub-card">
+          <div class="hub-card-top">
             <span class="hub-icon">🎨</span>
             <span class="pill-badge brand">OGP</span>
           </div>
@@ -1912,9 +2172,11 @@
 
     // 状態管理
     let currentMode = document.documentElement.getAttribute('data-mode') === 'ctpr' ? 'ctpr' : 'mtpr';
-    let currentSection = "chars"; // "chars" | "ogp" | "hub"
+    let currentSection = "chars"; // "chars" | "aggregate" | "ogp" | "hub"
     let isAuthorizedSuperAdmin = false;
     const adminCache = { mtpr: null, ctpr: null };
+    const aggCache = { mtpr: null, ctpr: null };
+    let isAggregatingNow = false;
 
     let playerFilterMode = "all"; // "all" | "missing" | "protected"
     let playerSortField = "name"; // "name" | "sheet" | "disc"
@@ -1954,6 +2216,30 @@
       el.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    function showAdminConfirm(title, message) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('adminConfirmModal');
+        const titleEl = document.getElementById('adminConfirmTitle');
+        const msgEl = document.getElementById('adminConfirmMsg');
+        const okBtn = document.getElementById('adminConfirmOkBtn');
+        const cancelBtn = document.getElementById('adminConfirmCancelBtn');
+        if (!modal || !titleEl || !msgEl || !okBtn || !cancelBtn) { resolve(false); return; }
+
+        titleEl.textContent = title || "確認";
+        msgEl.textContent = message || "";
+        modal.classList.remove('hidden');
+
+        const done = (val) => {
+          modal.classList.add('hidden');
+          okBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(val);
+        };
+        okBtn.onclick = () => done(true);
+        cancelBtn.onclick = () => done(false);
+      });
     }
 
     function copyTextSafely(text) {
@@ -2088,6 +2374,7 @@
         const other = currentMode === 'mtpr' ? 'ctpr' : 'mtpr';
         loadAdminDataForMode(other, false, true);
       });
+      loadUnaggregatedForMode(currentMode, false, currentSection !== "aggregate");
     }
 
     async function verifySuperAdminAccess() {
@@ -2162,6 +2449,7 @@
           sessionStorage.setItem(OAUTH_STATE_STORAGE_KEY, state);
           sessionStorage.setItem("wsp_oauth_return_mode", currentMode);
           sessionStorage.setItem("wsp_oauth_return_to", "admin");
+          sessionStorage.setItem("wsp_oauth_return_section", currentSection);
         } catch (e) {}
 
         const redirectUri = cfg.redirectUri || "https://tesnoo.github.io/WSP-PR/";
@@ -2229,6 +2517,8 @@
       document.documentElement.setAttribute('data-mode', mode);
       document.getElementById('headerModeBadge').textContent = cfg.badge;
       document.getElementById('charsModeBadge').textContent = cfg.badge;
+      const aggBadge = document.getElementById('aggModeBadge');
+      if (aggBadge) aggBadge.textContent = cfg.badge;
       document.getElementById('statPlayersLabel').textContent = `${cfg.badge} 登録プレイヤー`;
 
       const sw = document.getElementById('adminModeSwitcher');
@@ -2259,11 +2549,12 @@
       syncUrlParams();
       if (isAuthorizedSuperAdmin) {
         loadAdminDataForMode(currentMode, false, false);
+        loadUnaggregatedForMode(currentMode, false, currentSection !== "aggregate");
       }
     }
 
     function switchSection(sec) {
-      const allowed = ["chars", "ogp", "hub"];
+      const allowed = ["chars", "aggregate", "ogp", "hub"];
       if (!allowed.includes(sec)) sec = "chars";
       currentSection = sec;
 
@@ -2272,10 +2563,231 @@
         if (el) el.classList.toggle('hidden', s !== sec);
       });
       document.getElementById('secBtnChars').classList.toggle('active', sec === 'chars');
+      document.getElementById('secBtnAggregate').classList.toggle('active', sec === 'aggregate');
       document.getElementById('secBtnOgp').classList.toggle('active', sec === 'ogp');
       document.getElementById('secBtnHub').classList.toggle('active', sec === 'hub');
 
       syncUrlParams();
+      if (sec === 'aggregate' && isAuthorizedSuperAdmin) {
+        loadUnaggregatedForMode(currentMode, false, false);
+      }
+    }
+
+    // =================================================================
+    // 📊 セクション：集計管理ページ（未集計ナンバリング一覧＆ワンクリック集計）
+    // =================================================================
+    function updateAggregateNavBadge_(mode) {
+      const badge = document.getElementById('navCountAggregate');
+      if (!badge || mode !== currentMode) return;
+      const data = aggCache[mode];
+      if (!data) {
+        badge.textContent = "-";
+        badge.classList.remove('has-alert');
+        return;
+      }
+      const cnt = Array.isArray(data.candidates) ? data.candidates.length : 0;
+      badge.textContent = String(cnt);
+      badge.classList.toggle('has-alert', cnt > 0);
+    }
+
+    function loadUnaggregatedForMode(mode, forceReload, silent) {
+      if (!isAuthorizedSuperAdmin) return Promise.resolve(null);
+
+      if (!forceReload && aggCache[mode]) {
+        if (currentMode === mode) {
+          updateAggregateNavBadge_(mode);
+          if (!silent) renderAggregateView();
+        }
+        return Promise.resolve(aggCache[mode]);
+      }
+
+      if (!silent && currentMode === mode) {
+        document.getElementById('aggLoading').classList.remove('hidden');
+        document.getElementById('aggLoading').textContent = `⏳ ${MODE_CONFIG[mode].badge} の未集計ナンバリングをスキャン中...`;
+        document.getElementById('aggContentArea').classList.add('hidden');
+      }
+
+      const rescanBtn = document.getElementById('aggRescanBtn');
+      if (rescanBtn && !silent) rescanBtn.disabled = true;
+
+      const token = getStoredSeedSessionToken();
+      return fetch(MODE_CONFIG[mode].gasUrl + "?action=getUnaggregatedEvents&sessionToken=" + encodeURIComponent(token))
+        .then(res => res.json())
+        .then(data => {
+          if (rescanBtn) rescanBtn.disabled = false;
+          if (handleAdminApiAuthRejection_(data)) return null;
+          if (data.error) throw new Error(data.error);
+
+          aggCache[mode] = data;
+          if (currentMode === mode) {
+            updateAggregateNavBadge_(mode);
+            renderAggregateView();
+          }
+          if (forceReload && !silent) {
+            showToast(`🔍 ${MODE_CONFIG[mode].badge} の未集計スキャンが完了しました`);
+          }
+          return data;
+        })
+        .catch(err => {
+          if (rescanBtn) rescanBtn.disabled = false;
+          if (!silent && currentMode === mode) {
+            document.getElementById('aggLoading').classList.remove('hidden');
+            document.getElementById('aggLoading').innerHTML =
+              `<span style="color:var(--danger-text);">⚠️ 未集計スキャンに失敗しました: ${escapeHtml(err.message)}</span>`;
+          }
+          return null;
+        });
+    }
+
+    function renderAggregateView() {
+      const data = aggCache[currentMode];
+      const loadingEl = document.getElementById('aggLoading');
+      const contentEl = document.getElementById('aggContentArea');
+      const listEl = document.getElementById('aggCandidatesList');
+      const upBox = document.getElementById('aggUpcomingBox');
+      if (!data || !listEl) return;
+
+      loadingEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+
+      const candidates = Array.isArray(data.candidates) ? data.candidates : [];
+      const upcoming = Array.isArray(data.upcoming) ? data.upcoming : [];
+
+      document.getElementById('aggLatestPill').textContent = `シート最新回: #${data.latestMetaNum || "-"}`;
+      const pendPill = document.getElementById('aggPendingPill');
+      pendPill.textContent = candidates.length > 0 ? `⚠️ 未集計: ${candidates.length}件` : `✅ 未集計: 0件`;
+      pendPill.className = "agg-pill " + (candidates.length > 0 ? "warn" : "ok");
+      document.getElementById('aggCheckedAt').textContent = data.checkedAt ? `最終確認: ${data.checkedAt}` : "";
+
+      if (candidates.length === 0) {
+        listEl.innerHTML = `
+          <div class="agg-clean-box">
+            <div>✅ 未集計のナンバリングはありません</div>
+            <div class="agg-clean-sub">${escapeHtml(MODE_CONFIG[currentMode].name)} は最新回（#${escapeHtml(data.latestMetaNum || "-")}）まで漏れなく集計済みです。</div>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = candidates.map(c => {
+          const entText = c.entrants ? `👥 登録 ${escapeHtml(c.entrants)}人` : "";
+          const dateText = c.dateStr ? `📅 ${escapeHtml(c.dateStr)}` : "";
+          const metaNote = c.inEventMeta
+            ? "EventMeta 登録済 → DailyUpdate で戦績補完"
+            : "EventMeta A列末尾に追記 → DailyUpdate を実行";
+          return `
+            <div class="agg-card">
+              <div class="agg-card-left">
+                <div class="agg-card-title-row">
+                  <span class="agg-num-badge">#${escapeHtml(c.numbering)}</span>
+                  <span class="agg-event-name">${escapeHtml(c.eventName || "Tournament")}</span>
+                  <span class="agg-status-tag">${escapeHtml(c.statusLabel || "未集計")}</span>
+                </div>
+                <div class="agg-card-meta">
+                  ${dateText ? `<span>${dateText}</span>` : ""}
+                  ${entText ? `<span>${entText}</span>` : ""}
+                  <span>📝 ${escapeHtml(metaNote)}</span>
+                  <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener">↗️ start.gg で確認</a>
+                </div>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  class="btn-primary agg-exec-btn"
+                  data-num="${escapeHtml(c.numbering)}"
+                  onclick="executeAggregateNumbering(${Number(c.numbering)}, this)"
+                  ${isAggregatingNow ? "disabled" : ""}
+                >
+                  ⚡ このナンバリングを集計する
+                </button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      if (upcoming.length > 0) {
+        upBox.classList.remove('hidden');
+        upBox.innerHTML = `
+          <h4 class="agg-upcoming-title">🕒 公開済み・未終了の次回大会（全工程終了後に自動で未集計対象になります）</h4>
+          <div style="display:flex; flex-direction:column; gap:6px; font-size:0.82rem; font-weight:700;">
+            ${upcoming.map(u => `
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                <span>#${escapeHtml(u.numbering)} ${escapeHtml(u.eventName)} ${u.dateStr ? "(" + escapeHtml(u.dateStr) + ")" : ""} — 状態: <code>${escapeHtml(u.state)}</code></span>
+                <a href="${escapeHtml(u.url)}" target="_blank" rel="noopener" style="color:var(--accent-main); text-decoration:none;">↗️ start.gg</a>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        upBox.classList.add('hidden');
+        upBox.innerHTML = "";
+      }
+    }
+
+    async function executeAggregateNumbering(numbering, triggerBtn) {
+      const num = Number(numbering);
+      if (!num || isNaN(num) || num <= 0 || isAggregatingNow) return;
+
+      const mode = currentMode;
+      const modeLabel = MODE_CONFIG[mode].name;
+      const ok = await showAdminConfirm(
+        `📊 #${num} の集計を実行しますか？`,
+        `対象: ${modeLabel}\n\n1. EventMeta の A列の最新行の1つ下に「${num}」を書き込みます\n2. DailyUpdate（start.gg 戦績取得・Memo更新・経過日数更新・PR再計算）を実行します\n\n※ 参加人数によっては15〜40秒ほどかかります。`
+      );
+      if (!ok) return;
+
+      isAggregatingNow = true;
+      const allExecBtns = document.querySelectorAll('.agg-exec-btn, #manualAggBtn, #aggRescanBtn');
+      allExecBtns.forEach(b => { b.disabled = true; });
+      const origText = triggerBtn ? triggerBtn.textContent : "";
+      if (triggerBtn) triggerBtn.textContent = `⏳ #${num} を集計中...`;
+
+      try {
+        const res = await fetch(MODE_CONFIG[mode].gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "aggregateNumbering",
+            sessionToken: getStoredSeedSessionToken(),
+            numbering: num
+          })
+        });
+        const json = await res.json();
+        if (handleAdminApiAuthRejection_(json)) return;
+        if (json.error) throw new Error(json.error);
+
+        if (json.status) {
+          aggCache[mode] = json.status;
+        } else {
+          aggCache[mode] = null;
+        }
+        // キャラ一覧キャッシュも最新化
+        adminCache[mode] = null;
+
+        showToast(`✅ ${MODE_CONFIG[mode].badge} #${num} の集計＆DailyUpdate が完了しました（EventMeta A${json.writtenRow}）！`);
+
+        if (currentMode === mode) {
+          updateAggregateNavBadge_(mode);
+          if (aggCache[mode]) renderAggregateView();
+          else await loadUnaggregatedForMode(mode, true, false);
+          loadAdminDataForMode(mode, true, true);
+        }
+      } catch (err) {
+        showToast("❌ 集計エラー: " + err.message);
+      } finally {
+        isAggregatingNow = false;
+        if (triggerBtn && origText) triggerBtn.textContent = origText;
+        document.querySelectorAll('.agg-exec-btn, #manualAggBtn, #aggRescanBtn').forEach(b => { b.disabled = false; });
+      }
+    }
+
+    function runManualNumberingAggregate() {
+      const inp = document.getElementById('manualAggNumInput');
+      const val = Number(inp ? inp.value : 0);
+      if (!val || isNaN(val) || !Number.isInteger(val) || val <= 0) {
+        showToast("集計するナンバリングを正の整数で入力してください");
+        return;
+      }
+      executeAggregateNumbering(val, document.getElementById('manualAggBtn'));
     }
 
     // =================================================================
@@ -2876,7 +3388,7 @@
 
       try {
         const secParam = (new URLSearchParams(window.location.search).get('section') || '').toLowerCase();
-        if (["chars", "ogp", "hub"].includes(secParam)) {
+        if (["chars", "aggregate", "ogp", "hub"].includes(secParam)) {
           switchSection(secParam);
         }
       } catch (e) {}
