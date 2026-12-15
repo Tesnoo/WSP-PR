@@ -513,6 +513,323 @@
       display: block;
     }
 
+    /* キャラ絞り込みボタン＆選択中フィルタバー */
+    .char-filter-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 44px;
+      padding: 0 13px 1.5px;
+      line-height: 1;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-high);
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(11, 21, 46, 0.04);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .char-filter-btn:hover {
+      border-color: var(--accent-main);
+      color: var(--accent-main);
+    }
+    .char-filter-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent-main);
+      color: var(--accent-deep);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+    .char-filter-btn img {
+      width: 22px;
+      height: 22px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .fighter-active-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      flex-wrap: wrap;
+    }
+    .fighter-active-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .fighter-active-left img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .fighter-active-name {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--text-high);
+    }
+    .fighter-active-count {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 9px 1px;
+      line-height: 1;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .fighter-active-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .fighter-scope-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 28px;
+      padding: 0 10px 1.5px;
+      line-height: 1;
+      border-radius: 8px;
+      border: 1px solid var(--accent-border);
+      background: var(--bg-surface);
+      color: var(--accent-deep);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .fighter-scope-pill:hover {
+      border-color: var(--accent-main);
+    }
+    .fighter-clear-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 10px 1.5px;
+      line-height: 1;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .fighter-clear-btn:hover {
+      border-color: #EF4444;
+      color: #EF4444;
+    }
+
+    /* キャラ選択モーダル */
+    .fighter-modal-box {
+      width: 100%;
+      max-width: 780px;
+      max-height: 86vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--accent-main);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 18px 46px rgba(11, 21, 46, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+    .fighter-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .fighter-modal-title {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 900;
+      color: var(--text-high);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .fighter-modal-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-high);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fighter-modal-close:hover {
+      border-color: var(--accent-main);
+      color: var(--accent-main);
+    }
+    .fighter-modal-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .fighter-modal-search {
+      flex: 1 1 220px;
+      height: 38px;
+      padding: 0 12px 1.5px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-high);
+      font-size: 0.88rem;
+      outline: none;
+    }
+    .fighter-modal-search:focus {
+      border-color: var(--accent-main);
+    }
+    .fighter-scope-seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      gap: 3px;
+    }
+    .fighter-scope-seg button {
+      height: 30px;
+      padding: 0 11px 1.5px;
+      line-height: 1;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .fighter-scope-seg button.active {
+      background: var(--accent-grad);
+      color: #FFFFFF;
+    }
+    .fighter-only-present-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+    .fighter-grid-scroll {
+      overflow-y: auto;
+      padding-right: 4px;
+      flex: 1;
+      min-height: 180px;
+    }
+    .fighter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 8px;
+    }
+    .fighter-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 6px 8px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-high);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+    .fighter-tile:hover {
+      border-color: var(--accent-main);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+    .fighter-tile.is-selected {
+      border-color: var(--accent-main);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+    .fighter-tile.is-zero {
+      opacity: 0.45;
+    }
+    .fighter-tile.is-zero:hover {
+      opacity: 0.85;
+    }
+    .fighter-tile img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+    .fighter-tile-name {
+      font-size: 0.72rem;
+      font-weight: 800;
+      line-height: 1.2;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .fighter-tile-jp {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      line-height: 1.1;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .fighter-tile-count {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 5px 1px;
+      line-height: 1;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--accent-main);
+      font-size: 0.66rem;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fighter-tile.is-selected .fighter-tile-count {
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+
     /* 検索サジェスト */
     .suggest-list {
       position: absolute;
@@ -1489,6 +1806,22 @@
       color: var(--text-muted);
       flex-shrink: 0;
     }
+    .bracket-gg-id {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 16px;
+      padding: 0 5px;
+      border-radius: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-high);
+      font-size: 0.65rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      line-height: 1;
+    }
     .bracket-drop-dest {
       font-size: 0.62rem;
       font-weight: 700;
@@ -1765,6 +2098,10 @@
       .brand-logo { width: 46px; height: 46px; border-radius: 12px; }
       .brand-title { font-size: 1.25rem; }
       .mode-tab-btn { font-size: 0.84rem; padding: 0 8px 1.5px; gap: 5px; }
+      .char-filter-btn .char-filter-label { display: none; }
+      .char-filter-btn { padding: 0 11px; }
+      .fighter-modal-box { padding: 16px 14px; }
+      .fighter-grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
       .pagination { gap: 5px; }
       .page-btn { min-width: 32px; height: 32px; padding: 0 8px 1.5px; font-size: 0.82rem; }
       .player-card { padding: 16px; margin-bottom: 14px; }
@@ -1822,6 +2159,41 @@
           <span>start.gg でログインして認証する</span>
         </button>
         <button class="oauth-cancel-btn" onclick="closeOAuthModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- キャラ絞り込みモーダル -->
+  <div id="fighterFilterModal" class="modal-overlay hidden" onclick="if(event.target===this) closeFighterFilterModal()">
+    <div class="fighter-modal-box" role="dialog" aria-modal="true" aria-labelledby="fighterModalTitle">
+      <div class="fighter-modal-header">
+        <h3 id="fighterModalTitle" class="fighter-modal-title">
+          <span>🎮 ファイターで絞り込み</span>
+          <span id="fighterModalModeBadge" class="mode-pill-badge">MTPR</span>
+        </h3>
+        <button type="button" class="fighter-modal-close" onclick="closeFighterFilterModal()" aria-label="閉じる">✕</button>
+      </div>
+      <div class="fighter-modal-controls">
+        <input
+          type="text"
+          id="fighterModalSearchInput"
+          class="fighter-modal-search"
+          placeholder="キャラ名で検索（英語 / 日本語対応：例 Cloud, クラウド, ホムヒカ）"
+          oninput="handleFighterModalSearch(this.value)"
+          autocomplete="off"
+        >
+        <div class="fighter-scope-seg" role="group" aria-label="使用枠の範囲">
+          <button type="button" id="scopeSegAllBtn" class="active" onclick="setFighterFilterScope(true)">メイン＋サブ</button>
+          <button type="button" id="scopeSegMainBtn" onclick="setFighterFilterScope(false)">メインのみ</button>
+        </div>
+        <label class="fighter-only-present-label">
+          <input type="checkbox" id="fighterOnlyPresentCb" onchange="toggleFighterOnlyPresent(this.checked)">
+          <span>登録ありのみ</span>
+        </label>
+        <button type="button" id="fighterModalClearBtn" class="fighter-clear-btn hidden" onclick="clearFighterFilter(true)">絞り込み解除</button>
+      </div>
+      <div class="fighter-grid-scroll">
+        <div id="fighterGrid" class="fighter-grid"></div>
       </div>
     </div>
   </div>
@@ -1898,6 +2270,25 @@
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
         </button>
+        <button id="charFilterBtn" type="button" class="char-filter-btn" onclick="openFighterFilterModal()" title="ファイターで絞り込み">
+          <span id="charFilterBtnIcon">🎮</span>
+          <span id="charFilterBtnLabel" class="char-filter-label">キャラ絞込</span>
+        </button>
+      </div>
+      <!-- キャラ絞り込み適用中バー -->
+      <div id="fighterActiveBar" class="fighter-active-bar hidden">
+        <div class="fighter-active-left">
+          <img id="fighterActiveIcon" src="" alt="" onerror="this.style.display='none'">
+          <span id="fighterActiveName" class="fighter-active-name"></span>
+          <span id="fighterActiveCount" class="fighter-active-count">0名</span>
+        </div>
+        <div class="fighter-active-right">
+          <button type="button" id="fighterActiveScopeBtn" class="fighter-scope-pill" onclick="toggleFighterFilterScopeQuick()" title="クリックで「メインのみ / メイン＋サブ」を切替">
+            対象: メイン＋サブ
+          </button>
+          <button type="button" class="fighter-scope-pill" onclick="openFighterFilterModal()">キャラ変更</button>
+          <button type="button" class="fighter-clear-btn" onclick="clearFighterFilter(false)">✕ 解除</button>
+        </div>
       </div>
     </div>
 
@@ -2084,12 +2475,108 @@
       "ms", "pn", "sh", "tc", "vg"
     ]);
 
+    // 全86ファイター定義（GASのSUPERMAJOR_CHAR_DICTと完全一致＋日本語検索エイリアス）
+    const FIGHTER_CATALOG = [
+      { name: "Banjo-Kazooie", jp: "バンジョー＆カズーイ バンカズ" },
+      { name: "Bayonetta", jp: "ベヨネッタ ベヨ" },
+      { name: "Bowser", jp: "クッパ" },
+      { name: "Bowser Jr.", jp: "クッパJr. クッパジュニア パジュニ" },
+      { name: "Byleth", jp: "ベレト ベレス ベレトス" },
+      { name: "Captain Falcon", jp: "キャプテン・ファルコン CF" },
+      { name: "Chrom", jp: "クロム" },
+      { name: "Cloud", jp: "クラウド" },
+      { name: "Corrin", jp: "カムイ" },
+      { name: "Daisy", jp: "デイジー" },
+      { name: "Dark Pit", jp: "ブラックピット ブラピ" },
+      { name: "Dark Samus", jp: "ダークサムス ダムス" },
+      { name: "Diddy Kong", jp: "ディディーコング ディディー" },
+      { name: "Donkey Kong", jp: "ドンキーコング ドンキー DK" },
+      { name: "Dr. Mario", jp: "ドクターマリオ ドクマリ" },
+      { name: "Duck Hunt", jp: "ダックハント ダクハン" },
+      { name: "Falco", jp: "ファルコ" },
+      { name: "Fox", jp: "フォックス" },
+      { name: "Ganondorf", jp: "ガノンドロフ ガノン" },
+      { name: "Greninja", jp: "ゲッコウガ" },
+      { name: "Hero", jp: "勇者 ゆうしゃ" },
+      { name: "Ice Climbers", jp: "アイスクライマー アイクラ" },
+      { name: "Ike", jp: "アイク" },
+      { name: "Incineroar", jp: "ガオガエン ガエン" },
+      { name: "Inkling", jp: "インクリング イカ" },
+      { name: "Isabelle", jp: "しずえ" },
+      { name: "Jigglypuff", jp: "プリン" },
+      { name: "Joker", jp: "ジョーカー" },
+      { name: "Kazuya", jp: "カズヤ" },
+      { name: "Ken", jp: "ケン" },
+      { name: "King Dedede", jp: "デデデ" },
+      { name: "King K. Rool", jp: "キングクルール クルール" },
+      { name: "Kirby", jp: "カービィ" },
+      { name: "Link", jp: "リンク" },
+      { name: "Little Mac", jp: "リトルマック マック" },
+      { name: "Lucario", jp: "ルカリオ" },
+      { name: "Lucas", jp: "リュカ" },
+      { name: "Lucina", jp: "ルキナ" },
+      { name: "Luigi", jp: "ルイージ" },
+      { name: "Mario", jp: "マリオ" },
+      { name: "Marth", jp: "マルス" },
+      { name: "Mega Man", jp: "ロックマン ロクマン" },
+      { name: "Meta Knight", jp: "メタナイト" },
+      { name: "Mewtwo", jp: "ミュウツー" },
+      { name: "Mii Brawler", jp: "格闘Mii かくとう" },
+      { name: "Mii Gunner", jp: "射撃Mii しゃげき" },
+      { name: "Mii Swordfighter", jp: "剣術Mii けんじゅつ" },
+      { name: "Min Min", jp: "ミェンミェン 麺" },
+      { name: "Mr. Game & Watch", jp: "Mr.ゲーム＆ウォッチ ゲッチ GW" },
+      { name: "Ness", jp: "ネス" },
+      { name: "Olimar", jp: "ピクミン＆オリマー ピクオリ" },
+      { name: "Pac-Man", jp: "パックマン" },
+      { name: "Palutena", jp: "パルテナ" },
+      { name: "Peach", jp: "ピーチ" },
+      { name: "Pichu", jp: "ピチュー" },
+      { name: "Pikachu", jp: "ピカチュウ" },
+      { name: "Piranha Plant", jp: "パックンフラワー パックン" },
+      { name: "Pit", jp: "ピット" },
+      { name: "Pokemon Trainer", jp: "ポケモントレーナー ポケトレ" },
+      { name: "Pyra & Mythra", jp: "ホムラ ヒカリ ホムヒカ" },
+      { name: "R.O.B.", jp: "ロボット ロボ" },
+      { name: "Richter", jp: "リヒター" },
+      { name: "Ridley", jp: "リドリー" },
+      { name: "Robin", jp: "ルフレ" },
+      { name: "Rosalina", jp: "ロゼッタ＆チコ ロゼチコ" },
+      { name: "Roy", jp: "ロイ" },
+      { name: "Ryu", jp: "リュウ" },
+      { name: "Samus", jp: "サムス" },
+      { name: "Sephiroth", jp: "セフィロス" },
+      { name: "Sheik", jp: "シーク" },
+      { name: "Shulk", jp: "シュルク" },
+      { name: "Simon Belmont", jp: "シモン" },
+      { name: "Snake", jp: "スネーク" },
+      { name: "Sonic", jp: "ソニック" },
+      { name: "Sora", jp: "ソラ" },
+      { name: "Steve", jp: "スティーブ アレックス ゾンビ エンダーマン" },
+      { name: "Terry", jp: "テリー" },
+      { name: "Toon Link", jp: "トゥーンリンク トゥーン" },
+      { name: "Villager", jp: "むらびと" },
+      { name: "Wario", jp: "ワリオ" },
+      { name: "Wii Fit Trainer", jp: "Wii Fit トレーナー フィットレ" },
+      { name: "Wolf", jp: "ウルフ" },
+      { name: "Yoshi", jp: "ヨッシー" },
+      { name: "Young Link", jp: "こどもリンク ヤンリン" },
+      { name: "Zelda", jp: "ゼルダ" },
+      { name: "Zero Suit Samus", jp: "ゼロスーツサムス ゼロサム ZSS" }
+    ];
+
     // 状態管理
     let currentMode = document.documentElement.getAttribute('data-mode') === 'ctpr' ? 'ctpr' : 'mtpr';
     const rankingCache = { mtpr: null, ctpr: null };
     const latestWspByMode = { mtpr: 0, ctpr: 0 };
     const pageByMode = { mtpr: 1, ctpr: 1 };
     const itemsPerPage = 50;
+
+    // キャラ絞り込み状態（MTPR / CTPR 切替時も保持）
+    let selectedFighterFilter = "";
+    let fighterFilterIncludeSubs = true;
+    let fighterModalSearch = "";
+    let fighterModalOnlyPresent = false;
 
     let gId = null;
     let gList = [];
@@ -2125,6 +2612,205 @@
     }
     function getLatestWspNum() {
       return latestWspByMode[currentMode] || 0;
+    }
+
+    function extractFighterBaseName_(raw) {
+      const parsed = parseFighterSpec(raw);
+      return parsed ? parsed.name : "";
+    }
+
+    function doesPlayerMatchFighter_(player, fighterName, includeSubs) {
+      if (!fighterName) return true;
+      const target = fighterName.toLowerCase();
+      if (extractFighterBaseName_(player.mainChar).toLowerCase() === target) return true;
+      if (includeSubs) {
+        if (extractFighterBaseName_(player.subChar1).toLowerCase() === target) return true;
+        if (extractFighterBaseName_(player.subChar2).toLowerCase() === target) return true;
+      }
+      return false;
+    }
+
+    function getFilteredData() {
+      const allData = getAllData();
+      if (!selectedFighterFilter) return allData;
+      return allData.filter(p => doesPlayerMatchFighter_(p, selectedFighterFilter, fighterFilterIncludeSubs));
+    }
+
+    // =================================================================
+    // 🎮 キャラごとの絞り込みモーダル＆アクティブバー制御
+    // =================================================================
+    function buildFighterCountMap_(playersList, includeSubs) {
+      const map = {};
+      (playersList || []).forEach(p => {
+        const names = new Set();
+        const m = extractFighterBaseName_(p.mainChar);
+        if (m) names.add(m.toLowerCase());
+        if (includeSubs) {
+          const s1 = extractFighterBaseName_(p.subChar1);
+          const s2 = extractFighterBaseName_(p.subChar2);
+          if (s1) names.add(s1.toLowerCase());
+          if (s2) names.add(s2.toLowerCase());
+        }
+        names.forEach(k => { map[k] = (map[k] || 0) + 1; });
+      });
+      return map;
+    }
+
+    function updateFighterFilterUI() {
+      const btn = document.getElementById('charFilterBtn');
+      const btnIcon = document.getElementById('charFilterBtnIcon');
+      const btnLabel = document.getElementById('charFilterBtnLabel');
+      const bar = document.getElementById('fighterActiveBar');
+      const barIcon = document.getElementById('fighterActiveIcon');
+      const barName = document.getElementById('fighterActiveName');
+      const barCount = document.getElementById('fighterActiveCount');
+      const barScopeBtn = document.getElementById('fighterActiveScopeBtn');
+      const modalClearBtn = document.getElementById('fighterModalClearBtn');
+      const modalBadge = document.getElementById('fighterModalModeBadge');
+
+      if (modalBadge) modalBadge.textContent = MODE_CONFIG[currentMode].badge;
+      if (modalClearBtn) modalClearBtn.classList.toggle('hidden', !selectedFighterFilter);
+
+      const segAll = document.getElementById('scopeSegAllBtn');
+      const segMain = document.getElementById('scopeSegMainBtn');
+      if (segAll) segAll.classList.toggle('active', fighterFilterIncludeSubs);
+      if (segMain) segMain.classList.toggle('active', !fighterFilterIncludeSubs);
+
+      if (!selectedFighterFilter) {
+        if (btn) btn.classList.remove('is-active');
+        if (btnIcon) btnIcon.innerHTML = "🎮";
+        if (btnLabel) btnLabel.textContent = "キャラ絞込";
+        if (bar) bar.classList.add('hidden');
+        return;
+      }
+
+      const candidates = getCharIconCandidates(selectedFighterFilter);
+      const iconUrl = candidates[0] || "";
+      const filteredCount = getFilteredData().length;
+
+      if (btn) btn.classList.add('is-active');
+      if (btnIcon) {
+        btnIcon.innerHTML = iconUrl
+          ? `<img src="${iconUrl}" alt="${escapeHtml(selectedFighterFilter)}" onerror="this.outerHTML='🎮'">`
+          : "🎮";
+      }
+      if (btnLabel) btnLabel.textContent = selectedFighterFilter;
+
+      if (bar) bar.classList.remove('hidden');
+      if (barIcon) {
+        if (iconUrl) {
+          barIcon.style.display = "";
+          barIcon.src = iconUrl;
+          barIcon.alt = selectedFighterFilter;
+        } else {
+          barIcon.style.display = "none";
+        }
+      }
+      if (barName) barName.textContent = selectedFighterFilter;
+      if (barCount) barCount.textContent = `${filteredCount}名`;
+      if (barScopeBtn) barScopeBtn.textContent = fighterFilterIncludeSubs ? "対象: メイン＋サブ" : "対象: メインのみ";
+    }
+
+    function openFighterFilterModal() {
+      const modal = document.getElementById('fighterFilterModal');
+      if (!modal) return;
+      const searchEl = document.getElementById('fighterModalSearchInput');
+      if (searchEl) searchEl.value = fighterModalSearch;
+      const onlyCb = document.getElementById('fighterOnlyPresentCb');
+      if (onlyCb) onlyCb.checked = fighterModalOnlyPresent;
+
+      updateFighterFilterUI();
+      renderFighterGrid();
+      modal.classList.remove('hidden');
+      setTimeout(() => { if (searchEl) searchEl.focus(); }, 60);
+    }
+
+    function closeFighterFilterModal() {
+      const modal = document.getElementById('fighterFilterModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function handleFighterModalSearch(val) {
+      fighterModalSearch = String(val || "").trim();
+      renderFighterGrid();
+    }
+
+    function setFighterFilterScope(includeSubs) {
+      fighterFilterIncludeSubs = Boolean(includeSubs);
+      updateFighterFilterUI();
+      renderFighterGrid();
+      if (selectedFighterFilter) {
+        pageByMode[currentMode] = 1;
+        renderPage(1);
+      }
+    }
+
+    function toggleFighterFilterScopeQuick() {
+      setFighterFilterScope(!fighterFilterIncludeSubs);
+    }
+
+    function toggleFighterOnlyPresent(checked) {
+      fighterModalOnlyPresent = Boolean(checked);
+      renderFighterGrid();
+    }
+
+    function selectFighterFilter(fighterName) {
+      selectedFighterFilter = (selectedFighterFilter === fighterName) ? "" : fighterName;
+      pageByMode.mtpr = 1;
+      pageByMode.ctpr = 1;
+      updateFighterFilterUI();
+      closeFighterFilterModal();
+      renderPage(1);
+    }
+
+    function clearFighterFilter(shouldCloseModal) {
+      selectedFighterFilter = "";
+      pageByMode.mtpr = 1;
+      pageByMode.ctpr = 1;
+      updateFighterFilterUI();
+      if (shouldCloseModal) closeFighterFilterModal();
+      else renderFighterGrid();
+      renderPage(1);
+    }
+
+    function renderFighterGrid() {
+      const grid = document.getElementById('fighterGrid');
+      if (!grid) return;
+
+      const countMap = buildFighterCountMap_(getAllData(), fighterFilterIncludeSubs);
+      const q = fighterModalSearch.toLowerCase();
+
+      const items = FIGHTER_CATALOG.filter(f => {
+        const cnt = countMap[f.name.toLowerCase()] || 0;
+        if (fighterModalOnlyPresent && cnt === 0) return false;
+        if (!q) return true;
+        return f.name.toLowerCase().includes(q) || f.jp.toLowerCase().includes(q);
+      });
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:28px; color:var(--text-muted); font-weight:700;">該当するファイターが見つかりませんでした。</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(f => {
+        const cnt = countMap[f.name.toLowerCase()] || 0;
+        const isSel = selectedFighterFilter === f.name;
+        const candidates = getCharIconCandidates(f.name);
+        const safeFallbacks = escapeHtml(JSON.stringify(candidates));
+        const jpShort = f.jp.split(" ")[0];
+        const cls = ["fighter-tile"];
+        if (isSel) cls.push("is-selected");
+        if (cnt === 0) cls.push("is-zero");
+
+        return `
+          <button type="button" class="${cls.join(" ")}" data-fighter="${escapeHtml(f.name)}" onclick="selectFighterFilter(this.dataset.fighter)" title="${escapeHtml(f.name)} (${escapeHtml(jpShort)})：${cnt}名">
+            <span class="fighter-tile-count">${cnt}</span>
+            <img src="${candidates[0] || ""}" alt="${escapeHtml(f.name)}" loading="lazy" data-fb-index="0" data-fallbacks="${safeFallbacks}" onerror="handleCharIconError(this)">
+            <span class="fighter-tile-name">${escapeHtml(f.name)}</span>
+            <span class="fighter-tile-jp">${escapeHtml(jpShort)}</span>
+          </button>
+        `;
+      }).join("");
     }
 
     // =================================================================
@@ -2435,6 +3121,7 @@
       // 切替前のStationポーリングを停止
       stopStationStatusPolling();
 
+      updateFighterFilterUI();
       loadRankingForMode(currentMode);
 
       // シーディング画面表示中なら、キャッシュから即復元（未取得なら自動生成）
@@ -2454,6 +3141,7 @@
       if (rankingCache[mode]) {
         if (!silent && currentMode === mode) {
           loadingEl.style.display = 'none';
+          updateFighterFilterUI();
           renderPage(pageByMode[mode] || 1);
         }
         return Promise.resolve(rankingCache[mode]);
@@ -2477,6 +3165,7 @@
 
           if (currentMode === mode) {
             loadingEl.style.display = 'none';
+            updateFighterFilterUI();
             renderPage(pageByMode[mode] || 1);
             // シーディング画面表示中なら Result列・Score正規化を最新データで再描画
             const seedingView = document.getElementById('view-seeding');
@@ -2515,7 +3204,8 @@
       if (!query) { suggestList.classList.add('hidden'); return; }
 
       const allData = getAllData();
-      const matched = allData.filter(p =>
+      const searchPool = getFilteredData();
+      const matched = searchPool.filter(p =>
         p.name.toLowerCase().includes(query) || (p.disc && p.disc.toLowerCase().includes(query))
       ).slice(0, 15);
 
@@ -2571,8 +3261,8 @@
       document.getElementById('suggestList').classList.add('hidden');
       if (!query) return;
 
-      const allData = getAllData();
-      const index = allData.findIndex(p =>
+      const filteredData = getFilteredData();
+      const index = filteredData.findIndex(p =>
         p.name.toLowerCase().includes(query) || (p.disc && p.disc.toLowerCase().includes(query))
       );
 
@@ -2588,6 +3278,8 @@
             setTimeout(() => { cards[indexOnPage].style.boxShadow = ''; }, 2000);
           }
         }, 100);
+      } else if (selectedFighterFilter) {
+        showToast(`${selectedFighterFilter} 絞り込み内に該当プレイヤーがいません（解除すると全員から検索できます）`);
       } else {
         showToast("該当するプレイヤーが見つかりませんでした。");
       }
@@ -2595,15 +3287,24 @@
 
     function renderPage(page) {
       const allData = getAllData();
+      const filteredData = getFilteredData();
       const container = document.getElementById('ranking-list');
       container.innerHTML = '';
 
-      const startIndex = (page - 1) * itemsPerPage;
-      const pageData = allData.slice(startIndex, startIndex + itemsPerPage);
+      const totalPages = Math.max(1, Math.ceil(filteredData.length / itemsPerPage));
+      const safePage = Math.min(Math.max(1, page || 1), totalPages);
+      pageByMode[currentMode] = safePage;
+
+      const startIndex = (safePage - 1) * itemsPerPage;
+      const pageData = filteredData.slice(startIndex, startIndex + itemsPerPage);
       const maxScore = allData.length > 0 ? allData[0].score : 1;
 
       if (pageData.length === 0) {
-        container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-muted);">ランキングデータがありません。</div>`;
+        if (selectedFighterFilter && allData.length > 0) {
+          container.innerHTML = `<div style="text-align:center; padding:42px 16px; color:var(--text-muted); font-weight:700;">「${escapeHtml(selectedFighterFilter)}」（${fighterFilterIncludeSubs ? "メイン＋サブ" : "メインのみ"}）に該当するプレイヤーはいません。</div>`;
+        } else {
+          container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-muted);">ランキングデータがありません。</div>`;
+        }
         renderPaginationControls();
         return;
       }
@@ -2705,9 +3406,9 @@
     }
 
     function renderPaginationControls() {
-      const allData = getAllData();
+      const filteredData = getFilteredData();
       const curPage = pageByMode[currentMode] || 1;
-      const totalPages = Math.max(1, Math.ceil(allData.length / itemsPerPage));
+      const totalPages = Math.max(1, Math.ceil(filteredData.length / itemsPerPage));
       let html = `<button class="page-btn" onclick="changePageWithScroll(${curPage - 1})" ${curPage === 1 ? 'disabled' : ''}>&lt; Prev</button>`;
       for (let i = 1; i <= totalPages; i++) {
         if (i === 1 || i === totalPages || (i >= curPage - 2 && i <= curPage + 2)) {
@@ -2722,7 +3423,7 @@
     }
 
     function changePage(newPage) {
-      const totalPages = Math.max(1, Math.ceil(getAllData().length / itemsPerPage));
+      const totalPages = Math.max(1, Math.ceil(getFilteredData().length / itemsPerPage));
       if (newPage >= 1 && newPage <= totalPages) {
         pageByMode[currentMode] = newPage;
         renderPage(newPage);
@@ -3960,7 +4661,35 @@
       return curr;
     }
 
-    // 各 Winners 試合の敗者が「実際にどの Losers 実試合へ落ちるか」のマップを構築
+    // 0 -> "A", 25 -> "Z", 26 -> "AA", 27 -> "AB"...（start.gg のマッチ識別子形式）
+    function indexToStartGGId_(idx) {
+      let n = idx;
+      let out = "";
+      while (n >= 0) {
+        out = String.fromCharCode(65 + (n % 26)) + out;
+        n = Math.floor(n / 26) - 1;
+      }
+      return out;
+    }
+
+    // start.gg 準拠の識別子採番：Winners(上から) → Grand Finals / Reset → Losers(上から) の順で実試合のみ連番付与
+    function assignStartGGMatchLabels_(bracket, actualState) {
+      let seq = 0;
+      const assign = (m) => {
+        const st = actualState[m.id];
+        if (st && st.isAutoBye) {
+          m.ggLabel = "";
+          return;
+        }
+        m.ggLabel = indexToStartGGId_(seq++);
+      };
+
+      bracket.winnersRounds.forEach(r => r.matches.forEach(assign));
+      bracket.gfMatches.forEach(assign);
+      bracket.losersRounds.forEach(r => r.matches.forEach(assign));
+    }
+
+    // 各 Winners 試合の敗者が「実際にどの Losers 実試合へ落ちるか」のマップを構築（start.gg 識別子）
     function buildWinnersDropDestMap_(bracket, state) {
       const map = {};
       bracket.losersRounds.forEach(r => {
@@ -3970,7 +4699,7 @@
           m.sources.forEach(rawSrc => {
             const eff = traceEffectiveSource_(bracket, state, rawSrc);
             if (eff && eff.type === "loser" && eff.from && eff.from.startsWith("W_")) {
-              map[eff.from] = m.label;
+              map[eff.from] = m.ggLabel || m.label;
             }
           });
         });
@@ -3978,24 +4707,26 @@
       return map;
     }
 
-    // 未確定スロット用の案内ラベル（例: "← WQF-1 敗者", "← L2-3 勝者"）
+    // 未確定スロット用の案内ラベル（start.gg 寄せ: "Loser of E", "Winner of A"）
     function getSourceHintLabel_(bracket, state, rawSrc) {
       const eff = traceEffectiveSource_(bracket, state, rawSrc);
       if (!eff || eff.type === "seed") return "TBD";
       const targetMatch = bracket.matchesById[eff.from];
       if (!targetMatch) return "TBD";
-      if (eff.type === "loser") return `← ${targetMatch.label} 敗者`;
-      if (eff.type === "winner") return `← ${targetMatch.label} 勝者`;
+      const idLabel = targetMatch.ggLabel || targetMatch.label;
+      if (eff.type === "loser") return `Loser of ${idLabel}`;
+      if (eff.type === "winner") return `Winner of ${idLabel}`;
+      if (eff.type === "gf_reset_0" || eff.type === "gf_reset_1") return `From ${idLabel}`;
       return "TBD";
     }
 
     function pickBracketWinner(matchId, playerId) {
-      if (!matchId || !playerId) return;
-      const picks = bracketWinnersByMode[currentMode];
-      if (picks[matchId] === playerId) {
-        delete picks[matchId];
-      } else {
-        picks[matchId] = playerId;
+      // メタ行右側：UPSET バッジ または Winners の落下先ラベル（start.gg 寄せ）
+      let rightMetaHtml = "";
+      if (canClick && actSt.winner && actSt.loser && actSt.winner.seed > actSt.loser.seed) {
+        rightMetaHtml = `<span class="bracket-upset-tag">🔥 UPSET</span>`;
+      } else if (m.section === "winners" && dropDestMap[m.id]) {
+        rightMetaHtml = `<span class="bracket-drop-dest" title="この試合の敗者は Match ${escapeHtml(dropDestMap[m.id])} に落ちます">Loser → ${escapeHtml(dropDestMap[m.id])}</span>`;
       }
       renderBracketSimulator();
     }
@@ -4306,11 +5037,12 @@
 
       const cardCls = ["bracket-match-card"];
       if (isHighlighted) cardCls.push("is-highlighted");
+      const displayMatchId = m.ggLabel || m.label;
 
       return `
         <div class="${cardCls.join(" ")}" style="left:${pos.x}px; top:${pos.y}px; width:${cardW}px; height:${cardH}px;">
-          <div class="bracket-match-meta">
-            <span>${escapeHtml(m.label)}</span>
+          <div class="bracket-match-meta" title="Match ${escapeHtml(displayMatchId)} (${escapeHtml(m.label)})">
+            <span class="bracket-gg-id">${escapeHtml(displayMatchId)}</span>
             ${rightMetaHtml}
           </div>
           ${renderSlot(0)}
@@ -4347,6 +5079,9 @@
       const bracket = buildDoubleElimBracket_(gList);
       const picks = bracketWinnersByMode[currentMode];
       const actualSolved = solveBracketState_(bracket, picks, false);
+      // start.gg 寄せのアルファベット識別子（A〜Z, AA...）を実試合のみに採番
+      assignStartGGMatchLabels_(bracket, actualSolved.state);
+
       const projSolved = bracketShowProjected
         ? solveBracketState_(bracket, { ...picks }, true)
         : null;
