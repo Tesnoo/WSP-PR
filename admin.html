@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WSP-PR Admin | MTPR &amp; CTPR 統合管理</title>
+  <title>WSP-PR 管理者ページ | MTPR &amp; CTPR 統合管理</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#6B2881">
   <link rel="icon" href="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png">
@@ -332,7 +332,7 @@
        ========================================================= */
     .top-control-row {
       display: grid;
-      grid-template-columns: 360px 1fr;
+      grid-template-columns: 390px 1fr;
       gap: 14px;
       align-items: center;
       margin-bottom: 18px;
@@ -368,19 +368,20 @@
       background: transparent;
       color: var(--text-muted);
       height: 40px;
-      padding: 0 10px 1px;
+      padding: 0 8px 1px;
       border-radius: 9px;
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
+      white-space: nowrap;
     }
     .mode-tab-btn.active { color: #FFFFFF; }
 
-    /* Admin メインナビゲーションタブ */
+    /* 管理者ページ メインナビゲーションタブ */
     .admin-nav-tabs {
       display: flex;
       gap: 6px;
@@ -437,11 +438,11 @@
     }
 
     /* =========================================================
-       統計サマリーカード行
+       統計サマリーカード行（3カラム）
        ========================================================= */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 12px;
       margin-bottom: 18px;
     }
@@ -458,7 +459,6 @@
     }
     .stat-card.warn { border-left-color: #F59E0B; }
     .stat-card.ok { border-left-color: #22C55E; }
-    .stat-card.purple { border-left-color: #6B2881; }
 
     .stat-label {
       font-size: 0.74rem;
@@ -524,6 +524,7 @@
       box-shadow: 0 3px 10px var(--accent-glow);
       transition: opacity 0.18s, transform 0.15s;
       white-space: nowrap;
+      text-decoration: none;
     }
     .btn-primary:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
     .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -548,6 +549,26 @@
       text-decoration: none;
     }
     .btn-secondary:hover { border-color: var(--accent-main); color: var(--accent-main); }
+
+    .preset-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preset-mini-btn:hover {
+      border-color: var(--accent-main);
+      color: var(--accent-main);
+    }
 
     .btn-danger-ghost {
       display: inline-flex;
@@ -589,7 +610,69 @@
     }
 
     /* =========================================================
-       タブ1：🎮 ファイター手動編集（MTPR / CTPR 両対応）
+       管理者認証ゲート（本人 cde684b6 限定ロック画面）
+       ========================================================= */
+    .auth-gate-wrap {
+      min-height: calc(100vh - 80px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 10px;
+    }
+    .auth-gate-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-top: 4px solid var(--accent-main);
+      border-radius: 18px;
+      padding: 28px 26px;
+      box-shadow: var(--card-shadow-hover);
+      text-align: center;
+    }
+    .auth-gate-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      object-fit: contain;
+      background: #FFFFFF;
+      padding: 5px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 12px;
+    }
+    .auth-gate-title {
+      margin: 0 0 8px;
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: var(--text-high);
+    }
+    .auth-gate-desc {
+      margin: 0 0 18px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .auth-gate-alert {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.55;
+      margin-bottom: 18px;
+      text-align: left;
+      white-space: pre-line;
+    }
+    .auth-gate-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* =========================================================
+       タブ1：🎮 ファイター手動編集（昇順・降順ソート付き）
        ========================================================= */
     .filter-toolbar {
       display: flex;
@@ -599,7 +682,7 @@
       flex-wrap: wrap;
     }
     .filter-search-box {
-      flex: 1 1 260px;
+      flex: 1 1 240px;
     }
     .filter-chip-group {
       display: flex;
@@ -622,6 +705,60 @@
       background: var(--accent-soft);
       border-color: var(--accent-main);
       color: var(--accent-deep);
+    }
+
+    .sort-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .sort-select {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-high);
+      font-size: 0.8rem;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+    }
+    .sort-select:focus { border-color: var(--accent-main); }
+    .sort-dir-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 36px;
+      padding: 0 12px 1px;
+      border-radius: 9px;
+      border: 1.5px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .sort-dir-btn:hover {
+      background: var(--accent-grad);
+      color: #FFFFFF;
+      border-color: transparent;
+    }
+    .th-sortable {
+      cursor: pointer;
+      user-select: none;
+      transition: color 0.15s;
+    }
+    .th-sortable:hover { color: var(--accent-main); }
+    .sort-arrow-badge {
+      display: inline-block;
+      margin-left: 4px;
+      font-size: 0.72rem;
+      color: var(--accent-main);
     }
 
     .player-table-wrap {
@@ -747,98 +884,7 @@
     }
 
     /* =========================================================
-       タブ2：📝 改修メモ管理
-       ========================================================= */
-    .memo-add-bar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-    .memo-tag-presets {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    .tag-insert-btn {
-      height: 28px;
-      padding: 0 10px 1px;
-      border-radius: 7px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-input);
-      color: var(--text-main);
-      font-size: 0.74rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .tag-insert-btn:hover { border-color: var(--accent-main); color: var(--accent-main); }
-
-    .memo-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .memo-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-input);
-      transition: border-color 0.16s;
-    }
-    .memo-item.is-done { opacity: 0.62; }
-    .memo-item input[type="checkbox"] {
-      width: 19px;
-      height: 19px;
-      accent-color: var(--accent-main);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .memo-text-input {
-      flex: 1;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-high);
-      font-size: 0.9rem;
-      font-weight: 700;
-      padding: 5px 8px;
-      border-radius: 7px;
-      outline: none;
-    }
-    .memo-text-input:focus {
-      background: var(--bg-surface);
-      border-color: var(--accent-main);
-    }
-    .memo-item.is-done .memo-text-input { text-decoration: line-through; }
-
-    .memo-item-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .icon-mini-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 7px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .icon-mini-btn:hover { border-color: var(--accent-main); color: var(--accent-main); }
-    .icon-mini-btn.del:hover { border-color: #EF4444; color: #EF4444; background: var(--danger-bg); }
-
-    /* =========================================================
-       タブ3：🎨 Discord 埋め込み (OGP) ライブプレビューエディタ内蔵
+       タブ2：🎨 Discord 埋め込み (OGP) ライブプレビューエディタ
        ========================================================= */
     .ogp-layout-grid {
       display: grid;
@@ -1043,7 +1089,7 @@
     }
 
     /* =========================================================
-       タブ4：🧰 運用ツール＆クイックランチャー
+       タブ3：🧰 運用ツール＆クイックランチャー
        ========================================================= */
     .hub-grid {
       display: grid;
@@ -1261,13 +1307,13 @@
 
     @media (max-width: 960px) {
       .top-control-row { grid-template-columns: 1fr; }
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
       .ogp-layout-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
       body { padding: 16px 12px 48px; }
       .panel { padding: 16px; }
-      .stats-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .stats-grid { grid-template-columns: 1fr; gap: 8px; }
       .stat-value { font-size: 1.3rem; }
       .brand-title { font-size: 1.18rem; }
     }
@@ -1277,17 +1323,6 @@
 
   <!-- トースト通知 -->
   <div id="toast"></div>
-
-  <!-- 汎用確認モーダル -->
-  <div id="confirmModal" class="modal-overlay hidden">
-    <div class="modal-box" style="max-width:420px;">
-      <p id="confirmMessage" style="margin:0 0 18px; color:var(--text-high); font-weight:700; line-height:1.65; white-space:pre-line;"></p>
-      <div style="display:flex; justify-content:flex-end; gap:10px;">
-        <button id="confirmCancelBtn" type="button" class="btn-secondary">キャンセル</button>
-        <button id="confirmOkBtn" type="button" class="btn-primary">実行する</button>
-      </div>
-    </div>
-  </div>
 
   <!-- キャラ＆カラー手動編集モーダル -->
   <div id="charEditModal" class="modal-overlay hidden" onclick="if(event.target===this) closeCharEditModal()">
@@ -1350,22 +1385,49 @@
     </div>
   </div>
 
-  <div class="container">
+  <!-- 管理者認証ゲート（本人 cde684b6 のみ通過可能） -->
+  <div id="authGateView" class="auth-gate-wrap">
+    <div class="auth-gate-card">
+      <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Logo" class="auth-gate-logo" onerror="this.style.display='none'">
+      <h1 class="auth-gate-title">🔐 WSP-PR 管理者ページ</h1>
+      <p id="authGateDesc" class="auth-gate-desc">管理者権限を確認しています...</p>
+      <div id="authGateAlert" class="auth-gate-alert hidden"></div>
+      <div id="authGateLoading" style="padding:14px 0; color:var(--accent-main); font-weight:800; font-size:0.9rem;">
+        ⏳ start.gg セッションを検証中...
+      </div>
+      <div id="authGateActions" class="auth-gate-actions hidden">
+        <button id="gateLoginBtn" type="button" class="btn-primary" style="width:100%;" onclick="startAdminOAuthLogin()">
+          <img src="https://i.imgur.com/fd8fScu.png" alt="" style="height:18px; border-radius:3px;" onerror="this.style.display='none'">
+          <span>start.gg でログインして認証する</span>
+        </button>
+        <button id="gateLogoutBtn" type="button" class="btn-secondary hidden" style="width:100%;" onclick="logoutAdmin()">
+          🚪 別アカウントで入り直す（ログアウト）
+        </button>
+        <a id="gateBackLink" class="btn-secondary" style="width:100%;" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr">
+          ↩ WSP-PR 本体へ戻る
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理者ページ本体（認証通過後に表示） -->
+  <div id="adminAppContainer" class="container hidden">
     <!-- ヘッダー -->
     <header class="top-header">
       <div class="brand-area">
         <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Logo" class="brand-logo" onerror="this.style.display='none'">
         <div class="brand-title-wrap">
           <div class="brand-title-row">
-            <h1 class="brand-title">WSP-PR Admin Console</h1>
+            <h1 class="brand-title">WSP-PR 管理者ページ</h1>
             <span id="headerModeBadge" class="pill-badge">MTPR</span>
           </div>
-          <span class="brand-sub">MTPR &amp; CTPR 統合管理・ファイター編集・改修メモ・Discord OGP エディタ</span>
+          <span class="brand-sub">MTPR &amp; CTPR 統合管理・ファイター編集・Discord OGP エディタ</span>
         </div>
       </div>
 
       <div class="header-actions">
-        <span id="authStatusChip" class="auth-status-chip">🔓 運営セッション確認中...</span>
+        <span id="authStatusChip" class="auth-status-chip is-verified">✅ 管理者認証済</span>
+        <button type="button" class="nav-link-btn" onclick="logoutAdmin()" title="ログアウト">ログアウト</button>
         <a id="backToPublicLink" class="nav-link-btn" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr">
           ↩ WSP-PR 本体へ
         </a>
@@ -1385,17 +1447,13 @@
       <div id="adminModeSwitcher" class="mode-switcher" data-active="mtpr" role="tablist" aria-label="管理対象モード切替">
         <div class="mode-tab-slider" aria-hidden="true"></div>
         <button id="modeTabMtpr" class="mode-tab-btn active" onclick="switchMode('mtpr')">SPECIAL 1on1 (MTPR)</button>
-        <button id="modeTabCtpr" class="mode-tab-btn" onclick="switchMode('ctpr')">カジュアル (CTPR)</button>
+        <button id="modeTabCtpr" class="mode-tab-btn" onclick="switchMode('ctpr')">カジュアルトーナメント (CTPR)</button>
       </div>
 
       <nav class="admin-nav-tabs" role="tablist" aria-label="管理セクション切替">
         <button id="secBtnChars" class="admin-nav-btn active" onclick="switchSection('chars')">
           <span>🎮 キャラ手動編集</span>
           <span id="navCountChars" class="admin-nav-count">-</span>
-        </button>
-        <button id="secBtnMemos" class="admin-nav-btn" onclick="switchSection('memos')">
-          <span>📝 改修メモ</span>
-          <span id="navCountMemos" class="admin-nav-count">-</span>
         </button>
         <button id="secBtnOgp" class="admin-nav-btn" onclick="switchSection('ogp')">
           <span>🎨 Discord 埋め込みエディタ</span>
@@ -1406,7 +1464,7 @@
       </nav>
     </div>
 
-    <!-- 統計サマリー（現在モード） -->
+    <!-- 統計サマリー（現在モード・3カラム） -->
     <section class="stats-grid" aria-label="現在モードの統計情報">
       <div class="stat-card">
         <span class="stat-label" id="statPlayersLabel">MTPR 登録プレイヤー</span>
@@ -1422,11 +1480,6 @@
         <span class="stat-label">キャラ要確認 (空欄/NoData/InvalidID)</span>
         <span class="stat-value" id="statNeedChar">-</span>
         <span class="stat-sub">ワンクリックで絞り込み可能</span>
-      </div>
-      <div class="stat-card purple">
-        <span class="stat-label">改修メモ 未完了タスク</span>
-        <span class="stat-value" id="statOpenMemos">-</span>
-        <span class="stat-sub" id="statTotalMemosSub">全 -件</span>
       </div>
     </section>
 
@@ -1457,6 +1510,16 @@
           <button type="button" class="filter-chip" data-pfilter="missing" onclick="setPlayerFilterMode('missing')">⚠️ 未設定/NoData/InvalidID</button>
           <button type="button" class="filter-chip" data-pfilter="protected" onclick="setPlayerFilterMode('protected')">★ 手動保護のみ</button>
         </div>
+        <div class="sort-controls">
+          <select id="playerSortField" class="sort-select" onchange="onPlayerSortChange()" title="並び替え基準">
+            <option value="name">並び替え: プレイヤー名</option>
+            <option value="sheet">並び替え: シート登録順</option>
+            <option value="disc">並び替え: Discriminator</option>
+          </select>
+          <button id="playerSortDirBtn" type="button" class="sort-dir-btn" onclick="togglePlayerSortDir()" title="昇順・降順を切替">
+            ⬆️ 昇順 (A→Z)
+          </button>
+        </div>
       </div>
 
       <div id="charsLoading" style="text-align:center; padding:34px; color:var(--accent-main); font-weight:800;">
@@ -1467,7 +1530,9 @@
         <table class="admin-table">
           <thead>
             <tr>
-              <th style="width:26%;">プレイヤー / Discriminator</th>
+              <th style="width:26%;" class="th-sortable" onclick="clickPlayerNameHeaderSort()" title="クリックでプレイヤー名の昇順・降順を切替">
+                プレイヤー / Discriminator <span id="nameHeaderSortArrow" class="sort-arrow-badge">▲</span>
+              </th>
               <th style="width:12%;">外部リンク</th>
               <th style="width:48%;">現在の登録ファイター（Main / Sub1 / Sub2）</th>
               <th style="width:14%; text-align:right;">操作</th>
@@ -1487,54 +1552,7 @@
     </section>
 
     <!-- =========================================================
-         セクション2：📝 改修メモ管理
-         ========================================================= -->
-    <section id="section-memos" class="panel hidden">
-      <div class="panel-header">
-        <h2 class="panel-title">
-          <span>📝 改修メモ管理</span>
-          <span id="memosModeBadge" class="pill-badge">MTPR</span>
-        </h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; cursor:pointer;">
-            <input type="checkbox" id="hideDoneMemosCb" onchange="renderMemoList()">
-            <span>完了済みを隠す</span>
-          </label>
-          <button id="saveMemosBtn" type="button" class="btn-primary" onclick="saveMemosToServer()">
-            💾 変更をスプレッドシートへ保存
-          </button>
-        </div>
-      </div>
-
-      <div class="memo-add-bar">
-        <input
-          type="text"
-          id="newMemoInput"
-          class="text-input"
-          style="flex:1 1 280px;"
-          placeholder="新しい改修メモ・アイデアを入力して Enter または追加..."
-          onkeydown="if(event.key==='Enter') addNewMemo()"
-        >
-        <button type="button" class="btn-primary" onclick="addNewMemo()">＋ メモを追加</button>
-      </div>
-
-      <div class="memo-tag-presets">
-        <span style="font-size:0.75rem; font-weight:800; color:var(--text-muted); align-self:center;">タグ挿入:</span>
-        <button type="button" class="tag-insert-btn" onclick="prependMemoTag('[🔧 改修] ')">[🔧 改修]</button>
-        <button type="button" class="tag-insert-btn" onclick="prependMemoTag('[💡 アイデア] ')">[💡 アイデア]</button>
-        <button type="button" class="tag-insert-btn" onclick="prependMemoTag('[🐛 バグ] ')">[🐛 バグ]</button>
-        <button type="button" class="tag-insert-btn" onclick="prependMemoTag('[🎨 デザイン] ')">[🎨 デザイン]</button>
-      </div>
-
-      <div id="memoDirtyNotice" class="hidden" style="margin-bottom:12px; padding:8px 12px; border-radius:9px; background:var(--warn-bg); border:1px solid var(--warn-border); color:var(--warn-text); font-size:0.8rem; font-weight:800;">
-        ⚠️ 未保存の変更があります。「変更をスプレッドシートへ保存」を押すと確定します。
-      </div>
-
-      <div id="memoListContainer" class="memo-list"></div>
-    </section>
-
-    <!-- =========================================================
-         セクション3：🎨 Discord 埋め込み (OGP) ライブプレビューエディタ
+         セクション2：🎨 Discord 埋め込み (OGP) ライブプレビューエディタ
          ========================================================= -->
     <section id="section-ogp" class="panel hidden">
       <div class="panel-header">
@@ -1543,12 +1561,9 @@
           <span class="pill-badge brand">WSP-PR 共通</span>
         </h2>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="tag-insert-btn" onclick="applyOgpPreset('current')">現在の設定</button>
-          <button type="button" class="tag-insert-btn" onclick="applyOgpPreset('compact')">シンプル短文案</button>
-          <button type="button" class="tag-insert-btn" onclick="applyOgpPreset('english')">英語クール案</button>
-          <a class="nav-link-btn" style="height:30px; font-size:0.76rem; padding:0 11px;" href="./discord_ogp_editor.html" target="_blank" rel="noopener" title="別ファイルとして配置している場合は単独ページでも開けます">
-            ↗️ 単独ページで開く
-          </a>
+          <button type="button" class="preset-mini-btn" onclick="applyOgpPreset('current')">現在の設定</button>
+          <button type="button" class="preset-mini-btn" onclick="applyOgpPreset('compact')">シンプル短文案</button>
+          <button type="button" class="preset-mini-btn" onclick="applyOgpPreset('english')">英語クール案</button>
         </div>
       </div>
 
@@ -1618,7 +1633,7 @@
             <input type="url" id="ogpImage" class="text-input" oninput="onOgpImageUrlInput()">
             <div style="margin-top:6px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:0.74rem; color:var(--text-muted);">
               <span>※ 手元の画像ファイルを仮プレビューできます</span>
-              <button type="button" class="tag-insert-btn" onclick="document.getElementById('ogpLocalImg').click()">🖼️ ローカル画像で試す</button>
+              <button type="button" class="preset-mini-btn" onclick="document.getElementById('ogpLocalImg').click()">🖼️ ローカル画像で試す</button>
               <input type="file" id="ogpLocalImg" accept="image/*" style="display:none;" onchange="handleOgpLocalImage(this)">
             </div>
           </div>
@@ -1671,7 +1686,7 @@
     </section>
 
     <!-- =========================================================
-         セクション4：🧰 ツール＆ページ遷移ハブ
+         セクション3：🧰 ツール＆ページ遷移ハブ
          ========================================================= -->
     <section id="section-hub" class="panel hidden">
       <div class="panel-header">
@@ -1690,7 +1705,7 @@
           <h3 class="hub-title">WSP-PR ランキング本体</h3>
           <p class="hub-desc">MTPR（SPECIAL 1on1）と CTPR（カジュアルトーナメント）の統合公開ページおよびシーディング画面へ移動します。</p>
           <div class="hub-actions">
-            <a class="btn-primary" style="height:34px; font-size:0.8rem; text-decoration:none;" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr" target="_blank" rel="noopener">MTPR を開く</a>
+            <a class="btn-primary" style="height:34px; font-size:0.8rem;" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr" target="_blank" rel="noopener">MTPR を開く</a>
             <a class="btn-secondary" style="height:34px; font-size:0.8rem;" href="https://tesnoo.github.io/WSP-PR/?tab=ctpr" target="_blank" rel="noopener">CTPR を開く</a>
           </div>
         </div>
@@ -1703,8 +1718,7 @@
           <h3 class="hub-title">Discord 埋め込みプレビューエディタ</h3>
           <p class="hub-desc">Discord 上での表示（Dark / Onyx / Light）を見ながら、サイト名・タイトル・説明文・左ラインカラーを編集＆メタタグ生成します。</p>
           <div class="hub-actions">
-            <button type="button" class="btn-primary brand" style="height:34px; font-size:0.8rem;" onclick="switchSection('ogp')">この画面で開く</button>
-            <a class="btn-secondary" style="height:34px; font-size:0.8rem;" href="./discord_ogp_editor.html" target="_blank" rel="noopener">↗️ 単独ページ</a>
+            <button type="button" class="btn-primary brand" style="height:34px; font-size:0.8rem;" onclick="switchSection('ogp')">エディタを開く</button>
           </div>
         </div>
 
@@ -1737,20 +1751,24 @@
 
   <script>
     // =================================================================
-    // ⚙️ モード別エンドポイント＆ファイター定義（本体と完全統一）
+    // ⚙️ モード別エンドポイント＆管理者制限設定
     // =================================================================
     const MTPR_GAS_URL = "https://script.google.com/macros/s/AKfycby7LcmYBeJ4RwtlUrjLkTcU_NyDCZg1jm9R3HVXdNMJsSE2p6Bh08tn7uIlWygTqFeleQ/exec";
     const CTPR_GAS_URL = "https://script.google.com/macros/s/AKfycbwyGQVlQngplx7LhNBy30BtNFdaePW6-e8LofsUt_46lf9LZZ0Dw1fr5wTxXI3XduR3lA/exec";
 
+    // 管理者ページ入場を許可する唯一の Discriminator（完全一致のみ許可）
+    const ALLOWED_ADMIN_DISCRIMINATOR = "cde684b6";
+
     const MODE_CONFIG = {
       mtpr: { key: "mtpr", badge: "MTPR", name: "SPECIAL 1on1 (MTPR)", gasUrl: MTPR_GAS_URL },
-      ctpr: { key: "ctpr", badge: "CTPR", name: "カジュアル (CTPR)", gasUrl: CTPR_GAS_URL }
+      ctpr: { key: "ctpr", badge: "CTPR", name: "カジュアルトーナメント (CTPR)", gasUrl: CTPR_GAS_URL }
     };
 
     const FIGHTER_BASE_URL = "https://tesnoo.github.io/WSP-MTPR/fighters";
     const STARTGG_ICON_URL = "https://i.imgur.com/fd8fScu.png";
     const SUPERMAJOR_ICON_URL = "https://www.supermajor.gg/app-icon-cropped.png";
     const SEED_SESSION_STORAGE_KEY = "mtpr_seed_session_token";
+    const OAUTH_STATE_STORAGE_KEY  = "mtpr_oauth_state";
 
     const FIGHTER_NAMES = [
       "Banjo-Kazooie", "Bayonetta", "Bowser", "Bowser Jr.", "Byleth",
@@ -1775,11 +1793,13 @@
 
     // 状態管理
     let currentMode = document.documentElement.getAttribute('data-mode') === 'ctpr' ? 'ctpr' : 'mtpr';
-    let currentSection = "chars"; // "chars" | "memos" | "ogp" | "hub"
+    let currentSection = "chars"; // "chars" | "ogp" | "hub"
+    let isAuthorizedSuperAdmin = false;
     const adminCache = { mtpr: null, ctpr: null };
-    const memoDirtyByMode = { mtpr: false, ctpr: false };
 
     let playerFilterMode = "all"; // "all" | "missing" | "protected"
+    let playerSortField = "name"; // "name" | "sheet" | "disc"
+    let playerSortDir = "asc";    // "asc" | "desc"
     let playerPage = 1;
     const PLAYERS_PER_PAGE = 40;
 
@@ -1815,26 +1835,6 @@
       el.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
-    }
-
-    function showConfirmModal(message) {
-      return new Promise(resolve => {
-        const modal = document.getElementById('confirmModal');
-        const msgEl = document.getElementById('confirmMessage');
-        const okBtn = document.getElementById('confirmOkBtn');
-        const cancelBtn = document.getElementById('confirmCancelBtn');
-        msgEl.textContent = message;
-        modal.classList.remove('hidden');
-
-        const done = (val) => {
-          modal.classList.add('hidden');
-          okBtn.onclick = null;
-          cancelBtn.onclick = null;
-          resolve(val);
-        };
-        okBtn.onclick = () => done(true);
-        cancelBtn.onclick = () => done(false);
-      });
     }
 
     function copyTextSafely(text) {
@@ -1904,30 +1904,202 @@
       return (color >= 1 && color <= 7) ? `${name}:${color}` : name;
     }
 
+    function getStoredSeedSessionToken() {
+      try { return localStorage.getItem(SEED_SESSION_STORAGE_KEY) || ""; } catch (e) { return ""; }
+    }
+
+    function clearStoredSeedSessionToken() {
+      try { localStorage.removeItem(SEED_SESSION_STORAGE_KEY); } catch (e) {}
+    }
+
     // =================================================================
-    // 🔐 運営SSOセッション確認（メインページのログイン状態を共有表示）
+    // 🔐 管理者本人（Discriminator: cde684b6）専用アクセス認証ゲート
     // =================================================================
-    async function checkStaffSessionBadge() {
+    function showAuthGate_(options) {
+      const gate = document.getElementById('authGateView');
+      const app = document.getElementById('adminAppContainer');
+      const desc = document.getElementById('authGateDesc');
+      const alertEl = document.getElementById('authGateAlert');
+      const loadEl = document.getElementById('authGateLoading');
+      const actionsEl = document.getElementById('authGateActions');
+      const loginBtn = document.getElementById('gateLoginBtn');
+      const logoutBtn = document.getElementById('gateLogoutBtn');
+      const backLink = document.getElementById('gateBackLink');
+
+      isAuthorizedSuperAdmin = false;
+      if (app) app.classList.add('hidden');
+      if (gate) gate.classList.remove('hidden');
+      if (backLink) backLink.href = `https://tesnoo.github.io/WSP-PR/?tab=${currentMode}`;
+
+      const loading = Boolean(options && options.loading);
+      if (desc && options && options.desc) desc.textContent = options.desc;
+
+      if (alertEl) {
+        if (options && options.error) {
+          alertEl.textContent = options.error;
+          alertEl.classList.remove('hidden');
+        } else {
+          alertEl.textContent = "";
+          alertEl.classList.add('hidden');
+        }
+      }
+
+      if (loadEl) loadEl.classList.toggle('hidden', !loading);
+      if (actionsEl) actionsEl.classList.toggle('hidden', loading);
+      if (loginBtn) {
+        loginBtn.disabled = false;
+        loginBtn.classList.toggle('hidden', Boolean(options && options.hideLogin));
+      }
+      if (logoutBtn) logoutBtn.classList.toggle('hidden', !Boolean(options && options.showLogout));
+    }
+
+    function unlockAdminApp_(user) {
+      isAuthorizedSuperAdmin = true;
+      const gate = document.getElementById('authGateView');
+      const app = document.getElementById('adminAppContainer');
       const chip = document.getElementById('authStatusChip');
-      if (!chip) return;
-      let token = "";
-      try { token = localStorage.getItem(SEED_SESSION_STORAGE_KEY) || ""; } catch (e) {}
+      if (gate) gate.classList.add('hidden');
+      if (app) app.classList.remove('hidden');
+      if (chip) {
+        chip.classList.add('is-verified');
+        chip.textContent = `✅ ${user.gamerTag} (${user.discriminator})`;
+      }
+
+      loadAdminDataForMode(currentMode, false, false).then(() => {
+        const other = currentMode === 'mtpr' ? 'ctpr' : 'mtpr';
+        loadAdminDataForMode(other, false, true);
+      });
+    }
+
+    async function verifySuperAdminAccess() {
+      const token = getStoredSeedSessionToken();
       if (!token) {
-        chip.textContent = "ℹ️ start.gg 未ログイン（閲覧・編集可）";
+        showAuthGate_({
+          loading: false,
+          desc: "この管理者ページは指定された管理者専用です。start.gg アカウントでログインして本人確認を行ってください。",
+          error: "",
+          hideLogin: false,
+          showLogout: false
+        });
         return;
       }
+
+      showAuthGate_({ loading: true, desc: "start.gg の管理者セッションを検証しています..." });
+
       try {
         const res = await fetch(MTPR_GAS_URL + "?action=verifySeedSession&sessionToken=" + encodeURIComponent(token));
         const data = await res.json();
-        if (data && data.valid && data.user) {
-          chip.classList.add('is-verified');
-          chip.textContent = `✅ ${data.user.gamerTag} (${data.user.role})`;
-        } else {
-          chip.textContent = "ℹ️ start.gg セッション期限切れ";
+
+        if (!data || !data.valid || !data.user) {
+          clearStoredSeedSessionToken();
+          showAuthGate_({
+            loading: false,
+            desc: "セッションの有効期限が切れています。再度 start.gg でログインしてください。",
+            error: "",
+            hideLogin: false,
+            showLogout: false
+          });
+          return;
         }
-      } catch (e) {
-        chip.textContent = "ℹ️ オフライン / セッション未確認";
+
+        const userDisc = String(data.user.discriminator || "").trim().toLowerCase();
+        if (userDisc !== ALLOWED_ADMIN_DISCRIMINATOR) {
+          showAuthGate_({
+            loading: false,
+            desc: "権限エラーのため入場できません。",
+            error: `⛔ アクセス拒否\nこの管理者ページは指定された管理者本人専用です。\n（start.gg の Admin / Manager 権限をお持ちでも入場できません）\n\n現在のログイン: ${data.user.gamerTag || "Unknown"} (${userDisc || "ID不明"})`,
+            hideLogin: true,
+            showLogout: true
+          });
+          return;
+        }
+
+        unlockAdminApp_(data.user);
+      } catch (err) {
+        showAuthGate_({
+          loading: false,
+          desc: "認証サーバーとの通信に失敗しました。",
+          error: "通信エラー: " + err.message,
+          hideLogin: false,
+          showLogout: false
+        });
       }
+    }
+
+    async function startAdminOAuthLogin() {
+      const btn = document.getElementById('gateLoginBtn');
+      if (btn) btn.disabled = true;
+      showAuthGate_({ loading: true, desc: "start.gg ログイン画面へ移動しています..." });
+
+      try {
+        const res = await fetch(MTPR_GAS_URL + "?action=getOAuthConfig");
+        const cfg = await res.json();
+        if (!cfg || cfg.error || !cfg.configured || !cfg.clientId) {
+          throw new Error(cfg?.error || "OAuth設定の取得に失敗しました。");
+        }
+
+        const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        try {
+          sessionStorage.setItem(OAUTH_STATE_STORAGE_KEY, state);
+          sessionStorage.setItem("wsp_oauth_return_mode", currentMode);
+          sessionStorage.setItem("wsp_oauth_return_to", "admin");
+        } catch (e) {}
+
+        const redirectUri = cfg.redirectUri || "https://tesnoo.github.io/WSP-PR/";
+        const scope = cfg.scope || "user.identity";
+        window.location.href = "https://start.gg/oauth/authorize"
+          + "?response_type=code"
+          + "&client_id=" + encodeURIComponent(cfg.clientId)
+          + "&scope=" + encodeURIComponent(scope)
+          + "&redirect_uri=" + encodeURIComponent(redirectUri)
+          + "&state=" + encodeURIComponent(state);
+      } catch (err) {
+        showAuthGate_({
+          loading: false,
+          desc: "ログインの開始に失敗しました。",
+          error: err.message,
+          hideLogin: false,
+          showLogout: false
+        });
+      }
+    }
+
+    async function logoutAdmin() {
+      const token = getStoredSeedSessionToken();
+      clearStoredSeedSessionToken();
+      adminCache.mtpr = null;
+      adminCache.ctpr = null;
+
+      if (token) {
+        fetch(MTPR_GAS_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "logoutSeedSession", sessionToken: token })
+        }).catch(() => {});
+      }
+
+      showToast("ログアウトしました");
+      showAuthGate_({
+        loading: false,
+        desc: "ログアウトしました。管理者アカウントで再ログインしてください。",
+        error: "",
+        hideLogin: false,
+        showLogout: false
+      });
+    }
+
+    function handleAdminApiAuthRejection_(data) {
+      if (data && (data.authRequired || data.adminDenied)) {
+        showAuthGate_({
+          loading: false,
+          desc: "認証エラーまたはアクセス権限がありません。",
+          error: data.error || "アクセスが拒否されました。",
+          hideLogin: Boolean(data.adminDenied),
+          showLogout: Boolean(data.adminDenied)
+        });
+        return true;
+      }
+      return false;
     }
 
     // =================================================================
@@ -1938,7 +2110,6 @@
       document.documentElement.setAttribute('data-mode', mode);
       document.getElementById('headerModeBadge').textContent = cfg.badge;
       document.getElementById('charsModeBadge').textContent = cfg.badge;
-      document.getElementById('memosModeBadge').textContent = cfg.badge;
       document.getElementById('statPlayersLabel').textContent = `${cfg.badge} 登録プレイヤー`;
 
       const sw = document.getElementById('adminModeSwitcher');
@@ -1967,11 +2138,13 @@
       playerPage = 1;
       applyModeUI(currentMode);
       syncUrlParams();
-      loadAdminDataForMode(currentMode, false);
+      if (isAuthorizedSuperAdmin) {
+        loadAdminDataForMode(currentMode, false, false);
+      }
     }
 
     function switchSection(sec) {
-      const allowed = ["chars", "memos", "ogp", "hub"];
+      const allowed = ["chars", "ogp", "hub"];
       if (!allowed.includes(sec)) sec = "chars";
       currentSection = sec;
 
@@ -1980,7 +2153,6 @@
         if (el) el.classList.toggle('hidden', s !== sec);
       });
       document.getElementById('secBtnChars').classList.toggle('active', sec === 'chars');
-      document.getElementById('secBtnMemos').classList.toggle('active', sec === 'memos');
       document.getElementById('secBtnOgp').classList.toggle('active', sec === 'ogp');
       document.getElementById('secBtnHub').classList.toggle('active', sec === 'hub');
 
@@ -1991,6 +2163,8 @@
     // 📡 GAS getAdminData 読み込み（両モードキャッシュ＆先読み）
     // =================================================================
     function loadAdminDataForMode(mode, forceReload, silent) {
+      if (!isAuthorizedSuperAdmin) return Promise.resolve(null);
+
       if (!forceReload && adminCache[mode]) {
         if (!silent && currentMode === mode) {
           renderStatsAndTables();
@@ -2005,15 +2179,16 @@
         document.getElementById('charsPager').classList.add('hidden');
       }
 
-      return fetch(MODE_CONFIG[mode].gasUrl + "?action=getAdminData")
+      const token = getStoredSeedSessionToken();
+      return fetch(MODE_CONFIG[mode].gasUrl + "?action=getAdminData&sessionToken=" + encodeURIComponent(token))
         .then(res => res.json())
         .then(data => {
+          if (handleAdminApiAuthRejection_(data)) return null;
           if (data.error) throw new Error(data.error);
+          const rawPlayers = Array.isArray(data.players) ? data.players : [];
           adminCache[mode] = {
-            players: Array.isArray(data.players) ? data.players : [],
-            memos: Array.isArray(data.memos) ? data.memos : []
+            players: rawPlayers.map((p, idx) => ({ ...p, _sheetIdx: idx }))
           };
-          memoDirtyByMode[mode] = false;
 
           if (currentMode === mode) {
             renderStatsAndTables();
@@ -2049,31 +2224,23 @@
       if (!data) return;
 
       const players = data.players || [];
-      const memos = data.memos || [];
-
       const totalPlayers = players.length;
       const missingCount = players.filter(isPlayerMissingChar_).length;
       const hasCharCount = totalPlayers - missingCount;
       const protectedCount = players.filter(isPlayerProtected_).length;
-      const openMemos = memos.filter(m => !m.done).length;
 
       document.getElementById('statTotalPlayers').textContent = `${totalPlayers}名`;
       document.getElementById('statModeDesc').textContent = `${MODE_CONFIG[currentMode].name} シート同期済`;
       document.getElementById('statHasChar').textContent = `${hasCharCount}名`;
       document.getElementById('statProtectedSub').textContent = `★手動保護: ${protectedCount}名`;
       document.getElementById('statNeedChar').textContent = `${missingCount}名`;
-      document.getElementById('statOpenMemos').textContent = `${openMemos}件`;
-      document.getElementById('statTotalMemosSub').textContent = `全 ${memos.length}件（完了 ${memos.length - openMemos}件）`;
-
       document.getElementById('navCountChars').textContent = String(totalPlayers);
-      document.getElementById('navCountMemos').textContent = String(openMemos);
 
       renderPlayerTable();
-      renderMemoList();
     }
 
     // =================================================================
-    // 🎮 セクション1：キャラ手動編集テーブル＆カラー編集モーダル
+    // 🎮 セクション1：キャラ手動編集テーブル（昇順・降順ソート対応）
     // =================================================================
     function setPlayerFilterMode(mode) {
       playerFilterMode = mode;
@@ -2086,6 +2253,60 @@
 
     function onPlayerFilterChange() {
       playerPage = 1;
+      renderPlayerTable();
+    }
+
+    function updateSortUI_() {
+      const sel = document.getElementById('playerSortField');
+      const dirBtn = document.getElementById('playerSortDirBtn');
+      const arrowEl = document.getElementById('nameHeaderSortArrow');
+      if (sel) sel.value = playerSortField;
+
+      if (dirBtn) {
+        if (playerSortField === "name") {
+          dirBtn.textContent = playerSortDir === "asc" ? "⬆️ 昇順 (A→Z)" : "⬇️ 降順 (Z→A)";
+        } else if (playerSortField === "sheet") {
+          dirBtn.textContent = playerSortDir === "asc" ? "⬆️ 昇順 (上→下)" : "⬇️ 降順 (下→上)";
+        } else {
+          dirBtn.textContent = playerSortDir === "asc" ? "⬆️ 昇順 (0→Z)" : "⬇️ 降順 (Z→0)";
+        }
+      }
+
+      if (arrowEl) {
+        if (playerSortField === "name") {
+          arrowEl.textContent = playerSortDir === "asc" ? "▲" : "▼";
+          arrowEl.style.opacity = "1";
+        } else {
+          arrowEl.textContent = "⇅";
+          arrowEl.style.opacity = "0.45";
+        }
+      }
+    }
+
+    function onPlayerSortChange() {
+      const sel = document.getElementById('playerSortField');
+      playerSortField = sel ? sel.value : "name";
+      playerPage = 1;
+      updateSortUI_();
+      renderPlayerTable();
+    }
+
+    function togglePlayerSortDir() {
+      playerSortDir = (playerSortDir === "asc") ? "desc" : "asc";
+      playerPage = 1;
+      updateSortUI_();
+      renderPlayerTable();
+    }
+
+    function clickPlayerNameHeaderSort() {
+      if (playerSortField === "name") {
+        playerSortDir = (playerSortDir === "asc") ? "desc" : "asc";
+      } else {
+        playerSortField = "name";
+        playerSortDir = "asc";
+      }
+      playerPage = 1;
+      updateSortUI_();
       renderPlayerTable();
     }
 
@@ -2136,6 +2357,20 @@
           String(p.sub1 || "").toLowerCase().includes(q) ||
           String(p.sub2 || "").toLowerCase().includes(q)
         );
+      });
+
+      const dirMul = (playerSortDir === "desc") ? -1 : 1;
+      filtered.sort((a, b) => {
+        let cmp = 0;
+        if (playerSortField === "sheet") {
+          cmp = (a._sheetIdx || 0) - (b._sheetIdx || 0);
+        } else if (playerSortField === "disc") {
+          cmp = String(a.disc || "").localeCompare(String(b.disc || ""), "en", { sensitivity: "base" });
+        } else {
+          cmp = String(a.name || "").localeCompare(String(b.name || ""), "ja", { numeric: true, sensitivity: "base" });
+        }
+        if (cmp === 0) cmp = (a._sheetIdx || 0) - (b._sheetIdx || 0);
+        return cmp * dirMul;
       });
 
       const totalPages = Math.max(1, Math.ceil(filtered.length / PLAYERS_PER_PAGE));
@@ -2298,6 +2533,7 @@
           headers: { "Content-Type": "text/plain" },
           body: JSON.stringify({
             action: "updateCharacter",
+            sessionToken: getStoredSeedSessionToken(),
             disc: editingPlayerDisc,
             main: mainVal,
             sub1: sub1Val,
@@ -2305,9 +2541,9 @@
           })
         });
         const json = await res.json();
+        if (handleAdminApiAuthRejection_(json)) return;
         if (json.error) throw new Error(json.error);
 
-        // ローカルキャッシュへ即時反映
         const p = adminCache[mode]?.players.find(x => String(x.disc) === String(editingPlayerDisc));
         if (p) {
           p.main = mainVal ? "★" + mainVal : "";
@@ -2326,133 +2562,7 @@
     }
 
     // =================================================================
-    // 📝 セクション2：改修メモ管理（スプレッドシート 改修メモ シート同期）
-    // =================================================================
-    function markMemoDirty_() {
-      memoDirtyByMode[currentMode] = true;
-      const notice = document.getElementById('memoDirtyNotice');
-      if (notice) notice.classList.remove('hidden');
-    }
-
-    function prependMemoTag(tag) {
-      const inp = document.getElementById('newMemoInput');
-      if (!inp) return;
-      inp.value = tag + inp.value;
-      inp.focus();
-    }
-
-    function addNewMemo() {
-      const inp = document.getElementById('newMemoInput');
-      const text = (inp?.value || "").trim();
-      if (!text) return;
-      if (!adminCache[currentMode]) adminCache[currentMode] = { players: [], memos: [] };
-      adminCache[currentMode].memos.unshift({ done: false, text: text });
-      inp.value = "";
-      markMemoDirty_();
-      renderStatsAndTables();
-    }
-
-    function toggleMemoDone(idx) {
-      const memos = adminCache[currentMode]?.memos;
-      if (!memos || !memos[idx]) return;
-      memos[idx].done = !memos[idx].done;
-      markMemoDirty_();
-      renderStatsAndTables();
-    }
-
-    function updateMemoText(idx, val) {
-      const memos = adminCache[currentMode]?.memos;
-      if (!memos || !memos[idx]) return;
-      memos[idx].text = val;
-      markMemoDirty_();
-    }
-
-    function moveMemo(idx, delta) {
-      const memos = adminCache[currentMode]?.memos;
-      if (!memos) return;
-      const target = idx + delta;
-      if (target < 0 || target >= memos.length) return;
-      const tmp = memos[idx];
-      memos[idx] = memos[target];
-      memos[target] = tmp;
-      markMemoDirty_();
-      renderMemoList();
-    }
-
-    async function deleteMemo(idx) {
-      const memos = adminCache[currentMode]?.memos;
-      if (!memos || !memos[idx]) return;
-      const ok = await showConfirmModal(`以下のメモを削除しますか？\n\n「${memos[idx].text}」`);
-      if (!ok) return;
-      memos.splice(idx, 1);
-      markMemoDirty_();
-      renderStatsAndTables();
-    }
-
-    function renderMemoList() {
-      const container = document.getElementById('memoListContainer');
-      const notice = document.getElementById('memoDirtyNotice');
-      const hideDone = Boolean(document.getElementById('hideDoneMemosCb')?.checked);
-      if (!container) return;
-
-      if (notice) notice.classList.toggle('hidden', !memoDirtyByMode[currentMode]);
-
-      const memos = adminCache[currentMode]?.memos || [];
-      const rows = memos
-        .map((m, idx) => ({ m, idx }))
-        .filter(({ m }) => !(hideDone && m.done));
-
-      if (rows.length === 0) {
-        container.innerHTML = `<div style="text-align:center; padding:32px; color:var(--text-muted); font-weight:700;">表示する改修メモはありません。</div>`;
-        return;
-      }
-
-      container.innerHTML = rows.map(({ m, idx }) => `
-        <div class="memo-item ${m.done ? "is-done" : ""}">
-          <input type="checkbox" ${m.done ? "checked" : ""} onchange="toggleMemoDone(${idx})" title="完了切替">
-          <input type="text" class="memo-text-input" value="${escapeHtml(m.text)}" oninput="updateMemoText(${idx}, this.value)">
-          <div class="memo-item-actions">
-            <button type="button" class="icon-mini-btn" onclick="moveMemo(${idx}, -1)" title="上へ移動">↑</button>
-            <button type="button" class="icon-mini-btn" onclick="moveMemo(${idx}, 1)" title="下へ移動">↓</button>
-            <button type="button" class="icon-mini-btn del" onclick="deleteMemo(${idx})" title="削除">✕</button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    async function saveMemosToServer() {
-      const mode = currentMode;
-      const memos = (adminCache[mode]?.memos || [])
-        .map(m => ({ done: Boolean(m.done), text: String(m.text || "").trim() }))
-        .filter(m => m.text.length > 0);
-
-      const btn = document.getElementById('saveMemosBtn');
-      btn.disabled = true;
-      btn.textContent = "⏳ 保存中...";
-
-      try {
-        const res = await fetch(MODE_CONFIG[mode].gasUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "saveMemo", memoList: memos })
-        });
-        const json = await res.json();
-        if (json.error) throw new Error(json.error);
-
-        adminCache[mode].memos = memos;
-        memoDirtyByMode[mode] = false;
-        renderStatsAndTables();
-        showToast(`✅ ${MODE_CONFIG[mode].badge} の改修メモをスプレッドシートへ保存しました！`);
-      } catch (err) {
-        showToast("❌ メモ保存エラー: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "💾 変更をスプレッドシートへ保存";
-      }
-    }
-
-    // =================================================================
-    // 🎨 セクション3：Discord 埋め込み (OGP) ライブプレビューエディタ
+    // 🎨 セクション2：Discord 埋め込み (OGP) ライブプレビューエディタ
     // =================================================================
     const OGP_PRESETS = {
       current: {
@@ -2643,23 +2753,18 @@
       syncThemeCheckbox();
       initFighterSelectOptions_();
       applyModeUI(currentMode);
+      updateSortUI_();
       applyOgpPreset('current');
 
-      // URLパラメータ ?section=ogp 等があれば直接開く
       try {
         const secParam = (new URLSearchParams(window.location.search).get('section') || '').toLowerCase();
-        if (["chars", "memos", "ogp", "hub"].includes(secParam)) {
+        if (["chars", "ogp", "hub"].includes(secParam)) {
           switchSection(secParam);
         }
       } catch (e) {}
 
-      checkStaffSessionBadge();
-
-      // 現在モードを読み込み、裏側でもう片方のモードも静かに先読み
-      loadAdminDataForMode(currentMode, false, false).then(() => {
-        const other = currentMode === 'mtpr' ? 'ctpr' : 'mtpr';
-        loadAdminDataForMode(other, false, true);
-      });
+      // 管理者本人（cde684b6）のみ入場許可
+      verifySuperAdminAccess();
     });
   </script>
 </body>
