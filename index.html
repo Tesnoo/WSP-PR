@@ -2600,6 +2600,7 @@
     // 統合SSO認証（MTPR GAS を認証プロバイダとして使用）
     const SEED_SESSION_STORAGE_KEY = "mtpr_seed_session_token";
     const OAUTH_STATE_STORAGE_KEY  = "mtpr_oauth_state";
+    const ALLOWED_ADMIN_DISCRIMINATOR = "cde684b6";
     let seedSessionToken = "";
     let seedAuthUser = null;
     let oauthConfigCache = null;
@@ -3504,9 +3505,14 @@
       const tag = escapeHtml(seedAuthUser.gamerTag || "Staff");
       const role = escapeHtml(seedAuthUser.role || "Manager");
       const wspText = seedAuthUser.wspNum ? `#${escapeHtml(seedAuthUser.wspNum)} 確認済` : "";
+      const userDisc = String(seedAuthUser.discriminator || "").trim().toLowerCase();
+      const isSuperAdmin = (userDisc === ALLOWED_ADMIN_DISCRIMINATOR) || Boolean(seedAuthUser.isSuperAdmin);
       const adminHref = `./admin.html?tab=${currentMode === 'ctpr' ? 'ctpr' : 'mtpr'}`;
+      const adminBtnHtml = isSuperAdmin
+        ? `<a href="${adminHref}" class="logout-btn" style="text-decoration:none; color:var(--accent-main); border-color:var(--accent-border);" title="WSP-PR 管理者ページを開く">🛠️ 管理者ページ</a>`
+        : "";
       area.innerHTML = `
-        <a href="${adminHref}" class="logout-btn" style="text-decoration:none; color:var(--accent-main); border-color:var(--accent-border);" title="WSP-PR 統合 Admin ページを開く">🛠️ Admin</a>
+        ${adminBtnHtml}
         <span class="auth-user-badge" title="${wspText}">
           👤 ${tag}
           <span class="auth-role-tag">${role}</span>
@@ -3612,14 +3618,18 @@
       const code = params.get("code");
       const oauthError = params.get("error");
       const returnedState = params.get("state");
+
       if (!code && !oauthError) return;
 
-      // ログイン前のタブ（mtpr / ctpr）を復元
+      // ログイン前のタブ（mtpr / ctpr）と戻り先（admin / seeding）を復元
       let returnMode = currentMode;
+      let returnTo = "";
       try {
         const savedMode = sessionStorage.getItem("wsp_oauth_return_mode");
         if (savedMode === 'mtpr' || savedMode === 'ctpr') returnMode = savedMode;
+        returnTo = sessionStorage.getItem("wsp_oauth_return_to") || "";
         sessionStorage.removeItem("wsp_oauth_return_mode");
+        sessionStorage.removeItem("wsp_oauth_return_to");
       } catch (e) {}
 
       try {
@@ -3666,6 +3676,10 @@
         }
         saveStoredSeedSessionToken(data.sessionToken, data.user);
         closeOAuthModal();
+        if (returnTo === "admin") {
+          window.location.replace(`./admin.html?tab=${returnMode === 'ctpr' ? 'ctpr' : 'mtpr'}`);
+          return;
+        }
         showSeedingView_();
         showToast(`✅ ${data.user.gamerTag}（${data.user.role}）としてログインしました`);
       } catch (err) {
