@@ -3127,64 +3127,80 @@
       // シーディング画面表示中なら、キャッシュから即復元（未取得なら自動生成）
       const seedingView = document.getElementById('view-seeding');
       if (seedingView && !seedingView.classList.contains('hidden')) {
+        updateSeedingAuthHeader();
         restoreOrFetchSeedingForCurrentMode_();
       }
     }
 
+    // =================================================================
+    // 📡 ランキングデータ読み込み（モード別キャッシュ＆バックグラウンド先読み）
+    // =================================================================
     function loadRankingForMode(mode, options) {
       const silent = Boolean(options && options.silent);
       const loadingEl = document.getElementById('loading');
       const listEl = document.getElementById('ranking-list');
-      const pagTop = document.getElementById('pagination-top');
-      const pagBot = document.getElementById('pagination-bottom');
 
       if (rankingCache[mode]) {
         if (!silent && currentMode === mode) {
-          loadingEl.style.display = 'none';
+          if (loadingEl) loadingEl.style.display = 'none';
           updateFighterFilterUI();
           renderPage(pageByMode[mode] || 1);
+        }
+        const otherMode = mode === 'mtpr' ? 'ctpr' : 'mtpr';
+        if (!silent && !rankingCache[otherMode]) {
+          loadRankingForMode(otherMode, { silent: true });
         }
         return Promise.resolve(rankingCache[mode]);
       }
 
       if (!silent && currentMode === mode) {
-        listEl.innerHTML = '';
-        pagTop.innerHTML = '';
-        pagBot.innerHTML = '';
-        loadingEl.style.display = 'block';
-        loadingEl.innerHTML = `${MODE_CONFIG[mode].badge} ランキングデータを読み込み中...`;
+        if (listEl) listEl.innerHTML = '';
+        if (loadingEl) {
+          loadingEl.style.display = 'block';
+          loadingEl.textContent = `${MODE_CONFIG[mode].badge} ランキングデータを読み込み中...`;
+        }
+        const pgTop = document.getElementById('pagination-top');
+        const pgBot = document.getElementById('pagination-bottom');
+        if (pgTop) pgTop.innerHTML = '';
+        if (pgBot) pgBot.innerHTML = '';
       }
 
       return fetch(MODE_CONFIG[mode].gasUrl + "?action=getRanking")
         .then(res => res.json())
         .then(data => {
-          if (data.error) throw new Error(data.error);
+          if (data && data.error) throw new Error(data.error);
           const arr = Array.isArray(data) ? data : [];
           rankingCache[mode] = arr;
           latestWspByMode[mode] = arr.length > 0 ? Math.max(...arr.map(p => p.lastWspNum || 0)) : 0;
 
-          if (currentMode === mode) {
-            loadingEl.style.display = 'none';
+          if (!silent && currentMode === mode) {
+            if (loadingEl) loadingEl.style.display = 'none';
             updateFighterFilterUI();
             renderPage(pageByMode[mode] || 1);
-            // シーディング画面表示中なら Result列・Score正規化を最新データで再描画
+
             const seedingView = document.getElementById('view-seeding');
             if (seedingView && !seedingView.classList.contains('hidden') && gList.length > 0) {
               renderSeedTable();
+            }
+
+            const otherMode = mode === 'mtpr' ? 'ctpr' : 'mtpr';
+            if (!rankingCache[otherMode]) {
+              loadRankingForMode(otherMode, { silent: true });
             }
           }
           return arr;
         })
         .catch(err => {
-          if (!silent && currentMode === mode) {
-            loadingEl.innerHTML = `<b style="color:#DC2626;">⚠️ ${MODE_CONFIG[mode].badge} データの取得に失敗しました</b><br><span style="font-size:0.86rem; color:var(--text-muted);">${escapeHtml(err.message)}</span>`;
+          if (!silent && currentMode === mode && loadingEl) {
+            loadingEl.style.display = 'block';
+            loadingEl.innerHTML = `<b style="color:#EF4444;">⚠️ ${MODE_CONFIG[mode].badge} データの取得に失敗しました</b><br>詳細: ${escapeHtml(err.message)}`;
           }
           return null;
         });
     }
 
     // =================================================================
-    // 📋 ランキング一覧・検索・ページネーション
+    // 📋 ランキング一覧描画・検索・サジェスト・ページネーション
     // =================================================================
     function toggleCard(element, event) {
       if (
@@ -3198,32 +3214,41 @@
     }
 
     function handleSearchInput() {
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const query = (document.getElementById('searchInput')?.value || "").trim().toLowerCase();
       const suggestList = document.getElementById('suggestList');
+      if (!suggestList) return;
       suggestList.innerHTML = '';
-      if (!query) { suggestList.classList.add('hidden'); return; }
+      if (!query) {
+        suggestList.classList.add('hidden');
+        return;
+      }
 
-      const allData = getAllData();
-      const searchPool = getFilteredData();
-      const matched = searchPool.filter(p =>
-        p.name.toLowerCase().includes(query) || (p.disc && p.disc.toLowerCase().includes(query))
+      const sourceData = getFilteredData();
+      const totalPlayers = getAllData().length;
+      const matchedPlayers = sourceData.filter(p =>
+        String(p.name || "").toLowerCase().includes(query) ||
+        (p.disc && String(p.disc).toLowerCase().includes(query))
       ).slice(0, 15);
 
-      if (matched.length === 0) { suggestList.classList.add('hidden'); return; }
+      if (matchedPlayers.length === 0) {
+        suggestList.classList.add('hidden');
+        return;
+      }
 
-      const totalPlayers = allData.length;
       const escapedRegex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
 
-      matched.forEach(p => {
+      matchedPlayers.forEach(p => {
         const li = document.createElement('li');
         li.className = 'suggest-item';
         li.onmousedown = () => selectSuggest(p);
 
-        const highlightedName = escapeHtml(p.name).replace(escapedRegex, '<span class="match-text">$1</span>');
+        const safeName = escapeHtml(p.name);
+        const highlightedName = safeName.replace(escapedRegex, '<span class="match-text">$1</span>');
         const flagHtml = buildFlagHtml(p.country, true);
         const deltaHtml = buildRankChangeBadge(p.rankChange, true);
         const badgeHtml = p.officialRank ? `<span class="suggest-official">📊 ${escapeHtml(p.officialRank)}</span>` : '';
         const formattedScore = getDisplayScore(p.score);
+
         const isCaution = checkLongAbsenceCaution(p);
         const cautionIcon = isCaution
           ? `<span style="font-size:0.7rem; background:#FACC15; color:#0B152E; padding:1px 4px; border-radius:6px; font-weight:800; display:inline-flex; align-items:center;">${CAUTION_IMG}</span>`
@@ -3246,65 +3271,74 @@
       suggestList.classList.remove('hidden');
     }
 
-    document.getElementById('searchInput').addEventListener('blur', () => {
-      setTimeout(() => { document.getElementById('suggestList').classList.add('hidden'); }, 150);
-    });
+    const searchInputEl_ = document.getElementById('searchInput');
+    if (searchInputEl_) {
+      searchInputEl_.addEventListener('blur', () => {
+        setTimeout(() => {
+          const sl = document.getElementById('suggestList');
+          if (sl) sl.classList.add('hidden');
+        }, 150);
+      });
+    }
 
     function selectSuggest(player) {
-      document.getElementById('searchInput').value = player.name;
-      document.getElementById('suggestList').classList.add('hidden');
+      const inp = document.getElementById('searchInput');
+      const sl = document.getElementById('suggestList');
+      if (inp) inp.value = player.name;
+      if (sl) sl.classList.add('hidden');
       searchPlayer();
     }
 
     function searchPlayer() {
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      document.getElementById('suggestList').classList.add('hidden');
+      const query = (document.getElementById('searchInput')?.value || "").trim().toLowerCase();
+      const sl = document.getElementById('suggestList');
+      if (sl) sl.classList.add('hidden');
       if (!query) return;
 
-      const filteredData = getFilteredData();
-      const index = filteredData.findIndex(p =>
-        p.name.toLowerCase().includes(query) || (p.disc && p.disc.toLowerCase().includes(query))
+      const list = getFilteredData();
+      const index = list.findIndex(p =>
+        String(p.name || "").toLowerCase().includes(query) ||
+        (p.disc && String(p.disc).toLowerCase().includes(query))
       );
 
       if (index !== -1) {
         const targetPage = Math.floor(index / itemsPerPage) + 1;
-        if (pageByMode[currentMode] !== targetPage) changePage(targetPage);
+        if ((pageByMode[currentMode] || 1) !== targetPage) {
+          changePage(targetPage);
+        }
         setTimeout(() => {
           const cards = document.querySelectorAll('.player-card');
           const indexOnPage = index % itemsPerPage;
           if (cards[indexOnPage]) {
             cards[indexOnPage].scrollIntoView({ behavior: 'smooth', block: 'center' });
-            cards[indexOnPage].style.boxShadow = '0 0 0 3px var(--accent-main), var(--card-shadow-hover)';
+            cards[indexOnPage].style.boxShadow = '0 0 0 3px var(--accent-main), 0 8px 24px var(--accent-glow)';
             setTimeout(() => { cards[indexOnPage].style.boxShadow = ''; }, 2000);
           }
         }, 100);
-      } else if (selectedFighterFilter) {
-        showToast(`${selectedFighterFilter} 絞り込み内に該当プレイヤーがいません（解除すると全員から検索できます）`);
       } else {
-        showToast("該当するプレイヤーが見つかりませんでした。");
+        showToast(selectedFighterFilter
+          ? `「${selectedFighterFilter}」の絞り込み内で該当するプレイヤーが見つかりませんでした。`
+          : "該当するプレイヤーが見つかりませんでした。");
       }
     }
 
     function renderPage(page) {
-      const allData = getAllData();
-      const filteredData = getFilteredData();
       const container = document.getElementById('ranking-list');
+      if (!container) return;
       container.innerHTML = '';
 
+      const filteredData = getFilteredData();
       const totalPages = Math.max(1, Math.ceil(filteredData.length / itemsPerPage));
       const safePage = Math.min(Math.max(1, page || 1), totalPages);
       pageByMode[currentMode] = safePage;
 
       const startIndex = (safePage - 1) * itemsPerPage;
       const pageData = filteredData.slice(startIndex, startIndex + itemsPerPage);
-      const maxScore = allData.length > 0 ? allData[0].score : 1;
 
       if (pageData.length === 0) {
-        if (selectedFighterFilter && allData.length > 0) {
-          container.innerHTML = `<div style="text-align:center; padding:42px 16px; color:var(--text-muted); font-weight:700;">「${escapeHtml(selectedFighterFilter)}」（${fighterFilterIncludeSubs ? "メイン＋サブ" : "メインのみ"}）に該当するプレイヤーはいません。</div>`;
-        } else {
-          container.innerHTML = `<div style="text-align:center; padding:40px; color:var(--text-muted);">ランキングデータがありません。</div>`;
-        }
+        container.innerHTML = selectedFighterFilter
+          ? `<div style="text-align:center; padding:42px 20px; color:var(--text-muted); font-weight:700;">「${escapeHtml(selectedFighterFilter)}」を使用しているプレイヤーは現在登録されていません。</div>`
+          : `<div style="text-align:center; padding:42px 20px; color:var(--text-muted); font-weight:700;">ランキングデータがありません。</div>`;
         renderPaginationControls();
         return;
       }
@@ -3344,7 +3378,7 @@
             <img src="${SUPERMAJOR_ICON_URL}" alt="Supermajor" class="supermajor-icon" onerror="this.outerHTML='Supermajor'">
           </a>`;
         } else {
-          supermajorHtml = `<span class="supermajor-link" title="Supermajorデータなし" style="opacity: 0.28; filter: grayscale(100%); cursor: not-allowed;">
+          supermajorHtml = `<span class="supermajor-link" title="Supermajorデータなし" style="opacity: 0.3; filter: grayscale(100%); cursor: not-allowed;">
             <img src="${SUPERMAJOR_ICON_URL}" alt="Supermajor" class="supermajor-icon">
           </span>`;
         }
@@ -3360,12 +3394,7 @@
 
         const flagHtml = buildFlagHtml(player.country, false);
         const rankDeltaHtml = buildRankChangeBadge(player.rankChange, false);
-
-        let displayScore = 0;
-        if (player.score > 0 && maxScore > 0) {
-          displayScore = (Math.log10(player.score + 1) / Math.log10(maxScore + 1)) * 100;
-        }
-        const formattedScore = displayScore.toFixed(2);
+        const formattedScore = getDisplayScore(player.score);
 
         const card = document.createElement('div');
         card.className = 'player-card' + cautionClass;
@@ -3407,9 +3436,9 @@
 
     function renderPaginationControls() {
       const filteredData = getFilteredData();
-      const curPage = pageByMode[currentMode] || 1;
       const totalPages = Math.max(1, Math.ceil(filteredData.length / itemsPerPage));
-      let html = `<button class="page-btn" onclick="changePageWithScroll(${curPage - 1})" ${curPage === 1 ? 'disabled' : ''}>&lt; Prev</button>`;
+      const curPage = pageByMode[currentMode] || 1;
+      let html = `<button class="page-btn" onclick="changePageWithScroll(${curPage - 1})" ${curPage <= 1 ? 'disabled' : ''}>&lt; Prev</button>`;
       for (let i = 1; i <= totalPages; i++) {
         if (i === 1 || i === totalPages || (i >= curPage - 2 && i <= curPage + 2)) {
           html += `<button class="page-btn ${i === curPage ? 'active' : ''}" onclick="changePageWithScroll(${i})">${i}</button>`;
@@ -3417,9 +3446,11 @@
           html += `<span style="color:var(--text-muted); padding:0 4px;">...</span>`;
         }
       }
-      html += `<button class="page-btn" onclick="changePageWithScroll(${curPage + 1})" ${curPage === totalPages ? 'disabled' : ''}>Next &gt;</button>`;
-      document.getElementById('pagination-top').innerHTML = html;
-      document.getElementById('pagination-bottom').innerHTML = html;
+      html += `<button class="page-btn" onclick="changePageWithScroll(${curPage + 1})" ${curPage >= totalPages ? 'disabled' : ''}>Next &gt;</button>`;
+      const pgTop = document.getElementById('pagination-top');
+      const pgBot = document.getElementById('pagination-bottom');
+      if (pgTop) pgTop.innerHTML = html;
+      if (pgBot) pgBot.innerHTML = html;
     }
 
     function changePage(newPage) {
@@ -3436,11 +3467,13 @@
     }
 
     // =================================================================
-    // 🔐 start.gg OAuth2 SSO認証（MTPR GASで1回認証すれば両モード共通）
+    // 🔐 start.gg OAuth2 統合認証（SSO）＆セッション管理
     // =================================================================
     function getStoredSeedSessionToken() {
       if (seedSessionToken) return seedSessionToken;
-      try { seedSessionToken = localStorage.getItem(SEED_SESSION_STORAGE_KEY) || ""; } catch (e) {}
+      try {
+        seedSessionToken = localStorage.getItem(SEED_SESSION_STORAGE_KEY) || "";
+      } catch (e) {}
       return seedSessionToken;
     }
 
@@ -3457,10 +3490,6 @@
     function clearSeedSession() {
       seedSessionToken = "";
       seedAuthUser = null;
-      seedingCache.mtpr = null;
-      seedingCache.ctpr = null;
-      seedingInFlight.mtpr = null;
-      seedingInFlight.ctpr = null;
       try { localStorage.removeItem(SEED_SESSION_STORAGE_KEY); } catch (e) {}
       updateSeedingAuthHeader();
     }
@@ -3468,11 +3497,20 @@
     function updateSeedingAuthHeader() {
       const area = document.getElementById('seedAuthUserArea');
       if (!area) return;
-      if (!seedAuthUser) { area.innerHTML = ""; return; }
+      if (!seedAuthUser) {
+        area.innerHTML = "";
+        return;
+      }
       const tag = escapeHtml(seedAuthUser.gamerTag || "Staff");
       const role = escapeHtml(seedAuthUser.role || "Manager");
+      const wspText = seedAuthUser.wspNum ? `#${escapeHtml(seedAuthUser.wspNum)} 確認済` : "";
+      const adminHref = `./admin.html?tab=${currentMode === 'ctpr' ? 'ctpr' : 'mtpr'}`;
       area.innerHTML = `
-        <span class="auth-user-badge">👤 ${tag} <span class="auth-role-tag">${role}</span></span>
+        <a href="${adminHref}" class="logout-btn" style="text-decoration:none; color:var(--accent-main); border-color:var(--accent-border);" title="WSP-PR 統合 Admin ページを開く">🛠️ Admin</a>
+        <span class="auth-user-badge" title="${wspText}">
+          👤 ${tag}
+          <span class="auth-role-tag">${role}</span>
+        </span>
         <button class="logout-btn" onclick="logoutSeeding()">ログアウト</button>
       `;
     }
@@ -3484,13 +3522,25 @@
       const actionArea = document.getElementById('oauthActionArea');
       const loginBtn = document.getElementById('oauthLoginBtn');
       if (!modal) return;
+
       if (loginBtn) loginBtn.disabled = false;
 
-      if (errorMsg) { errBox.textContent = errorMsg; errBox.classList.remove('hidden'); }
-      else { errBox.textContent = ""; errBox.classList.add('hidden'); }
+      if (errorMsg) {
+        errBox.textContent = errorMsg;
+        errBox.classList.remove('hidden');
+      } else {
+        errBox.textContent = "";
+        errBox.classList.add('hidden');
+      }
 
-      loadBox.classList.toggle('hidden', !isLoading);
-      actionArea.classList.toggle('hidden', Boolean(isLoading));
+      if (isLoading) {
+        loadBox.classList.remove('hidden');
+        actionArea.classList.add('hidden');
+      } else {
+        loadBox.classList.add('hidden');
+        actionArea.classList.remove('hidden');
+      }
+
       modal.classList.remove('hidden');
     }
 
@@ -3530,8 +3580,12 @@
 
       try {
         const cfg = await fetchOAuthConfig();
-        if (!cfg || cfg.error) throw new Error(cfg?.error || "OAuth設定の取得に失敗しました。");
-        if (!cfg.configured || !cfg.clientId) throw new Error("GAS側の start.gg OAuth 設定が未登録です。");
+        if (!cfg || cfg.error) {
+          throw new Error(cfg?.error || "OAuth設定の取得に失敗しました。");
+        }
+        if (!cfg.configured || !cfg.clientId) {
+          throw new Error("GAS側の start.gg OAuth 設定が未登録です。GASエディタで setupStartGGOAuth を実行してください。");
+        }
 
         const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
         try {
@@ -4721,12 +4775,12 @@
     }
 
     function pickBracketWinner(matchId, playerId) {
-      // メタ行右側：UPSET バッジ または Winners の落下先ラベル（start.gg 寄せ）
-      let rightMetaHtml = "";
-      if (canClick && actSt.winner && actSt.loser && actSt.winner.seed > actSt.loser.seed) {
-        rightMetaHtml = `<span class="bracket-upset-tag">🔥 UPSET</span>`;
-      } else if (m.section === "winners" && dropDestMap[m.id]) {
-        rightMetaHtml = `<span class="bracket-drop-dest" title="この試合の敗者は Match ${escapeHtml(dropDestMap[m.id])} に落ちます">Loser → ${escapeHtml(dropDestMap[m.id])}</span>`;
+      if (!matchId || !playerId) return;
+      const picks = bracketWinnersByMode[currentMode];
+      if (picks[matchId] === playerId) {
+        delete picks[matchId];
+      } else {
+        picks[matchId] = playerId;
       }
       renderBracketSimulator();
     }
@@ -4978,12 +5032,12 @@
         ((disp0 && disp0.id === bracketHighlightId) || (disp1 && disp1.id === bracketHighlightId))
       );
 
-      // メタ行右側：UPSET バッジ または Winners の落下先ラベル（L落ち先）
+      // メタ行右側：UPSET バッジ または Winners の落下先ラベル（start.gg 寄せ）
       let rightMetaHtml = "";
       if (canClick && actSt.winner && actSt.loser && actSt.winner.seed > actSt.loser.seed) {
         rightMetaHtml = `<span class="bracket-upset-tag">🔥 UPSET</span>`;
       } else if (m.section === "winners" && dropDestMap[m.id]) {
-        rightMetaHtml = `<span class="bracket-drop-dest" title="この試合の敗者は Losers の ${escapeHtml(dropDestMap[m.id])} に落ちます">敗者→${escapeHtml(dropDestMap[m.id])}</span>`;
+        rightMetaHtml = `<span class="bracket-drop-dest" title="この試合の敗者は Match ${escapeHtml(dropDestMap[m.id])} に落ちます">Loser → ${escapeHtml(dropDestMap[m.id])}</span>`;
       }
 
       const renderSlot = (slotIdx) => {
