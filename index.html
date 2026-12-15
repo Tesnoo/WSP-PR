@@ -1212,14 +1212,17 @@
       border-color: transparent;
     }
 
-    /* 履歴カード */
-    .history-wrapper { display: none; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-color); }
-    .player-card.expanded .history-wrapper { display: block; }
-
+    .history-wrapper {
+      display: none;
+      margin-top: 18px;
+    }
+    .player-card.expanded .history-wrapper {
+      display: block;
+    }
     .history-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-      gap: 12px;
+      gap: 14px;
     }
     .history-card {
       border: 1px solid var(--accent-border);
@@ -2444,6 +2447,9 @@
     // =================================================================
     const MTPR_GAS_URL = "https://script.google.com/macros/s/AKfycby7LcmYBeJ4RwtlUrjLkTcU_NyDCZg1jm9R3HVXdNMJsSE2p6Bh08tn7uIlWygTqFeleQ/exec";
     const CTPR_GAS_URL = "https://script.google.com/macros/s/AKfycbwyGQVlQngplx7LhNBy30BtNFdaePW6-e8LofsUt_46lf9LZZ0Dw1fr5wTxXI3XduR3lA/exec";
+    const ALLOWED_ADMIN_DISCRIMINATOR = "cde684b6";
+    const SEED_SESSION_STORAGE_KEY = "mtpr_seed_session_token";
+    const OAUTH_STATE_STORAGE_KEY  = "mtpr_oauth_state";
 
     const MODE_CONFIG = {
       mtpr: {
@@ -2597,10 +2603,6 @@
     let bracketHighlightId = "";
     let lastSolvedBracket = null;
 
-    // 統合SSO認証（MTPR GAS を認証プロバイダとして使用）
-    const SEED_SESSION_STORAGE_KEY = "mtpr_seed_session_token";
-    const OAUTH_STATE_STORAGE_KEY  = "mtpr_oauth_state";
-    const ALLOWED_ADMIN_DISCRIMINATOR = "cde684b6";
     let seedSessionToken = "";
     let seedAuthUser = null;
     let oauthConfigCache = null;
@@ -3624,12 +3626,15 @@
       // ログイン前のタブ（mtpr / ctpr）と戻り先（admin / seeding）を復元
       let returnMode = currentMode;
       let returnTo = "";
+      let returnSection = "";
       try {
         const savedMode = sessionStorage.getItem("wsp_oauth_return_mode");
         if (savedMode === 'mtpr' || savedMode === 'ctpr') returnMode = savedMode;
         returnTo = sessionStorage.getItem("wsp_oauth_return_to") || "";
+        returnSection = sessionStorage.getItem("wsp_oauth_return_section") || "";
         sessionStorage.removeItem("wsp_oauth_return_mode");
         sessionStorage.removeItem("wsp_oauth_return_to");
+        sessionStorage.removeItem("wsp_oauth_return_section");
       } catch (e) {}
 
       try {
@@ -3677,7 +3682,8 @@
         saveStoredSeedSessionToken(data.sessionToken, data.user);
         closeOAuthModal();
         if (returnTo === "admin") {
-          window.location.replace(`./admin.html?tab=${returnMode === 'ctpr' ? 'ctpr' : 'mtpr'}`);
+          const secQuery = returnSection ? `&section=${encodeURIComponent(returnSection)}` : "";
+          window.location.replace(`./admin.html?tab=${returnMode === 'ctpr' ? 'ctpr' : 'mtpr'}${secQuery}`);
           return;
         }
         showSeedingView_();
@@ -3739,28 +3745,75 @@
     }
 
     // =================================================================
-    // 🎛️ Station 自動割り振り（MTPRモード専用）
+    // 🎛️ シーディング画面のキャッシュ復元 ＆ Station 自動待機（MTPR専用）
     // =================================================================
+    function applySeedingCacheToView_(entry) {
+      if (!entry) return;
+      gId = entry.eventId || null;
+      gEventName = entry.eventName || "";
+      gList = Array.isArray(entry.list) ? entry.list : [];
+
+      const slugInp = document.getElementById("tSlug");
+      if (slugInp && entry.slugInput) slugInp.value = entry.slugInput;
+
+      document.getElementById("eventName").innerText = `${gEventName} (${gList.length}人)`;
+      if (MODE_CONFIG[currentMode].hasStation) {
+        renderStationWatchStatus(entry.stationWatch || { status: "off" });
+      }
+      renderSeedTable();
+      if (seedingSubView === "bracket") {
+        renderBracketSimulator();
+      }
+      document.getElementById("resultArea").style.display = "block";
+    }
+
+    function restoreOrFetchSeedingForCurrentMode_() {
+      const cached = seedingCache[currentMode];
+      if (cached && Array.isArray(cached.list) && cached.list.length > 0) {
+        applySeedingCacheToView_(cached);
+        return;
+      }
+      const slugInput = (document.getElementById("tSlug")?.value || "").trim();
+      if (slugInput) {
+        genSeed();
+      } else {
+        gId = null;
+        gList = [];
+        gEventName = "";
+        const resArea = document.getElementById("resultArea");
+        if (resArea) resArea.style.display = "none";
+      }
+    }
+
     function stopStationStatusPolling() {
-      if (stationPollTimer) { clearInterval(stationPollTimer); stationPollTimer = null; }
+      if (stationPollTimer) {
+        clearInterval(stationPollTimer);
+        stationPollTimer = null;
+      }
     }
 
     function startStationStatusPolling() {
       stopStationStatusPolling();
       if (!gId || !MODE_CONFIG[currentMode].hasStation) return;
       stationPollTimer = setInterval(() => {
-        if (!gId || currentMode !== 'mtpr' || document.getElementById('view-seeding').classList.contains('hidden')) {
+        if (!gId || !MODE_CONFIG[currentMode].hasStation || document.getElementById('view-seeding').classList.contains('hidden')) {
           stopStationStatusPolling();
           return;
         }
         fetch(MTPR_GAS_URL + "?action=getStationStatus&eventId=" + encodeURIComponent(gId) + "&sessionToken=" + encodeURIComponent(getStoredSeedSessionToken()))
           .then(res => res.json())
           .then(st => {
-            if (handleAuthExpired(st)) { stopStationStatusPolling(); return; }
+            if (handleAuthExpired(st)) {
+              stopStationStatusPolling();
+              return;
+            }
             if (!st || st.error) return;
             const bar = document.getElementById('stationStatusBar');
             const prevStatus = bar ? (bar.dataset.status || "") : "";
             renderStationWatchStatus(st);
+            if (seedingCache.mtpr && seedingCache.mtpr.eventId === gId) {
+              seedingCache.mtpr.stationWatch = st;
+            }
             if (prevStatus === "watching" && st.status === "completed") {
               showToast(`✅ Stationの自動割り振りが完了しました！（${st.assignedCount || 0}試合）`);
               stopStationStatusPolling();
@@ -3776,51 +3829,68 @@
       if (!Array.isArray(details) || details.length === 0) return "";
       const order = [];
       const byRound = {};
+
       details.forEach(item => {
         const s = String(item || "").trim();
         if (!s) return;
-        let roundName = s, stationsText = "";
+        let roundName = "";
+        let stationsText = "";
+
         if (s.includes("：")) {
-          const p = s.split("："); roundName = p[0].trim(); stationsText = p.slice(1).join("：").replace(/^台/, "").trim();
+          const parts = s.split("：");
+          roundName = parts[0].trim();
+          stationsText = parts.slice(1).join("：").replace(/^台/, "").trim();
         } else if (s.includes("→")) {
-          const p = s.split("→"); roundName = p[0].trim(); stationsText = p.slice(1).join("→").replace(/^台/, "").trim();
+          const parts = s.split("→");
+          roundName = parts[0].trim();
+          stationsText = parts.slice(1).join("→").replace(/^台/, "").trim();
+        } else {
+          roundName = s;
         }
-        if (!byRound[roundName]) { byRound[roundName] = []; order.push(roundName); }
+
+        if (!byRound[roundName]) {
+          byRound[roundName] = [];
+          order.push(roundName);
+        }
         if (stationsText) {
           stationsText.split(",").map(v => v.trim()).filter(Boolean).forEach(v => {
             if (!byRound[roundName].includes(v)) byRound[roundName].push(v);
           });
         }
       });
+
       const chips = order.map(r => {
         const nums = byRound[r];
-        return nums.length > 0
-          ? `<span class="station-detail-chip"><span class="station-chip-round">${escapeHtml(r)}</span><span class="station-chip-num">台 ${escapeHtml(nums.join(", "))}</span></span>`
-          : `<span class="station-detail-chip">${escapeHtml(r)}</span>`;
+        if (nums.length > 0) {
+          return `<span class="station-detail-chip"><span class="station-chip-round">${escapeHtml(r)}</span><span class="station-chip-num">台 ${escapeHtml(nums.join(", "))}</span></span>`;
+        }
+        return `<span class="station-detail-chip">${escapeHtml(r)}</span>`;
       }).join("");
+
       return chips ? `<div class="station-chips-wrap">${chips}</div>` : "";
     }
 
     function renderStationWatchStatus(st) {
       const toggle = document.getElementById('autoStationToggle');
       const bar = document.getElementById('stationStatusBar');
-      if (seedingCache.mtpr && gId && String(seedingCache.mtpr.eventId) === String(gId)) {
-        seedingCache.mtpr.stationWatch = st || { status: "off" };
-      }
       if (!bar) return;
 
       const status = (st && st.status) ? st.status : "off";
       bar.dataset.status = status;
       bar.className = "station-status-bar";
-      if (toggle) toggle.checked = (status === "watching" || status === "completed");
+
+      if (toggle) {
+        toggle.checked = (status === "watching" || status === "completed");
+      }
 
       if (status === "watching") {
         bar.classList.add("watching");
         const exp = formatTimeHM(st.expiresAt);
         const chk = formatTimeHM(st.lastCheckedAt);
+        const msg = st.lastMessage ? escapeHtml(st.lastMessage) : "In Progress待ち";
         bar.innerHTML = `
           <div><span class="pulse-dot"></span>自動割り振り予約中（1分おきに監視中 / ${exp ? exp + "まで" : "最大6時間"}）</div>
-          <span class="station-status-sub">状態: ${escapeHtml(st.lastMessage || "In Progress待ち")}${chk ? "（最終確認 " + chk + "）" : ""}</span>
+          <span class="station-status-sub">状態: ${msg}${chk ? "（最終確認 " + chk + "）" : ""} — ブラウザを閉じても自動実行されます</span>
         `;
         startStationStatusPolling();
       } else if (status === "completed") {
@@ -3844,11 +3914,12 @@
 
     function toggleAutoStation() {
       const toggle = document.getElementById('autoStationToggle');
-      if (!toggle || !gId || currentMode !== 'mtpr') {
+      if (!toggle || !gId) {
         if (toggle) toggle.checked = false;
-        showToast("先にMTPRのシードを作成してください");
+        showToast("先にシードを作成してください");
         return;
       }
+
       const wantEnable = toggle.checked;
       toggle.disabled = true;
 
@@ -3867,11 +3938,19 @@
       .then(res => {
         toggle.disabled = false;
         if (handleAuthExpired(res)) return;
-        if (res.error) { toggle.checked = !wantEnable; showToast("エラー: " + res.error); return; }
+        if (res.error) {
+          toggle.checked = !wantEnable;
+          showToast("エラー: " + res.error);
+          return;
+        }
         renderStationWatchStatus(res);
-        if (res.status === "watching") showToast("⏳ Station自動割り振りを予約しました");
-        else if (res.status === "completed") showToast(`✅ Stationの割り振りが完了しました！（${res.assignedCount || 0}試合）`);
-        else showToast("Station自動待機をOFFにしました");
+        if (res.status === "watching") {
+          showToast("⏳ Station自動割り振りを予約しました（In Progress後に自動実行）");
+        } else if (res.status === "completed") {
+          showToast(`✅ Stationの割り振りが完了しました！（${res.assignedCount || 0}試合）`);
+        } else {
+          showToast("Station自動待機をOFFにしました");
+        }
       })
       .catch(err => {
         toggle.disabled = false;
@@ -3881,10 +3960,13 @@
     }
 
     function assignStationsNow() {
-      if (!gId || currentMode !== 'mtpr') { showToast("先にMTPRのシードを作成してください"); return; }
-      const btn = document.getElementById('assignStationNowBtn');
-      btn.disabled = true;
-      btn.innerText = "⏳ 割り振り中...";
+      if (!gId) {
+        showToast("先にシードを作成してください");
+        return;
+      }
+      const assignBtn = document.getElementById('assignStationNowBtn');
+      assignBtn.disabled = true;
+      assignBtn.innerText = "⏳ 割り振り中...";
 
       fetch(MTPR_GAS_URL, {
         method: "POST",
@@ -3898,10 +3980,13 @@
       })
       .then(res => res.json())
       .then(res => {
-        btn.disabled = false;
-        btn.innerText = "⚡ 今すぐ割り振る";
+        assignBtn.disabled = false;
+        assignBtn.innerText = "⚡ 今すぐ割り振る";
         if (handleAuthExpired(res)) return;
-        if (res.error) { showToast("エラー: " + res.error); return; }
+        if (res.error) {
+          showToast("エラー: " + res.error);
+          return;
+        }
         renderStationWatchStatus({
           status: "completed",
           completedAt: Date.now(),
@@ -3912,184 +3997,59 @@
         showToast(`✅ ${res.assignedCount || 0}試合にStationを割り振りました！`);
       })
       .catch(err => {
-        btn.disabled = false;
-        btn.innerText = "⚡ 今すぐ割り振る";
+        assignBtn.disabled = false;
+        assignBtn.innerText = "⚡ 今すぐ割り振る";
         showToast("通信エラー: " + err.message);
       });
     }
 
     // =================================================================
-    // 🔢 シード生成・警告判定・ドラッグ＆ドロップ並び替え・start.gg反映
+    // 🔢 シード生成・警告判定・ドラッグ並び替え・start.gg反映
     // =================================================================
-    function normalizeSeedSlug_(rawInput) {
-      const trimmed = String(rawInput || "").trim();
-      if (!trimmed) return "";
-      return trimmed.toLowerCase() === "test" ? "weekly-smash-party-test" : trimmed;
-    }
-
-    function applySeedingCacheToView_(cached) {
-      const loadingEl = document.getElementById("seed-loading");
-      const resArea = document.getElementById("resultArea");
-      if (!cached) {
-        gId = null;
-        gEventName = "";
-        gList = [];
-        if (loadingEl) loadingEl.style.display = "none";
-        if (resArea) resArea.style.display = "none";
-        return;
-      }
-
-      gId = cached.eventId;
-      gEventName = cached.eventName || "";
-      gList = cached.list || [];
-
-      const evNameEl = document.getElementById("eventName");
-      if (evNameEl) evNameEl.innerText = `${gEventName} (${cached.entrantsCount}人)`;
-      if (MODE_CONFIG[currentMode].hasStation) {
-        renderStationWatchStatus(cached.stationWatch || { status: "off" });
-      }
-      renderSeedTable();
-      if (seedingSubView === "bracket") {
-        renderBracketSimulator();
-      }
-      if (loadingEl) loadingEl.style.display = "none";
-      if (resArea) resArea.style.display = "block";
-    }
-
-    // 指定モードのシードを取得してキャッシュに保存（進行中リクエストの重複防止付き）
-    function fetchSeedingForMode_(mode, rawInput, options) {
-      const slug = normalizeSeedSlug_(rawInput);
-      const force = Boolean(options && options.force);
-      const silent = Boolean(options && options.silent);
-      if (!slug) return Promise.resolve(null);
-
-      // すでに同じ大会番号で取得中なら、そのPromiseを共有する
-      const existingFlight = seedingInFlight[mode];
-      if (!force && existingFlight && existingFlight.slug === slug) {
-        return existingFlight.promise;
-      }
-
-      const promise = fetch(
-        MODE_CONFIG[mode].gasUrl
-        + "?action=generateSeed&slug=" + encodeURIComponent(slug)
-        + "&sessionToken=" + encodeURIComponent(getStoredSeedSessionToken())
-      )
-        .then(res => res.json())
-        .then(res => {
-          if (seedingInFlight[mode] && seedingInFlight[mode].promise === promise) {
-            seedingInFlight[mode] = null;
-          }
-          if (handleAuthExpired(res)) return null;
-          if (!res || res.error) {
-            if (!silent && currentMode === mode) {
-              showToast(res?.error || "シードの作成に失敗しました");
-            }
-            return { error: res?.error || "シードの作成に失敗しました" };
-          }
-
-          const cached = {
-            slug: slug,
-            rawInput: String(rawInput || "").trim(),
-            eventId: res.eventId,
-            eventName: res.eventName || "",
-            entrantsCount: res.entrantsCount || (res.list || []).length,
-            list: (res.list || []).map((p, idx) => ({ ...p, initialSeed: idx + 1 })),
-            stationWatch: res.stationWatch || { status: "off" }
-          };
-          seedingCache[mode] = cached;
-          return cached;
-        })
-        .catch(err => {
-          if (seedingInFlight[mode] && seedingInFlight[mode].promise === promise) {
-            seedingInFlight[mode] = null;
-          }
-          if (!silent && currentMode === mode) {
-            showToast("通信エラー: " + err.message);
-          }
-          return { error: err.message };
-        });
-
-      seedingInFlight[mode] = { slug, promise };
-      return promise;
-    }
-
-    // タブ切替時にキャッシュ即復元 / 先読み完了待ち / 自動取得を判定
-    function restoreOrFetchSeedingForCurrentMode_() {
-      const mode = currentMode;
-      const rawInput = (document.getElementById("tSlug")?.value || "").trim();
-      const targetSlug = normalizeSeedSlug_(rawInput);
-      const cached = seedingCache[mode];
-      const loadingEl = document.getElementById("seed-loading");
-      const resArea = document.getElementById("resultArea");
-
-      // 1. キャッシュが存在し、入力欄が空または同じ大会番号なら 0秒で即復元
-      if (cached && (!targetSlug || cached.slug === targetSlug)) {
-        if (!rawInput && cached.rawInput) {
-          const slugEl = document.getElementById("tSlug");
-          if (slugEl) slugEl.value = cached.rawInput;
-        }
-        applySeedingCacheToView_(cached);
-        return;
-      }
-
-      // 2. 入力欄に大会番号が入っていれば、先読み中を待機または自動で取得開始
-      if (targetSlug) {
-        gId = null;
-        gList = [];
-        gEventName = "";
-        if (resArea) resArea.style.display = "none";
-        if (loadingEl) loadingEl.style.display = "block";
-
-        const inFlight = seedingInFlight[mode];
-        const reqPromise = (inFlight && inFlight.slug === targetSlug)
-          ? inFlight.promise
-          : fetchSeedingForMode_(mode, rawInput, { force: false, silent: false });
-
-        reqPromise.then(result => {
-          if (currentMode !== mode) return;
-          if (loadingEl) loadingEl.style.display = "none";
-          if (result && !result.error && result.eventId) {
-            applySeedingCacheToView_(result);
-          } else if (result && result.error && inFlight) {
-            // 先読み(silent)がエラーだった場合は切替後に1回だけ通知
-            showToast(result.error);
-          }
-        });
-        return;
-      }
-
-      // 3. 入力もキャッシュも無ければ待機状態へ
-      applySeedingCacheToView_(null);
-    }
-
     function genSeed() {
-      const rawInput = document.getElementById("tSlug").value.trim();
-      if (!rawInput) { showToast("大会番号またはURLを入力してください"); return; }
+      const slugInput = (document.getElementById("tSlug")?.value || "").trim();
+      if (!slugInput) {
+        showToast("大会番号またはURLを入力してください");
+        return;
+      }
 
-      const mode = currentMode;
-      const otherMode = mode === 'mtpr' ? 'ctpr' : 'mtpr';
-      const targetSlug = normalizeSeedSlug_(rawInput);
-
+      const targetMode = currentMode;
+      const slug = slugInput.toLowerCase() === "test" ? "weekly-smash-party-test" : slugInput;
       document.getElementById("seed-loading").style.display = "block";
       document.getElementById("resultArea").style.display = "none";
       stopStationStatusPolling();
 
-      // 1. 現在タブのシードを取得（ボタン押下時は最新状態で再取得）
-      fetchSeedingForMode_(mode, rawInput, { force: true, silent: false }).then(result => {
-        if (currentMode !== mode) return;
-        document.getElementById("seed-loading").style.display = "none";
-        if (result && !result.error && result.eventId) {
-          applySeedingCacheToView_(result);
-        }
-      });
+      fetch(MODE_CONFIG[targetMode].gasUrl + "?action=generateSeed&slug=" + encodeURIComponent(slug) + "&sessionToken=" + encodeURIComponent(getStoredSeedSessionToken()))
+        .then(res => res.json())
+        .then(res => {
+          document.getElementById("seed-loading").style.display = "none";
+          if (handleAuthExpired(res)) return;
+          if (res.error) {
+            showToast(res.error);
+            return;
+          }
 
-      // 2. もう片方のモードも裏で静かに先読み（同じ大会番号のキャッシュが無い場合）
-      if (!rankingCache[otherMode]) {
-        loadRankingForMode(otherMode, { silent: true });
-      }
-      if (!seedingCache[otherMode] || seedingCache[otherMode].slug !== targetSlug) {
-        fetchSeedingForMode_(otherMode, rawInput, { force: false, silent: true });
-      }
+          const preparedList = (res.list || []).map((p, idx) => ({
+            ...p,
+            initialSeed: idx + 1
+          }));
+
+          seedingCache[targetMode] = {
+            slugInput: slugInput,
+            eventId: res.eventId,
+            eventName: res.eventName || "",
+            list: preparedList,
+            stationWatch: res.stationWatch || { status: "off" }
+          };
+
+          if (currentMode === targetMode) {
+            applySeedingCacheToView_(seedingCache[targetMode]);
+          }
+        })
+        .catch(err => {
+          document.getElementById("seed-loading").style.display = "none";
+          showToast("通信エラー: " + err.message);
+        });
     }
 
     function getSeedWarningItems(p, totalCount, prPlayer) {
@@ -4108,14 +4068,14 @@
       }
       if (hasTopHalf) {
         const note = p.bestTopHalfNote ? ` ${escapeHtml(p.bestTopHalfNote)}` : "";
-        warnings.push(`<span class="seed-warn-chip" title="過去のスマパで半数以上の順位実績あり（DQ補正済）">⚠️ 過去上位実績あり${note}</span>`);
+        warnings.push(`<span class="seed-warn-chip" title="過去大会で半数以上の順位実績あり（DQ補正済）">⚠️ 過去上位実績あり${note}</span>`);
       }
       if (p.officialRank) {
         warnings.push(`<span class="seed-warn-chip warn-rank" title="公式ランキング保持者">📊 ランキング保持者</span>`);
       }
       const isFirst = (typeof p.isFirstTime === "boolean") ? p.isFirstTime : !p.isPR;
       if (isFirst) {
-        warnings.push(`<span class="seed-warn-chip warn-first" title="スマパ初出場">🆕 初出場</span>`);
+        warnings.push(`<span class="seed-warn-chip warn-first" title="初出場">🆕 初出場</span>`);
       }
       return warnings;
     }
@@ -4214,24 +4174,40 @@
     function handleRowDragStart(e) {
       dragSrcIndex = Number(this.dataset.index);
       this.classList.add('dragging');
-      if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragSrcIndex)); }
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(dragSrcIndex));
+      }
     }
-    function handleRowDragOver(e) { e.preventDefault(); if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'; this.classList.add('drag-over'); }
-    function handleRowDragLeave() { this.classList.remove('drag-over'); }
+
+    function handleRowDragOver(e) {
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      this.classList.add('drag-over');
+    }
+
+    function handleRowDragLeave() {
+      this.classList.remove('drag-over');
+    }
+
     function handleRowDrop(e) {
       e.preventDefault();
       this.classList.remove('drag-over');
       const targetIndex = Number(this.dataset.index);
       if (dragSrcIndex === null || isNaN(targetIndex) || dragSrcIndex === targetIndex) return;
+
       const moved = gList.splice(dragSrcIndex, 1)[0];
       gList.splice(targetIndex, 0, moved);
       dragSrcIndex = null;
-      renderSeedTable();
-      if (seedingSubView === "bracket") {
-        renderBracketSimulator();
+
+      if (seedingCache[currentMode]) {
+        seedingCache[currentMode].list = gList;
       }
+      renderSeedTable();
+      if (seedingSubView === "bracket") renderBracketSimulator();
       persistSeedOrderToServer();
     }
+
     function handleRowDragEnd() {
       this.classList.remove('dragging');
       document.querySelectorAll('.seed-row.drag-over').forEach(r => r.classList.remove('drag-over'));
@@ -4240,16 +4216,20 @@
 
     function persistSeedOrderToServer() {
       if (!gId || !Array.isArray(gList)) return;
+      const order = gList.map(p => String(p.entrantId));
       fetch(getActiveGasUrl(), {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify({
           action: "saveSeedOrder",
           eventId: gId,
-          order: gList.map(p => String(p.entrantId)),
+          order: order,
           sessionToken: getStoredSeedSessionToken()
         })
-      }).then(r => r.json()).then(r => handleAuthExpired(r)).catch(() => {});
+      })
+      .then(res => res.json())
+      .then(res => handleAuthExpired(res))
+      .catch(() => {});
     }
 
     async function resetManualSeedOrder() {
@@ -4267,27 +4247,33 @@
         return String(a.rawTag || "").localeCompare(String(b.rawTag || ""));
       });
       gList.forEach((p, idx) => { p.initialSeed = idx + 1; });
-      if (seedingCache[currentMode]) {
-        seedingCache[currentMode].list = gList;
-      }
-      bracketWinnersByMode[currentMode] = {};
+      if (seedingCache[currentMode]) seedingCache[currentMode].list = gList;
       renderSeedTable();
-      if (seedingSubView === "bracket") {
-        renderBracketSimulator();
-      }
+      if (seedingSubView === "bracket") renderBracketSimulator();
 
       fetch(getActiveGasUrl(), {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify({ action: "saveSeedOrder", eventId: gId, order: [], sessionToken: getStoredSeedSessionToken() })
-      }).then(r => r.json()).then(r => {
-        if (handleAuthExpired(r)) return;
+        body: JSON.stringify({
+          action: "saveSeedOrder",
+          eventId: gId,
+          order: [],
+          sessionToken: getStoredSeedSessionToken()
+        })
+      })
+      .then(res => res.json())
+      .then(res => {
+        if (handleAuthExpired(res)) return;
         showToast("🔄 シード順をスコア順にリセットしました");
-      }).catch(() => showToast("🔄 ローカル表示をリセットしました"));
+      })
+      .catch(() => showToast("🔄 ローカル表示をリセットしました"));
     }
 
     async function reflectSeed() {
-      if (!gId || !Array.isArray(gList) || gList.length === 0) { showToast("反映するシードデータがありません"); return; }
+      if (!gId || !Array.isArray(gList) || gList.length === 0) {
+        showToast("反映するシードデータがありません");
+        return;
+      }
       const ok = await showConfirmModal(`「${gEventName}」のシード（全${gList.length}名）を start.gg に自動反映しますか？`);
       if (!ok) return;
 
@@ -4305,13 +4291,16 @@
           sessionToken: getStoredSeedSessionToken()
         })
       })
-      .then(r => r.json())
+      .then(res => res.json())
       .then(res => {
         btn.disabled = false;
         btn.innerText = "🚀 start.ggへシードを自動反映する";
         if (handleAuthExpired(res)) return;
-        if (res.error) showToast("反映エラー: " + res.error);
-        else showToast("✅ start.ggへのシード反映が完了しました！");
+        if (res.error) {
+          showToast("反映エラー: " + res.error);
+        } else {
+          showToast("✅ start.ggへのシード反映が完了しました！");
+        }
       })
       .catch(err => {
         btn.disabled = false;
@@ -4321,57 +4310,34 @@
     }
 
     // =================================================================
-    // 🏆 ダブルエリミネーション ブラケットシミュレーション（start.gg準拠）
+    // 🏆 ブラケットシミュレーター（Double Elimination / start.gg準拠）
     // =================================================================
     function switchSeedingSubView(view) {
       seedingSubView = (view === "bracket") ? "bracket" : "list";
-      const listView = document.getElementById("seedListView");
-      const brView = document.getElementById("bracketSimView");
-      const tabList = document.getElementById("subviewTabList");
-      const tabBr = document.getElementById("subviewTabBracket");
-      const seedingContainer = document.getElementById("view-seeding");
-
       const isBracket = (seedingSubView === "bracket");
-      if (listView) listView.classList.toggle("hidden", isBracket);
-      if (brView) brView.classList.toggle("hidden", !isBracket);
-      if (tabList) {
-        tabList.classList.toggle("active", !isBracket);
-        tabList.setAttribute("aria-selected", !isBracket ? "true" : "false");
+      const container = document.getElementById("view-seeding");
+      if (container) container.classList.toggle("bracket-wide", isBracket);
+
+      const listBtn = document.getElementById("subviewTabList");
+      const brBtn = document.getElementById("subviewTabBracket");
+      if (listBtn) {
+        listBtn.classList.toggle("active", !isBracket);
+        listBtn.setAttribute("aria-selected", !isBracket ? "true" : "false");
       }
-      if (tabBr) {
-        tabBr.classList.toggle("active", isBracket);
-        tabBr.setAttribute("aria-selected", isBracket ? "true" : "false");
+      if (brBtn) {
+        brBtn.classList.toggle("active", isBracket);
+        brBtn.setAttribute("aria-selected", isBracket ? "true" : "false");
       }
-      if (seedingContainer) {
-        seedingContainer.classList.toggle("bracket-wide", isBracket);
-      }
+
+      document.getElementById("seedListView").classList.toggle("hidden", isBracket);
+      document.getElementById("bracketSimView").classList.toggle("hidden", !isBracket);
 
       if (isBracket) {
         renderBracketSimulator();
+      } else {
+        const champSlot = document.getElementById("bracketChampionSlot");
+        if (champSlot) champSlot.innerHTML = "";
       }
-    }
-
-    function setBracketSectionFilter(filter) {
-      bracketSectionFilter = filter;
-      const setAct = (id, cond) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle("active", cond);
-      };
-      setAct("brFilterAll", filter === "all");
-      setAct("brFilterW", filter === "winners");
-      setAct("brFilterL", filter === "losers");
-      renderBracketSimulator();
-    }
-
-    function setBracketHighlight(entrantId) {
-      bracketHighlightId = entrantId || "";
-      renderBracketSimulator();
-    }
-
-    function toggleShowProjected() {
-      bracketShowProjected = !bracketShowProjected;
-      updateShowProjectedButtonUI_();
-      renderBracketSimulator();
     }
 
     function updateShowProjectedButtonUI_() {
@@ -4381,451 +4347,26 @@
       btn.textContent = bracketShowProjected ? "🔮 Show Projected: ON" : "🔮 Show Projected: OFF";
     }
 
-    // 標準トーナメントのシード配置順を生成（例: B=8 -> [1, 8, 4, 5, 2, 7, 3, 6]）
-    function generateStandardSeedOrder_(bracketSize) {
-      let order = [1, 2];
-      while (order.length < bracketSize) {
-        const nextSize = order.length * 2;
-        const nextOrder = [];
-        for (let i = 0; i < order.length; i++) {
-          nextOrder.push(order[i]);
-          nextOrder.push(nextSize + 1 - order[i]);
-        }
-        order = nextOrder;
-      }
-      return order;
-    }
-
-    // start.gg 公式 4パターン循環サイクル（完全再戦回避・全ブラケットサイズ対応）
-    // Drop Step 1 (WR2→LR2): 全反転 (Full Reverse)
-    // Drop Step 2 (WR3→LR4): 前半反転＋後半反転 (Split & Reverse Each Half)
-    // Drop Step 3 (WR4→LR6): 前半と後半を入れ替え (Swap Halves)
-    // Drop Step 4 (WR5→LR8): そのまま (Straight)
-    // Step 5以降は 1〜4 を循環
-    function getLosersDropIndexOrder_(count, dropStep) {
-      const idx = [];
-      for (let i = 0; i < count; i++) idx.push(i);
-      if (count <= 1) return idx;
-
-      const phase = ((dropStep - 1) % 4 + 4) % 4;
-      const half = Math.floor(count / 2);
-
-      if (phase === 0) {
-        // Step 1, 5, ... : Full Reverse
-        return idx.reverse();
-      }
-      if (phase === 1) {
-        // Step 2, 6, ... : Split & Reverse Each Half
-        return [...idx.slice(0, half).reverse(), ...idx.slice(half).reverse()];
-      }
-      if (phase === 2) {
-        // Step 3, 7, ... : Swap Halves
-        return [...idx.slice(half), ...idx.slice(0, half)];
-      }
-      // Step 4, 8, ... : Straight
-      return idx;
-    }
-
-    function getWinnersRoundName_(r, totalWRounds) {
-      const rem = totalWRounds - r;
-      if (rem === 0) return "Winners Final";
-      if (rem === 1) return "Winners Semi-Final";
-      if (rem === 2) return "Winners Quarter-Final";
-      return `Winners Round ${r}`;
-    }
-
-    function getWinnersShortLabel_(r, totalWRounds, idx) {
-      const rem = totalWRounds - r;
-      if (rem === 0) return "WF";
-      if (rem === 1) return `WSF-${idx + 1}`;
-      if (rem === 2) return `WQF-${idx + 1}`;
-      return `W${r}-${idx + 1}`;
-    }
-
-    function getLosersRoundInfo_(lr, totalLRounds) {
-      const rem = totalLRounds - lr;
-      if (rem === 0) return { name: "Losers Final", short: "LF", isStationTarget: false };
-      if (rem === 1) return { name: "Losers Semi-Final", short: "LSF", isStationTarget: false };
-      if (rem === 2) return { name: "Losers Quarter-Final", short: "LQF", isStationTarget: false };
-      if (rem === 3) return { name: "Losers Top 8", short: "LT8", isStationTarget: true };
-      if (rem === 4) return { name: "Losers Top 12", short: "LT12", isStationTarget: true };
-      if (rem === 5) return { name: "Losers Top 16", short: "LT16", isStationTarget: true };
-      return { name: `Losers Round ${lr}`, short: `L${lr}`, isStationTarget: false };
-    }
-
-    // 現在の gList からダブルエリミネーション構造を構築
-    function buildDoubleElimBracket_(playersList) {
-      const n = playersList.length;
-      let B = 2;
-      while (B < n) B *= 2;
-      const wRoundsCount = Math.round(Math.log2(B));
-      const seedOrder = generateStandardSeedOrder_(B);
-
-      const playerBySeed = {};
-      playersList.forEach((p, idx) => {
-        playerBySeed[idx + 1] = {
-          id: String(p.entrantId),
-          seed: idx + 1,
-          name: p.rawTag || p.name || `Seed ${idx + 1}`,
-          isBye: false
-        };
-      });
-      const makeBye = () => ({ id: "__BYE__", seed: 99999, name: "BYE", isBye: true });
-
-      const matchesById = {};
-      const winnersRounds = [];
-      const losersRounds = [];
-
-      // 1. Winners Bracket 構築
-      for (let r = 1; r <= wRoundsCount; r++) {
-        const matchCount = B / Math.pow(2, r);
-        const roundMatches = [];
-        for (let i = 0; i < matchCount; i++) {
-          const id = `W_${r}_${i}`;
-          let sources;
-          if (r === 1) {
-            const sA = seedOrder[i * 2];
-            const sB = seedOrder[i * 2 + 1];
-            sources = [
-              { type: "seed", entry: playerBySeed[sA] || makeBye() },
-              { type: "seed", entry: playerBySeed[sB] || makeBye() }
-            ];
-          } else {
-            sources = [
-              { type: "winner", from: `W_${r - 1}_${i * 2}` },
-              { type: "winner", from: `W_${r - 1}_${i * 2 + 1}` }
-            ];
-          }
-          const m = {
-            id,
-            section: "winners",
-            round: r,
-            index: i,
-            label: getWinnersShortLabel_(r, wRoundsCount, i),
-            sources
-          };
-          matchesById[id] = m;
-          roundMatches.push(m);
-        }
-        winnersRounds.push({ round: r, name: getWinnersRoundName_(r, wRoundsCount), matches: roundMatches });
-      }
-
-      // 2. Losers Bracket 構築（B >= 4 の場合）
-      const lRoundsCount = (B >= 4) ? 2 * (wRoundsCount - 1) : 0;
-      for (let lr = 1; lr <= lRoundsCount; lr++) {
-        const info = getLosersRoundInfo_(lr, lRoundsCount);
-        const roundMatches = [];
-
-        if (lr === 1) {
-          const matchCount = B / 4;
-          for (let i = 0; i < matchCount; i++) {
-            const id = `L_1_${i}`;
-            const m = {
-              id, section: "losers", round: 1, index: i,
-              label: matchCount === 1 ? info.short : `${info.short}-${i + 1}`,
-              sources: [
-                { type: "loser", from: `W_1_${i * 2}` },
-                { type: "loser", from: `W_1_${i * 2 + 1}` }
-              ]
-            };
-            matchesById[id] = m;
-            roundMatches.push(m);
-          }
-        } else if (lr % 2 === 0) {
-          // 偶数ラウンド（Drop-in）：Winners(lr/2 + 1) 敗者 vs 前のルーザーズ勝者
-          const prevMatches = losersRounds[lr - 2].matches;
-          const wrDrop = (lr / 2) + 1;
-          const dropStep = lr / 2;
-          const matchCount = prevMatches.length;
-          const dropOrder = getLosersDropIndexOrder_(matchCount, dropStep);
-
-          for (let i = 0; i < matchCount; i++) {
-            const id = `L_${lr}_${i}`;
-            const m = {
-              id, section: "losers", round: lr, index: i,
-              label: matchCount === 1 ? info.short : `${info.short}-${i + 1}`,
-              sources: [
-                { type: "loser", from: `W_${wrDrop}_${dropOrder[i]}` },
-                { type: "winner", from: `L_${lr - 1}_${i}` }
-              ]
-            };
-            matchesById[id] = m;
-            roundMatches.push(m);
-          }
-        } else {
-          // 奇数ラウンド（Consolidation）：前のルーザーズ勝者同士
-          const prevMatches = losersRounds[lr - 2].matches;
-          const matchCount = Math.floor(prevMatches.length / 2);
-          for (let i = 0; i < matchCount; i++) {
-            const id = `L_${lr}_${i}`;
-            const m = {
-              id, section: "losers", round: lr, index: i,
-              label: matchCount === 1 ? info.short : `${info.short}-${i + 1}`,
-              sources: [
-                { type: "winner", from: `L_${lr - 1}_${i * 2}` },
-                { type: "winner", from: `L_${lr - 1}_${i * 2 + 1}` }
-              ]
-            };
-            matchesById[id] = m;
-            roundMatches.push(m);
-          }
-        }
-
-        losersRounds.push({
-          round: lr,
-          name: info.name,
-          isStationTarget: info.isStationTarget && MODE_CONFIG[currentMode].hasStation,
-          matches: roundMatches
-        });
-      }
-
-      // 3. Grand Finals 構築
-      const wfId = `W_${wRoundsCount}_0`;
-      const gfMatches = [];
-      if (lRoundsCount > 0) {
-        const lfId = `L_${lRoundsCount}_0`;
-        const gf1 = {
-          id: "GF_1", section: "finals", round: 1, index: 0, label: "GF",
-          sources: [
-            { type: "winner", from: wfId },
-            { type: "winner", from: lfId }
-          ]
-        };
-        const gf2 = {
-          id: "GF_2", section: "finals", round: 2, index: 0, label: "GF Reset",
-          isReset: true,
-          sources: [
-            { type: "gf_reset_0", from: "GF_1" },
-            { type: "gf_reset_1", from: "GF_1" }
-          ]
-        };
-        matchesById["GF_1"] = gf1;
-        matchesById["GF_2"] = gf2;
-        gfMatches.push(gf1, gf2);
-      } else {
-        matchesById[wfId].isFinalOnly = true;
-      }
-
-      return { bracketSize: B, playerCount: n, winnersRounds, losersRounds, gfMatches, matchesById };
-    }
-
-    // 各試合の進出選手・BYE自動勝敗（構造的BYE含む）・選択済み勝敗を上から順に解決
-    function solveBracketState_(bracket, userPicks, autoFillChalk) {
-      const state = {};
-      const makeBye = () => ({ id: "__BYE__", seed: 99999, name: "BYE", isBye: true });
-
-      const resolveSource = (src) => {
-        if (src.type === "seed") return src.entry;
-        const parent = state[src.from];
-        if (!parent) return null;
-        if (src.type === "winner") return parent.winner || null;
-        if (src.type === "loser") return parent.loser || null;
-        if (src.type === "gf_reset_0") {
-          if (parent.winner && parent.slots[1] && parent.winner.id === parent.slots[1].id) {
-            return parent.slots[0];
-          }
-          return null;
-        }
-        if (src.type === "gf_reset_1") {
-          if (parent.winner && parent.slots[1] && parent.winner.id === parent.slots[1].id) {
-            return parent.slots[1];
-          }
-          return null;
-        }
-        return null;
-      };
-
-      const evaluateMatch = (m) => {
-        const s0 = resolveSource(m.sources[0]);
-        const s1 = resolveSource(m.sources[1]);
-        let winner = null;
-        let loser = null;
-        let isAutoBye = false;
-        let passThroughSource = null;
-
-        // 構造的BYE判定：片方でもBYEが確定していれば、もう片方が未定(null)でも実試合は発生しない
-        const s0Bye = Boolean(s0 && s0.isBye);
-        const s1Bye = Boolean(s1 && s1.isBye);
-
-        if (s0Bye && s1Bye) {
-          winner = makeBye();
-          loser = makeBye();
-          isAutoBye = true;
-        } else if (s0Bye && !s1Bye) {
-          winner = s1 || null;
-          loser = makeBye();
-          isAutoBye = true;
-          passThroughSource = m.sources[1];
-        } else if (!s0Bye && s1Bye) {
-          winner = s0 || null;
-          loser = makeBye();
-          isAutoBye = true;
-          passThroughSource = m.sources[0];
-        } else if (s0 && s1) {
-          const pickedId = userPicks[m.id];
-          if (pickedId && pickedId === s0.id) {
-            winner = s0;
-            loser = s1;
-          } else if (pickedId && pickedId === s1.id) {
-            winner = s1;
-            loser = s0;
-          } else if (autoFillChalk) {
-            // Show Projected 用：未確定試合をシード上位（番号が小さい方）勝ちで補完
-            if (s0.seed <= s1.seed) {
-              winner = s0;
-              loser = s1;
-            } else {
-              winner = s1;
-              loser = s0;
-            }
-          } else if (pickedId) {
-            delete userPicks[m.id];
-          }
-        } else if (!autoFillChalk && userPicks[m.id]) {
-          delete userPicks[m.id];
-        }
-
-        state[m.id] = { slots: [s0, s1], winner, loser, isAutoBye, passThroughSource };
-      };
-
-      bracket.winnersRounds.forEach(r => r.matches.forEach(evaluateMatch));
-      bracket.losersRounds.forEach(r => r.matches.forEach(evaluateMatch));
-      bracket.gfMatches.forEach(evaluateMatch);
-
-      let champion = null;
-      if (bracket.gfMatches.length > 0) {
-        const gf1 = state["GF_1"];
-        const gf2 = state["GF_2"];
-        if (gf1 && gf1.winner && !gf1.winner.isBye) {
-          if (gf1.slots[0] && gf1.winner.id === gf1.slots[0].id) {
-            champion = gf1.winner;
-          } else if (gf2 && gf2.winner && !gf2.winner.isBye) {
-            champion = gf2.winner;
-          }
-        }
-      } else if (bracket.winnersRounds.length > 0) {
-        const lastW = bracket.winnersRounds[bracket.winnersRounds.length - 1].matches[0];
-        if (lastW && state[lastW.id]?.winner && !state[lastW.id].winner.isBye) {
-          champion = state[lastW.id].winner;
-        }
-      }
-
-      return { state, champion };
-    }
-
-    // BYE自動通過試合を透過して、本来の供給元ソース（例: W2-8敗者 / L1-3勝者）を辿る
-    function traceEffectiveSource_(bracket, state, src) {
-      let curr = src;
-      let guard = 0;
-      while (curr && curr.type === "winner" && guard < 12) {
-        const parentSt = state[curr.from];
-        if (parentSt && parentSt.isAutoBye && parentSt.passThroughSource) {
-          curr = parentSt.passThroughSource;
-          guard++;
-        } else {
-          break;
-        }
-      }
-      return curr;
-    }
-
-    // 0 -> "A", 25 -> "Z", 26 -> "AA", 27 -> "AB"...（start.gg のマッチ識別子形式）
-    function indexToStartGGId_(idx) {
-      let n = idx;
-      let out = "";
-      while (n >= 0) {
-        out = String.fromCharCode(65 + (n % 26)) + out;
-        n = Math.floor(n / 26) - 1;
-      }
-      return out;
-    }
-
-    // start.gg 準拠の識別子採番：Winners(上から) → Grand Finals / Reset → Losers(上から) の順で実試合のみ連番付与
-    function assignStartGGMatchLabels_(bracket, actualState) {
-      let seq = 0;
-      const assign = (m) => {
-        const st = actualState[m.id];
-        if (st && st.isAutoBye) {
-          m.ggLabel = "";
-          return;
-        }
-        m.ggLabel = indexToStartGGId_(seq++);
-      };
-
-      bracket.winnersRounds.forEach(r => r.matches.forEach(assign));
-      bracket.gfMatches.forEach(assign);
-      bracket.losersRounds.forEach(r => r.matches.forEach(assign));
-    }
-
-    // 各 Winners 試合の敗者が「実際にどの Losers 実試合へ落ちるか」のマップを構築（start.gg 識別子）
-    function buildWinnersDropDestMap_(bracket, state) {
-      const map = {};
-      bracket.losersRounds.forEach(r => {
-        r.matches.forEach(m => {
-          const st = state[m.id];
-          if (!st || st.isAutoBye) return;
-          m.sources.forEach(rawSrc => {
-            const eff = traceEffectiveSource_(bracket, state, rawSrc);
-            if (eff && eff.type === "loser" && eff.from && eff.from.startsWith("W_")) {
-              map[eff.from] = m.ggLabel || m.label;
-            }
-          });
-        });
-      });
-      return map;
-    }
-
-    // 未確定スロット用の案内ラベル（start.gg 寄せ: "Loser of E", "Winner of A"）
-    function getSourceHintLabel_(bracket, state, rawSrc) {
-      const eff = traceEffectiveSource_(bracket, state, rawSrc);
-      if (!eff || eff.type === "seed") return "TBD";
-      const targetMatch = bracket.matchesById[eff.from];
-      if (!targetMatch) return "TBD";
-      const idLabel = targetMatch.ggLabel || targetMatch.label;
-      if (eff.type === "loser") return `Loser of ${idLabel}`;
-      if (eff.type === "winner") return `Winner of ${idLabel}`;
-      if (eff.type === "gf_reset_0" || eff.type === "gf_reset_1") return `From ${idLabel}`;
-      return "TBD";
-    }
-
-    function pickBracketWinner(matchId, playerId) {
-      if (!matchId || !playerId) return;
-      const picks = bracketWinnersByMode[currentMode];
-      if (picks[matchId] === playerId) {
-        delete picks[matchId];
-      } else {
-        picks[matchId] = playerId;
-      }
+    function toggleShowProjected() {
+      bracketShowProjected = !bracketShowProjected;
       renderBracketSimulator();
     }
 
     function autoAdvanceBracketBySeed() {
       if (!gList || gList.length < 2) return;
       const bracket = buildDoubleElimBracket_(gList);
-      const picks = bracketWinnersByMode[currentMode];
+      const picks = { ...bracketWinnersByMode[currentMode] };
+      const solved = solveBracketState_(bracket, picks, true);
 
-      const orderedMatches = [];
-      bracket.winnersRounds.forEach(r => orderedMatches.push(...r.matches));
-      bracket.losersRounds.forEach(r => orderedMatches.push(...r.matches));
-      bracket.gfMatches.forEach(m => orderedMatches.push(m));
-
-      for (let pass = 0; pass < 3; pass++) {
-        const solved = solveBracketState_(bracket, picks, false);
-        let changed = false;
-        orderedMatches.forEach(m => {
-          const st = solved.state[m.id];
-          if (!st || st.isAutoBye || st.winner) return;
-          const [s0, s1] = st.slots;
-          if (s0 && s1 && !s0.isBye && !s1.isBye) {
-            picks[m.id] = (s0.seed <= s1.seed) ? s0.id : s1.id;
-            changed = true;
-          }
-        });
-        if (!changed) break;
-      }
-
+      Object.keys(solved.state).forEach(mid => {
+        const st = solved.state[mid];
+        if (st && st.winner && !st.winner.isBye && st.slots[0] && st.slots[1] && !st.slots[0].isBye && !st.slots[1].isBye) {
+          picks[mid] = st.winner.id;
+        }
+      });
+      bracketWinnersByMode[currentMode] = picks;
       renderBracketSimulator();
-      showToast("⚡ 全試合をシード通りで確定しました");
+      showToast("⚡ 未確定試合をシード通りに確定しました");
     }
 
     function resetBracketSimulation() {
@@ -4834,201 +4375,497 @@
       showToast("🔄 ブラケットの勝敗をリセットしました");
     }
 
-    // 同セクション内の「表示される直前の上流試合IDリスト」を取得（BYE試合を透過）
-    function getVisibleFeedersInSection_(bracket, state, m, visibleIdsSet) {
-      const feeders = [];
-      m.sources.forEach(rawSrc => {
-        if (rawSrc.type === "seed") return;
-        const eff = traceEffectiveSource_(bracket, state, rawSrc);
-        if (!eff || !eff.from) return;
-        if (visibleIdsSet.has(eff.from)) {
-          // Winners ➔ Losers の跨ぎ線や、Losers ➔ GF の跨ぎ線は除外し、同セクション内のみ結ぶ
-          const fromMatch = bracket.matchesById[eff.from];
-          if (!fromMatch) return;
-          const sameCanvas =
-            (m.section === "winners" && fromMatch.section === "winners") ||
-            (m.section === "finals" && (fromMatch.section === "winners" || fromMatch.section === "finals")) ||
-            (m.section === "losers" && fromMatch.section === "losers");
-          if (sameCanvas && !feeders.includes(eff.from)) {
-            feeders.push(eff.from);
-          }
-        }
-      });
-      return feeders;
+    function setBracketSectionFilter(filter) {
+      bracketSectionFilter = filter;
+      document.getElementById("brFilterAll").classList.toggle("active", filter === "all");
+      document.getElementById("brFilterW").classList.toggle("active", filter === "winners");
+      document.getElementById("brFilterL").classList.toggle("active", filter === "losers");
+      renderBracketSimulator();
     }
 
-    // BYE非描画＆コンパクトツリー配置で1セクション分のHTML＋SVGコネクタを生成
-    function renderBracketSectionCanvasHtml_(bracket, actualState, projState, columns, dropDestMap) {
-      const CARD_W = 228;
-      const CARD_H = 88;
-      const COL_GAP = 42;
-      const ROW_GAP = 14;
-      const UNIT_Y = CARD_H + ROW_GAP;
-      const HEADER_OFFSET_Y = 50;
+    function setBracketHighlight(entrantId) {
+      bracketHighlightId = String(entrantId || "");
+      renderBracketSimulator();
+    }
 
-      // 1. 実試合が1試合以上存在する列だけを残す（空のBYE列を除去）
-      const activeCols = columns
-        .map(col => ({
-          ...col,
-          visibleMatches: col.matches.filter(m => {
-            const st = actualState[m.id];
-            if (!st || st.isAutoBye) return false;
-            if (m.isReset) {
-              // GF Reset は実際またはProjectedで発動するときのみ描画
-              const actActive = Boolean(st.slots[0] && st.slots[1]);
-              const prjSt = projState ? projState[m.id] : null;
-              const prjActive = Boolean(bracketShowProjected && prjSt && prjSt.slots[0] && prjSt.slots[1]);
-              return actActive || prjActive;
-            }
-            return true;
-          })
-        }))
-        .filter(col => col.visibleMatches.length > 0);
-
-      if (activeCols.length === 0) {
-        return `<div style="padding: 20px; color: var(--text-muted); font-size: 0.85rem;">表示対象の試合はありません。</div>`;
+    function pickBracketWinner(matchId, winnerEntrantId) {
+      const picks = bracketWinnersByMode[currentMode];
+      if (picks[matchId] === winnerEntrantId) {
+        delete picks[matchId];
+      } else {
+        picks[matchId] = winnerEntrantId;
       }
+      renderBracketSimulator();
+    }
 
-      const visibleIdsSet = new Set();
-      const colIndexByMatchId = {};
-      activeCols.forEach((col, cIdx) => {
-        col.visibleMatches.forEach(m => {
-          visibleIdsSet.add(m.id);
-          colIndexByMatchId[m.id] = cIdx;
-        });
-      });
-
-      // 2. ボトムアップのツリー座標計算（BYEを詰めつつ、親カードは子カードの真横／中央へ厳密配置）
-      const posById = {};
-      const feedersById = {};
-      let cursorY = HEADER_OFFSET_Y;
-
-      const layoutNode = (matchId) => {
-        if (posById[matchId]) return posById[matchId];
-        const m = bracket.matchesById[matchId];
-        const feeders = getVisibleFeedersInSection_(bracket, actualState, m, visibleIdsSet);
-        feedersById[matchId] = feeders;
-
-        let y;
-        if (feeders.length === 0) {
-          y = cursorY;
-          cursorY += UNIT_Y;
-        } else {
-          const childYs = feeders.map(fid => layoutNode(fid).y);
-          y = (Math.min(...childYs) + Math.max(...childYs)) / 2;
+    function getTournamentSeedOrder_(size) {
+      let order = [1, 2];
+      while (order.length < size) {
+        const nextSum = order.length * 2 + 1;
+        const expanded = [];
+        for (let i = 0; i < order.length; i++) {
+          expanded.push(order[i], nextSum - order[i]);
         }
+        order = expanded;
+      }
+      return order;
+    }
 
-        const x = colIndexByMatchId[matchId] * (CARD_W + COL_GAP);
-        posById[matchId] = { x, y };
-        return posById[matchId];
+    function indexToAlphaLabel_(idx) {
+      let n = idx;
+      let str = "";
+      while (n >= 0) {
+        str = String.fromCharCode(65 + (n % 26)) + str;
+        n = Math.floor(n / 26) - 1;
+      }
+      return str;
+    }
+
+    function getWinnersRoundTitle_(roundIdx, totalWinnersRounds) {
+      const rem = totalWinnersRounds - roundIdx;
+      if (rem === 1) return "Winners Final";
+      if (rem === 2) return "Winners Semi-Final";
+      if (rem === 3) return "Winners Quarter-Final";
+      return `Winners Round ${roundIdx + 1}`;
+    }
+
+    function getLosersRoundTitle_(lrIdx, totalLosersRounds) {
+      const rem = totalLosersRounds - lrIdx;
+      if (rem === 1) return "Losers Final";
+      if (rem === 2) return "Losers Semi-Final";
+      if (rem === 3) return "Losers Quarter-Final";
+      return `Losers Round ${lrIdx + 1}`;
+    }
+
+    function orderWinnersDropMatches_(wMatches, wDropRoundIdx) {
+      const n = wMatches.length;
+      if (n <= 1) return wMatches.slice();
+      const mode = wDropRoundIdx % 4;
+      if (mode === 1) {
+        return wMatches.slice().reverse();
+      }
+      if (mode === 2) {
+        const half = n >> 1;
+        return [...wMatches.slice(half), ...wMatches.slice(0, half)];
+      }
+      if (mode === 3) {
+        const swapped = [];
+        for (let i = 0; i < n; i += 2) {
+          if (i + 1 < n) swapped.push(wMatches[i + 1], wMatches[i]);
+          else swapped.push(wMatches[i]);
+        }
+        return swapped;
+      }
+      return wMatches.slice();
+    }
+
+    function buildDoubleElimBracket_(playersList) {
+      const playerCount = playersList.length;
+      let bracketSize = 2;
+      while (bracketSize < playerCount) bracketSize *= 2;
+
+      const seedOrder = getTournamentSeedOrder_(bracketSize);
+      const makeSeedSource = (seedNum) => {
+        if (seedNum > playerCount) {
+          return { type: "seed", seed: seedNum, player: { id: `BYE-${seedNum}`, seed: seedNum, name: "BYE", isBye: true } };
+        }
+        const p = playersList[seedNum - 1];
+        return {
+          type: "seed",
+          seed: seedNum,
+          player: {
+            id: String(p.entrantId),
+            seed: seedNum,
+            name: String(p.rawTag || p.name || `Seed #${seedNum}`),
+            isBye: false
+          }
+        };
       };
 
-      // 右端の列からルートを辿ってツリー順に配置（同列内の順序崩れ防止のため左→右の未配置も補完）
-      for (let c = activeCols.length - 1; c >= 0; c--) {
-        activeCols[c].visibleMatches.forEach(m => layoutNode(m.id));
+      const totalWRounds = Math.round(Math.log2(bracketSize));
+      const winnersRounds = [];
+      const matchById = {};
+
+      for (let r = 0; r < totalWRounds; r++) {
+        const matchCount = bracketSize >> (r + 1);
+        const rName = getWinnersRoundTitle_(r, totalWRounds);
+        const matches = [];
+        for (let i = 0; i < matchCount; i++) {
+          const mid = `W-${r}-${i}`;
+          const sources = (r === 0)
+            ? [makeSeedSource(seedOrder[i * 2]), makeSeedSource(seedOrder[i * 2 + 1])]
+            : [
+                { type: "winner", matchId: `W-${r - 1}-${i * 2}` },
+                { type: "winner", matchId: `W-${r - 1}-${i * 2 + 1}` }
+              ];
+          const m = {
+            id: mid,
+            section: "winners",
+            roundIdx: r,
+            matchIdx: i,
+            label: `${rName} #${i + 1}`,
+            ggLabel: "",
+            sources
+          };
+          matches.push(m);
+          matchById[mid] = m;
+        }
+        winnersRounds.push({ name: rName, matches });
       }
 
-      // 同一列内で万一カードが重なった場合のみ下方向へ安全に押し下げ
-      activeCols.forEach(col => {
-        const sorted = [...col.visibleMatches].sort((a, b) => posById[a.id].y - posById[b.id].y);
-        for (let i = 1; i < sorted.length; i++) {
-          const prevPos = posById[sorted[i - 1].id];
-          const currPos = posById[sorted[i].id];
-          if (currPos.y < prevPos.y + UNIT_Y) {
-            currPos.y = prevPos.y + UNIT_Y;
+      const losersRounds = [];
+      if (totalWRounds >= 2) {
+        const totalLRounds = 2 * (totalWRounds - 1);
+
+        // LR1: W-R1 敗者同士
+        const w0 = winnersRounds[0].matches;
+        const lr0Matches = [];
+        for (let i = 0; i < w0.length / 2; i++) {
+          const mid = `L-0-${i}`;
+          const m = {
+            id: mid,
+            section: "losers",
+            roundIdx: 0,
+            matchIdx: i,
+            label: `Losers Round 1 #${i + 1}`,
+            ggLabel: "",
+            sources: [
+              { type: "loser", matchId: w0[i * 2].id },
+              { type: "loser", matchId: w0[i * 2 + 1].id }
+            ]
+          };
+          lr0Matches.push(m);
+          matchById[mid] = m;
+        }
+        losersRounds.push({
+          name: getLosersRoundTitle_(0, totalLRounds),
+          isStationTarget: [2, 4, 8].includes(lr0Matches.length),
+          matches: lr0Matches
+        });
+
+        for (let wDrop = 1; wDrop < totalWRounds; wDrop++) {
+          // Major LR (ドロップ受け入れ)
+          const majorIdx = 2 * wDrop - 1;
+          const prevLrMatches = losersRounds[majorIdx - 1].matches;
+          const orderedDrops = orderWinnersDropMatches_(winnersRounds[wDrop].matches, wDrop);
+          const majorMatches = [];
+          for (let i = 0; i < prevLrMatches.length; i++) {
+            const mid = `L-${majorIdx}-${i}`;
+            const m = {
+              id: mid,
+              section: "losers",
+              roundIdx: majorIdx,
+              matchIdx: i,
+              label: `${getLosersRoundTitle_(majorIdx, totalLRounds)} #${i + 1}`,
+              ggLabel: "",
+              sources: [
+                { type: "loser", matchId: orderedDrops[i].id },
+                { type: "winner", matchId: prevLrMatches[i].id }
+              ]
+            };
+            majorMatches.push(m);
+            matchById[mid] = m;
+          }
+          losersRounds.push({
+            name: getLosersRoundTitle_(majorIdx, totalLRounds),
+            isStationTarget: [2, 4, 8].includes(majorMatches.length),
+            matches: majorMatches
+          });
+
+          // Minor LR (勝者同士の削り合い)
+          if (majorMatches.length > 1) {
+            const minorIdx = 2 * wDrop;
+            const minorMatches = [];
+            for (let i = 0; i < majorMatches.length / 2; i++) {
+              const mid = `L-${minorIdx}-${i}`;
+              const m = {
+                id: mid,
+                section: "losers",
+                roundIdx: minorIdx,
+                matchIdx: i,
+                label: `${getLosersRoundTitle_(minorIdx, totalLRounds)} #${i + 1}`,
+                ggLabel: "",
+                sources: [
+                  { type: "winner", matchId: majorMatches[i * 2].id },
+                  { type: "winner", matchId: majorMatches[i * 2 + 1].id }
+                ]
+              };
+              minorMatches.push(m);
+              matchById[mid] = m;
+            }
+            losersRounds.push({
+              name: getLosersRoundTitle_(minorIdx, totalLRounds),
+              isStationTarget: [2, 4, 8].includes(minorMatches.length),
+              matches: minorMatches
+            });
           }
         }
-      });
+      }
 
-      // 全体サイズ算出
-      const totalWidth = activeCols.length * CARD_W + Math.max(0, activeCols.length - 1) * COL_GAP;
-      let maxBottomY = HEADER_OFFSET_Y + CARD_H;
-      Object.values(posById).forEach(p => {
-        if (p.y + CARD_H > maxBottomY) maxBottomY = p.y + CARD_H;
-      });
-      const totalHeight = maxBottomY + 8;
+      const wFinal = winnersRounds[winnersRounds.length - 1].matches[0];
+      const lFinal = losersRounds.length > 0 ? losersRounds[losersRounds.length - 1].matches[0] : null;
+      const gfMatches = [];
+      if (wFinal && lFinal) {
+        const gf1 = {
+          id: "GF-1",
+          section: "gf",
+          roundIdx: 0,
+          matchIdx: 0,
+          label: "Grand Finals",
+          ggLabel: "",
+          sources: [
+            { type: "winner", matchId: wFinal.id },
+            { type: "winner", matchId: lFinal.id }
+          ]
+        };
+        const gf2 = {
+          id: "GF-2",
+          section: "gf",
+          roundIdx: 1,
+          matchIdx: 0,
+          label: "Grand Finals Reset",
+          ggLabel: "",
+          sources: [
+            { type: "winner", matchId: "GF-1" },
+            { type: "loser", matchId: "GF-1" }
+          ]
+        };
+        gfMatches.push(gf1, gf2);
+        matchById["GF-1"] = gf1;
+        matchById["GF-2"] = gf2;
+      }
 
-      // 3. SVG コネクタ生成（通常線 → 確定/Projected線 → ハイライト線の順で描画して見やすく重畳）
-      const normalPaths = [];
-      const activePaths = [];
-      const highlightPaths = [];
+      return { playerCount, bracketSize, winnersRounds, losersRounds, gfMatches, matchById };
+    }
 
-      activeCols.forEach(col => {
-        col.visibleMatches.forEach(m => {
-          const toPos = posById[m.id];
-          const feeders = feedersById[m.id] || [];
-          feeders.forEach(fromId => {
-            const fromPos = posById[fromId];
-            if (!fromPos || !toPos) return;
+    function solveBracketState_(bracket, picksMap, projectRemaining) {
+      const state = {};
 
-            const x1 = fromPos.x + CARD_W;
-            const y1 = fromPos.y + CARD_H / 2;
-            const x2 = toPos.x;
-            const y2 = toPos.y + CARD_H / 2;
-            const midX = x1 + (x2 - x1) / 2;
-            const d = `M ${x1} ${y1} H ${midX} V ${y2} H ${x2}`;
+      const resolveSource = (src) => {
+        if (!src) return null;
+        if (src.type === "seed") return src.player;
+        const ref = state[src.matchId];
+        if (!ref) return null;
+        return src.type === "winner" ? ref.winner : ref.loser;
+      };
 
-            const fromAct = actualState[fromId];
-            const fromPrj = projState ? projState[fromId] : null;
-            const actWin = fromAct?.winner && !fromAct.winner.isBye ? fromAct.winner : null;
-            const prjWin = fromPrj?.winner && !fromPrj.winner.isBye ? fromPrj.winner : null;
+      const evaluateMatch = (m) => {
+        if (m.id === "GF-2") {
+          const gf1 = state["GF-1"];
+          if (!gf1 || !gf1.winner || !gf1.slots[1] || gf1.winner.id !== gf1.slots[1].id) {
+            state[m.id] = { slots: [null, null], winner: null, loser: null, isByeMatch: false };
+            return;
+          }
+        }
 
-            const isHl = Boolean(
-              bracketHighlightId &&
-              ((actWin && actWin.id === bracketHighlightId) ||
-               (!actWin && bracketShowProjected && prjWin && prjWin.id === bracketHighlightId))
-            );
+        const s0 = resolveSource(m.sources[0]);
+        const s1 = resolveSource(m.sources[1]);
+        const slots = [s0, s1];
 
-            if (isHl) {
-              highlightPaths.push(`<path class="bracket-connector is-highlighted" d="${d}"/>`);
-            } else if (actWin) {
-              activePaths.push(`<path class="bracket-connector is-decided" d="${d}"/>`);
-            } else if (bracketShowProjected && prjWin) {
-              activePaths.push(`<path class="bracket-connector is-projected" d="${d}"/>`);
+        // BYE 処理
+        if (s0 && s0.isBye && s1 && s1.isBye) {
+          state[m.id] = { slots, winner: s0, loser: s1, isByeMatch: true };
+          return;
+        }
+        if (s0 && !s0.isBye && s1 && s1.isBye) {
+          state[m.id] = { slots, winner: s0, loser: s1, isByeMatch: true };
+          return;
+        }
+        if (s1 && !s1.isBye && s0 && s0.isBye) {
+          state[m.id] = { slots, winner: s1, loser: s0, isByeMatch: true };
+          return;
+        }
+
+        let winner = null;
+        let loser = null;
+        if (s0 && s1 && !s0.isBye && !s1.isBye) {
+          const pickedId = picksMap[m.id];
+          if (pickedId === s0.id) {
+            winner = s0;
+            loser = s1;
+          } else if (pickedId === s1.id) {
+            winner = s1;
+            loser = s0;
+          } else if (projectRemaining) {
+            if (s0.seed <= s1.seed) {
+              winner = s0;
+              loser = s1;
             } else {
-              normalPaths.push(`<path class="bracket-connector" d="${d}"/>`);
+              winner = s1;
+              loser = s0;
+            }
+          }
+        }
+
+        state[m.id] = { slots, winner, loser, isByeMatch: false };
+      };
+
+      bracket.winnersRounds.forEach(r => r.matches.forEach(evaluateMatch));
+      bracket.losersRounds.forEach(r => r.matches.forEach(evaluateMatch));
+      bracket.gfMatches.forEach(evaluateMatch);
+
+      let champion = null;
+      const gf1 = state["GF-1"];
+      const gf2 = state["GF-2"];
+      if (gf1 && gf1.winner) {
+        if (gf1.slots[1] && gf1.winner.id === gf1.slots[1].id) {
+          if (gf2 && gf2.winner) champion = gf2.winner;
+        } else {
+          champion = gf1.winner;
+        }
+      }
+
+      return { state, champion };
+    }
+
+    function assignStartGGMatchLabels_(bracket, state) {
+      let seq = 0;
+      const labelRoundList = (rounds) => {
+        rounds.forEach(r => {
+          r.matches.forEach(m => {
+            const st = state[m.id];
+            if (st && st.isByeMatch) {
+              m.ggLabel = "";
+            } else {
+              m.ggLabel = indexToAlphaLabel_(seq++);
+            }
+          });
+        });
+      };
+      labelRoundList(bracket.winnersRounds);
+      labelRoundList(bracket.losersRounds);
+      bracket.gfMatches.forEach(m => {
+        m.ggLabel = indexToAlphaLabel_(seq++);
+      });
+    }
+
+    function buildWinnersDropDestMap_(bracket, state) {
+      const map = {};
+      bracket.losersRounds.forEach(r => {
+        r.matches.forEach(m => {
+          const st = state[m.id];
+          if (st && st.isByeMatch) return;
+          m.sources.forEach(src => {
+            if (src && src.type === "loser" && src.matchId) {
+              map[src.matchId] = m.ggLabel || m.label;
             }
           });
         });
       });
+      return map;
+    }
 
-      const svgHtml = `
-        <svg class="bracket-svg-layer" width="${totalWidth}" height="${totalHeight}" viewBox="0 0 ${totalWidth} ${totalHeight}" aria-hidden="true">
-          ${normalPaths.join("")}
-          ${activePaths.join("")}
-          ${highlightPaths.join("")}
-        </svg>
-      `;
+    function getSourceHintLabel_(bracket, state, source) {
+      if (!source) return "TBD";
+      if (source.type === "seed") return source.player?.isBye ? "BYE" : `Seed #${source.seed}`;
+      const refMatch = bracket.matchById[source.matchId];
+      const refSt = state[source.matchId];
+      if (!refMatch) return "TBD";
+      if (refSt && refSt.isByeMatch) {
+        const adv = source.type === "winner" ? refSt.winner : refSt.loser;
+        if (!adv || adv.isBye) return "BYE";
+        return adv.name;
+      }
+      const tag = refMatch.ggLabel || refMatch.label;
+      return source.type === "winner" ? `Winner of ${tag}` : `Loser of ${tag}`;
+    }
 
-      // 4. ラウンド見出しヘッダー
-      const headersHtml = activeCols.map((col, cIdx) => {
-        const left = cIdx * (CARD_W + COL_GAP);
-        const stBadge = col.isStationTarget ? `<span class="bracket-station-tag">🎛️ Station対象</span>` : "";
-        return `
-          <div class="bracket-round-header-abs ${col.isStationTarget ? "station-target" : ""}" style="left:${left}px; width:${CARD_W}px;">
+    function renderBracketSectionCanvasHtml_(bracket, actualState, projState, columns, dropDestMap) {
+      const cardW = 224;
+      const cardH = 88;
+      const colGap = 44;
+      const headerH = 48;
+      const baseGap = 16;
+
+      const visibleCols = columns.map(col => ({
+        ...col,
+        visibleMatches: col.matches.filter(m => {
+          const st = actualState[m.id];
+          return !(st && st.isByeMatch);
+        })
+      })).filter(col => col.visibleMatches.length > 0);
+
+      if (visibleCols.length === 0) {
+        return `<div style="padding:24px; text-align:center; color:var(--text-muted); font-weight:700;">表示対象の試合はありません。</div>`;
+      }
+
+      const maxMatchesInCol = Math.max(...visibleCols.map(c => c.visibleMatches.length));
+      const bodyH = maxMatchesInCol * cardH + Math.max(0, maxMatchesInCol - 1) * baseGap;
+      const totalH = headerH + bodyH + 8;
+      const totalW = visibleCols.length * cardW + Math.max(0, visibleCols.length - 1) * colGap;
+
+      const posMap = {};
+      let headersHtml = "";
+
+      visibleCols.forEach((col, cIdx) => {
+        const x = cIdx * (cardW + colGap);
+        const stBadge = col.isStationTarget ? `<span class="bracket-station-tag">🎛️ Station</span>` : "";
+        headersHtml += `
+          <div class="bracket-round-header-abs ${col.isStationTarget ? "station-target" : ""}" style="left:${x}px; width:${cardW}px;">
             <span>${escapeHtml(col.name)}</span>
             ${stBadge}
           </div>
         `;
-      }).join("");
 
-      // 5. 各試合カード描画
-      const cardsHtml = [];
-      activeCols.forEach(col => {
+        const cnt = col.visibleMatches.length;
+        const slotSpan = bodyH / cnt;
+        col.visibleMatches.forEach((m, idx) => {
+          const y = headerH + idx * slotSpan + (slotSpan - cardH) / 2;
+          posMap[m.id] = { x, y };
+        });
+      });
+
+      // コネクタ線（同一セクション内で直前ラウンドと繋がる場合）
+      let pathsHtml = "";
+      visibleCols.forEach(col => {
         col.visibleMatches.forEach(m => {
-          const pos = posById[m.id];
-          cardsHtml.push(renderBracketMatchCardHtml_(
-            bracket, m, actualState[m.id], projState ? projState[m.id] : null,
-            actualState, dropDestMap, pos, CARD_W, CARD_H
-          ));
+          const dstPos = posMap[m.id];
+          if (!dstPos) return;
+          m.sources.forEach((src, sIdx) => {
+            if (!src || src.type === "seed") return;
+            const srcPos = posMap[src.matchId];
+            if (!srcPos) return;
+
+            const x1 = srcPos.x + cardW;
+            const y1 = srcPos.y + cardH / 2;
+            const x2 = dstPos.x;
+            const y2 = dstPos.y + (sIdx === 0 ? 38 : 71);
+            const midX = (x1 + x2) / 2;
+            const d = `M ${x1} ${y1} H ${midX} V ${y2} H ${x2}`;
+
+            const actRef = actualState[src.matchId];
+            const prjRef = projState ? projState[src.matchId] : null;
+            const movedPlayer = actRef ? (src.type === "winner" ? actRef.winner : actRef.loser) : null;
+            const projPlayer = prjRef ? (src.type === "winner" ? prjRef.winner : prjRef.loser) : null;
+
+            const cls = ["bracket-connector"];
+            if (movedPlayer && !movedPlayer.isBye) cls.push("is-decided");
+            else if (bracketShowProjected && projPlayer && !projPlayer.isBye) cls.push("is-projected");
+
+            if (bracketHighlightId && ((movedPlayer && movedPlayer.id === bracketHighlightId) || (projPlayer && projPlayer.id === bracketHighlightId))) {
+              cls.push("is-highlighted");
+            }
+            pathsHtml += `<path class="${cls.join(" ")}" d="${d}" />`;
+          });
+        });
+      });
+
+      let cardsHtml = "";
+      visibleCols.forEach(col => {
+        col.visibleMatches.forEach(m => {
+          const actSt = actualState[m.id];
+          const prjSt = projState ? projState[m.id] : null;
+          cardsHtml += renderBracketMatchCardHtml_(
+            bracket, m, actSt, prjSt, actualState, dropDestMap, posMap[m.id], cardW, cardH
+          );
         });
       });
 
       return `
-        <div class="bracket-canvas-inner" style="width:${totalWidth}px; height:${totalHeight}px;">
-          ${svgHtml}
+        <div class="bracket-canvas-inner" style="width:${totalW}px; height:${totalH}px;">
+          <svg class="bracket-svg-layer" width="${totalW}" height="${totalH}">${pathsHtml}</svg>
           ${headersHtml}
-          ${cardsHtml.join("")}
+          ${cardsHtml}
         </div>
       `;
     }
@@ -5229,9 +5066,9 @@
     document.addEventListener('DOMContentLoaded', () => {
       syncThemeCheckbox();
       applyModeUI(currentMode);
-      syncTabUrlParam_(currentMode);
       setupStickySearchObserver();
       handleOAuthCallbackIfPresent();
+      syncTabUrlParam_(currentMode);
       loadRankingForMode(currentMode);
     });
   </script>
