@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="ja" data-mode="mtpr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[DEV] WSP Stats | MTPR &amp; CTPR テスト環境</title>
+  <!-- 検索エンジン非掲載（テスト環境保護） -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#D97706">
+  <link rel="icon" href="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png">
+
+  <!-- フォント統一: Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- テーマ＆初期タブの即時適用 -->
+  <script>
+    (function() {
+      try {
+        const savedTheme = localStorage.getItem('wsp_unified_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const tab = (params.get('tab') || '').toLowerCase();
+        if (tab === 'ctpr' || tab === 'casual') {
+          document.documentElement.setAttribute('data-mode', 'ctpr');
+        } else {
+          document.documentElement.setAttribute('data-mode', 'mtpr');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* =========================================================
+       カラー変数：WSP Stats 本番と共通 ＋ DEV 環境識別スタイル
+       ========================================================= */
+    :root {
+      --bg-page: #F3F6FB;
+      --bg-surface: #FFFFFF;
+      --bg-input: #F1F5F9;
+      --bg-hover: #F8FAFF;
+      --text-high: #0B152E;
+      --text-main: #334155;
+      --text-muted: #64748B;
+      --border-color: #DCE3F0;
+      --card-shadow: 0 4px 16px rgba(11, 21, 46, 0.06);
+      --card-shadow-hover: 0 10px 26px rgba(11, 21, 46, 0.11);
+      --btn-text: #FFFFFF;
+      --modal-bg: rgba(11, 21, 46, 0.58);
+      --icon-bg: #F1F5F9;
+      --sticky-bg: rgba(243, 246, 251, 0.88);
+
+      /* MTPR (Red Bull Blue) */
+      --accent-deep: #072268;
+      --accent-main: #0B46C8;
+      --accent-bright: #1D63FF;
+      --accent-grad: linear-gradient(135deg, #072268 0%, #0B46C8 55%, #1D63FF 100%);
+      --accent-soft: #EEF4FF;
+      --accent-border: #C5D9FF;
+      --accent-glow: rgba(11, 70, 200, 0.28);
+
+      /* 警告・ステータス */
+      --warn-bg: #FFFBEB;
+      --warn-border: #F59E0B;
+      --warn-text: #B45309;
+      --warn-danger-bg: #FEF2F2;
+      --warn-danger-border: #EF4444;
+      --warn-danger-text: #B91C1C;
+      --warn-info-bg: #EFF6FF;
+      --warn-info-border: #3B82F6;
+      --warn-info-text: #1D4ED8;
+    }
+
+    :root[data-mode="ctpr"] {
+      --bg-hover: #FFF6F8;
+      --accent-deep: #8C0526;
+      --accent-main: #CC0A38;
+      --accent-bright: #EF1D48;
+      --accent-grad: linear-gradient(135deg, #8C0526 0%, #CC0A38 55%, #EF1D48 100%);
+      --accent-soft: #FFF1F4;
+      --accent-border: #FECDD7;
+      --accent-glow: rgba(204, 10, 56, 0.28);
+    }
+
+    :root[data-theme="dark"] {
+      --bg-page: #070C1D;
+      --bg-surface: #111930;
+      --bg-input: #0B1124;
+      --bg-hover: #172342;
+      --text-high: #F8FAFC;
+      --text-main: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border-color: #243252;
+      --card-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      --card-shadow-hover: 0 12px 28px rgba(0, 0, 0, 0.48);
+      --modal-bg: rgba(4, 8, 22, 0.82);
+      --icon-bg: rgba(255, 255, 255, 0.06);
+      --sticky-bg: rgba(7, 12, 29, 0.88);
+
+      --accent-deep: #60A5FA;
+      --accent-main: #3B82F6;
+      --accent-bright: #2563EB;
+      --accent-grad: linear-gradient(135deg, #0D328A 0%, #1D5BFF 100%);
+      --accent-soft: rgba(37, 99, 235, 0.16);
+      --accent-border: rgba(96, 165, 250, 0.38);
+      --accent-glow: rgba(37, 99, 235, 0.4);
+
+      --warn-bg: rgba(245, 158, 11, 0.15);
+      --warn-border: rgba(251, 191, 36, 0.55);
+      --warn-text: #FBBF24;
+      --warn-danger-bg: rgba(239, 68, 68, 0.15);
+      --warn-danger-border: rgba(248, 113, 113, 0.55);
+      --warn-danger-text: #F87171;
+      --warn-info-bg: rgba(56, 189, 248, 0.15);
+      --warn-info-border: rgba(56, 189, 248, 0.5);
+      --warn-info-text: #38BDF8;
+    }
+
+    :root[data-theme="dark"][data-mode="ctpr"] {
+      --bg-hover: #241428;
+      --accent-deep: #FB7185;
+      --accent-main: #F43F5E;
+      --accent-bright: #E11D48;
+      --accent-grad: linear-gradient(135deg, #9B062B 0%, #EF1D48 100%);
+      --accent-soft: rgba(225, 29, 72, 0.17);
+      --accent-border: rgba(251, 113, 133, 0.4);
+      --accent-glow: rgba(225, 29, 72, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0 0 64px;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    input, button, select, textarea { font-family: inherit; }
+    .hidden { display: none !important; }
+    .scrollable-x { overflow-x: auto; white-space: nowrap; -ms-overflow-style: none; scrollbar-width: none; }
+    .scrollable-x::-webkit-scrollbar { display: none; }
+
+    /* =========================================================
+       🧪 DEV 環境バナー（本番との取り違えを100%防止）
+       ========================================================= */
+    .dev-env-banner {
+      background: repeating-linear-gradient(
+        -45deg,
+        #B45309,
+        #B45309 14px,
+        #92400E 14px,
+        #92400E 28px
+      );
+      color: #FEF3C7;
+      padding: 8px 16px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      border-bottom: 2px solid #F59E0B;
+      box-shadow: 0 3px 12px rgba(180, 83, 9, 0.28);
+    }
+    .dev-env-banner-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dev-env-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dev-env-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px 3px;
+      border-radius: 999px;
+      background: #FEF08A;
+      color: #0B152E;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+    }
+    .dev-env-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dev-env-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px 5px;
+      border-radius: 7px;
+      background: rgba(11, 21, 46, 0.42);
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-decoration: none;
+      transition: background 0.16s ease;
+    }
+    .dev-env-link:hover {
+      background: rgba(11, 21, 46, 0.7);
+    }
+
+    .page-body-pad {
+      padding: 22px 18px 0;
+    }
+
+    /* =========================================================
+       コンテナ＆ヘッダー
+       ========================================================= */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .seeding-container { max-width: 1180px; }
+
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .brand-area { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .brand-logo {
+      width: 56px; height: 56px; border-radius: 14px; object-fit: contain;
+      background: #FFFFFF; padding: 4px; border: 2px solid #F59E0B;
+      box-shadow: var(--card-shadow); flex-shrink: 0;
+    }
+    .brand-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .brand-title { margin: 0; font-size: 1.48rem; font-weight: 900; color: var(--text-high); line-height: 1.15; }
+
+    .mode-pill-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 24px; padding: 0 11px 1.5px; line-height: 1; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 900; letter-spacing: 0.6px;
+      background: var(--accent-grad); color: #FFFFFF; box-shadow: 0 2px 8px var(--accent-glow);
+    }
+    .dev-chip-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 24px; padding: 0 10px 1.5px; line-height: 1; border-radius: 999px;
+      font-size: 0.72rem; font-weight: 900; letter-spacing: 0.5px;
+      background: #F59E0B; color: #0B152E;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+    /* ライト/ダークトグルスイッチ */
+    .theme-switch { position: relative; display: inline-flex; align-items: center; width: 64px; height: 34px; flex-shrink: 0; cursor: pointer; }
+    .theme-switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .theme-switch-track {
+      position: relative; width: 100%; height: 100%; border-radius: 999px;
+      background: var(--bg-surface); border: 1px solid var(--border-color);
+      box-shadow: var(--card-shadow), inset 0 1px 3px rgba(11, 21, 46, 0.08);
+    }
+    .theme-switch-icon { position: absolute; top: 50%; width: 15px; height: 15px; z-index: 2; pointer-events: none; }
+    .theme-switch-icon.sun { left: 16px; transform: translate(-50%, -50%); color: #FFFFFF; }
+    .theme-switch-icon.moon { right: 16px; transform: translate(50%, -50%); color: var(--text-muted); opacity: 0.7; }
+    .theme-switch input:checked + .theme-switch-track .theme-switch-icon.sun { color: var(--text-muted); opacity: 0.65; }
+    .theme-switch input:checked + .theme-switch-track .theme-switch-icon.moon { color: #FFFFFF; opacity: 1; }
+    .theme-switch-knob {
+      position: absolute; top: 50%; left: 3px; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--accent-grad); transform: translate(0, -50%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); z-index: 1;
+    }
+    .theme-switch input:checked + .theme-switch-track .theme-switch-knob { transform: translate(30px, -50%); }
+
+    .admin-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      height: 38px; background: var(--accent-grad); border: none; color: var(--btn-text);
+      padding: 0 16px; line-height: 1; border-radius: 10px; font-weight: 800; font-size: 0.9rem;
+      cursor: pointer; white-space: nowrap; box-shadow: 0 3px 10px var(--accent-glow);
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .admin-btn span { display: inline-block; transform: translateY(-1px); }
+    .admin-btn .gear-svg { width: 17px; height: 17px; flex-shrink: 0; transition: transform 0.35s ease; }
+    .admin-btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .admin-btn:hover .gear-svg { transform: rotate(45deg); }
+
+    /* モード切替タブ */
+    .mode-switcher {
+      position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 5px;
+      border-radius: 14px; background: var(--bg-input); border: 1px solid var(--border-color);
+      box-shadow: inset 0 1px 4px rgba(11, 21, 46, 0.06); margin-bottom: 16px;
+    }
+    .mode-tab-slider {
+      position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px);
+      border-radius: 10px; background: var(--accent-grad); box-shadow: 0 4px 14px var(--accent-glow);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease; z-index: 1;
+    }
+    .mode-switcher[data-active="ctpr"] .mode-tab-slider { transform: translateX(100%); }
+    .mode-tab-btn {
+      position: relative; z-index: 2; border: none; background: transparent; color: var(--text-muted);
+      min-height: 44px; padding: 0 14px 1.5px; line-height: 1; border-radius: 10px;
+      font-size: 0.94rem; font-weight: 800; cursor: pointer; display: flex; align-items: center;
+      justify-content: center; gap: 8px; user-select: none;
+    }
+    .mode-tab-btn .tab-sub {
+      display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 8px 1.5px;
+      line-height: 1; font-size: 0.72rem; font-weight: 700; opacity: 0.78; border-radius: 999px;
+      background: rgba(100, 116, 139, 0.14);
+    }
+    .mode-tab-btn.active { color: #FFFFFF; }
+    .mode-tab-btn.active .tab-sub { background: rgba(255, 255, 255, 0.22); color: #FFFFFF; opacity: 1; }
+
+    /* スクロール追従 検索バー */
+    .search-sticky-bar {
+      position: sticky; top: 10px; z-index: 90; margin-bottom: 18px; border-radius: 14px;
+      transition: background-color 0.22s ease, box-shadow 0.22s ease, padding 0.22s ease, border-color 0.22s ease;
+      border: 1px solid transparent;
+    }
+    .search-sticky-bar.is-stuck {
+      background: var(--sticky-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      padding: 8px; border-color: var(--border-color); box-shadow: 0 8px 24px rgba(11, 21, 46, 0.14);
+    }
+    .search-container { display: flex; gap: 8px; width: 100%; align-items: center; }
+    .search-wrapper { position: relative; flex: 1; }
+    .search-wrapper input {
+      width: 100%; height: 44px; padding: 0 14px 2px; line-height: 1.2; background: var(--bg-surface);
+      border: 1.5px solid var(--border-color); color: var(--text-high); border-radius: 10px;
+      font-size: 0.95rem; outline: none;
+    }
+    .search-wrapper input:focus { border-color: var(--accent-main); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .search-btn {
+      display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 44px;
+      background: var(--accent-grad); border: none; color: #FFFFFF; border-radius: 10px; cursor: pointer;
+      flex-shrink: 0; box-shadow: 0 3px 10px var(--accent-glow);
+    }
+    .search-btn svg { width: 20px; height: 20px; display: block; }
+
+    /* キャラ絞込ボタン＆バー */
+    .char-filter-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px;
+      padding: 0 13px 1.5px; line-height: 1; background: var(--bg-surface); border: 1.5px solid var(--border-color);
+      color: var(--text-high); border-radius: 10px; font-size: 0.86rem; font-weight: 800; cursor: pointer;
+      flex-shrink: 0; white-space: nowrap;
+    }
+    .char-filter-btn:hover { border-color: var(--accent-main); color: var(--accent-main); }
+    .char-filter-btn.is-active { background: var(--accent-soft); border-color: var(--accent-main); color: var(--accent-deep); box-shadow: 0 0 0 2px var(--accent-glow); }
+    .char-filter-btn img { width: 22px; height: 22px; object-fit: contain; flex-shrink: 0; }
+
+    .fighter-active-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px;
+      padding: 7px 12px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent-border); flex-wrap: wrap;
+    }
+    .fighter-active-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .fighter-active-left img { width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; }
+    .fighter-active-name { font-size: 0.88rem; font-weight: 900; color: var(--text-high); }
+    .fighter-active-count {
+      display: inline-flex; align-items: center; height: 22px; padding: 0 9px 1px; line-height: 1;
+      border-radius: 999px; background: var(--accent-grad); color: #FFFFFF; font-size: 0.74rem; font-weight: 800;
+    }
+    .fighter-active-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .fighter-scope-pill, .fighter-clear-btn {
+      display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 10px 1.5px;
+      line-height: 1; border-radius: 8px; border: 1px solid var(--accent-border); background: var(--bg-surface);
+      color: var(--accent-deep); font-size: 0.76rem; font-weight: 800; cursor: pointer;
+    }
+    .fighter-clear-btn { border-color: var(--border-color); color: var(--text-muted); }
+    .fighter-clear-btn:hover { border-color: #EF4444; color: #EF4444; }
+
+    /* キャラ選択モーダル */
+    .fighter-modal-box {
+      width: 100%; max-width: 780px; max-height: 86vh; background: var(--bg-surface);
+      border: 1px solid var(--border-color); border-top: 4px solid var(--accent-main); border-radius: 16px;
+      padding: 20px 22px; box-shadow: 0 18px 46px rgba(11, 21, 46, 0.34); display: flex; flex-direction: column;
+      gap: 12px; overflow: hidden;
+    }
+    .fighter-modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .fighter-modal-title { margin: 0; font-size: 1.12rem; font-weight: 900; color: var(--text-high); display: flex; align-items: center; gap: 8px; }
+    .fighter-modal-close {
+      width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border-color); background: var(--bg-input);
+      color: var(--text-high); font-size: 1rem; font-weight: 800; cursor: pointer;
+    }
+    .fighter-modal-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fighter-modal-search {
+      flex: 1 1 220px; height: 38px; padding: 0 12px 1.5px; border-radius: 9px;
+      border: 1.5px solid var(--border-color); background: var(--bg-input); color: var(--text-high); font-size: 0.88rem; outline: none;
+    }
+    .fighter-scope-seg { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--bg-input); border: 1px solid var(--border-color); gap: 3px; }
+    .fighter-scope-seg button { height: 30px; padding: 0 11px 1.5px; line-height: 1; border: none; border-radius: 7px; background: transparent; color: var(--text-muted); font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+    .fighter-scope-seg button.active { background: var(--accent-grad); color: #FFFFFF; }
+    .fighter-only-present-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; color: var(--text-main); cursor: pointer; }
+    .fighter-grid-scroll { overflow-y: auto; padding-right: 4px; flex: 1; min-height: 180px; }
+    .fighter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; }
+    .fighter-tile {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 10px 6px 8px; border-radius: 11px; border: 1.5px solid var(--border-color); background: var(--bg-input);
+      color: var(--text-high); cursor: pointer; text-align: center;
+    }
+    .fighter-tile:hover, .fighter-tile.is-selected { border-color: var(--accent-main); background: var(--accent-soft); }
+    .fighter-tile.is-zero { opacity: 0.45; }
+    .fighter-tile img { width: 34px; height: 34px; object-fit: contain; }
+    .fighter-tile-name { font-size: 0.72rem; font-weight: 800; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fighter-tile-jp { font-size: 0.64rem; color: var(--text-muted); line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fighter-tile-count {
+      position: absolute; top: 5px; right: 5px; min-width: 20px; height: 18px; padding: 0 5px 1px; line-height: 1;
+      border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border-color);
+      color: var(--accent-main); font-size: 0.66rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    /* サジェスト・国旗・順位変動・カード */
+    .suggest-list {
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--bg-surface);
+      border: 1.5px solid var(--accent-main); border-radius: 12px; list-style: none; padding: 4px 0; margin: 0;
+      max-height: 360px; overflow-y: auto; z-index: 120; box-shadow: 0 12px 30px rgba(11, 21, 46, 0.18);
+    }
+    .suggest-item { padding: 10px 14px; border-bottom: 1px solid var(--border-color); cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.92rem; }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:hover { background: var(--accent-grad); color: #FFFFFF; }
+    .suggest-rank { font-weight: 800; flex-shrink: 0; font-size: 0.86rem; color: var(--accent-main); }
+    .suggest-item:hover .suggest-rank, .suggest-item:hover .suggest-name, .suggest-item:hover .suggest-score { color: #FFFFFF; }
+    .suggest-name-wrapper { flex: 1 1 80px; min-width: 80px; overflow: hidden; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    .suggest-name { display: inline-block; font-weight: 800; color: var(--text-high); }
+    .match-text { font-weight: 900; color: var(--accent-main); text-decoration: underline; }
+    .suggest-item:hover .match-text { color: #FFFFFF; text-decoration: none; }
+    .suggest-official { display: inline-flex; align-items: center; height: 20px; font-size: 0.68rem; background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%); color: #0B152E; padding: 0 7px 1px; line-height: 1; border-radius: 999px; font-weight: 800; }
+    .suggest-score { font-weight: 800; color: var(--text-muted); flex-shrink: 0; font-size: 0.84rem; margin-left: auto; }
+
+    .flag-icon { display: inline-block; width: 33px; height: 22px; border-radius: 3px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(15, 23, 42, 0.14); vertical-align: middle; }
+    .flag-icon.flag-canton-left { object-position: left center; }
+    .flag-icon.flag-pad-ch { object-fit: contain; background-color: #D52B1E; }
+    .flag-icon.flag-pad-va { object-fit: contain; background-color: #FFE000; }
+    .flag-icon.flag-pad-np { object-fit: contain; background-color: transparent; border-color: transparent; }
+    .flag-icon-sm { width: 21px; height: 14px; border-radius: 2px; }
+
+    .rank-row { display: flex; align-items: center; gap: 9px; margin: 0 0 8px 0; flex-wrap: wrap; }
+    .rank-text { color: var(--accent-main); font-size: 1.45rem; font-weight: 900; margin: 0; line-height: 1.05; }
+    .rank-delta { display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: 22px; font-size: 0.78rem; font-weight: 800; padding: 0 9px 1.5px; border-radius: 999px; line-height: 1; white-space: nowrap; }
+    .rank-delta-up { color: #15803D; background: #DCFCE7; border: 1px solid #86EFAC; }
+    .rank-delta-down { color: #B91C1C; background: #FEE2E2; border: 1px solid #FCA5A5; }
+    .rank-delta-same { color: var(--text-muted); background: var(--bg-input); border: 1px solid var(--border-color); }
+    :root[data-theme="dark"] .rank-delta-up { color: #4ADE80; background: rgba(34, 197, 94, 0.16); border-color: rgba(74, 222, 128, 0.45); }
+    :root[data-theme="dark"] .rank-delta-down { color: #F87171; background: rgba(239, 68, 68, 0.16); border-color: rgba(248, 113, 113, 0.45); }
+    .rank-delta-sm { height: 18px; font-size: 0.7rem; padding: 0 6px 1px; }
+
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+    .page-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; background-color: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-main); padding: 0 12px 1.5px; line-height: 1; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+    .page-btn.active { background: var(--accent-grad); color: #FFFFFF; border-color: transparent; box-shadow: 0 3px 10px var(--accent-glow); }
+    .page-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .player-card {
+      position: relative; border: 1px solid var(--border-color); border-left: 5px solid var(--accent-main);
+      border-radius: 14px; padding: 20px 22px; margin-bottom: 18px; background: var(--bg-surface);
+      box-shadow: var(--card-shadow); cursor: pointer; transition: transform 0.18s ease, box-shadow 0.22s ease;
+    }
+    .player-card:hover { background: var(--bg-hover); box-shadow: var(--card-shadow-hover); transform: translateY(-1px); }
+    .caution-card { box-shadow: 0 0 0 2.5px #F59E0B, var(--card-shadow); }
+    .caution-badge { position: absolute; top: -12px; right: 16px; display: inline-flex; align-items: center; gap: 4px; height: 24px; background: #FACC15; color: #0B152E; padding: 0 11px 1.5px; line-height: 1; border-radius: 999px; font-size: 0.78rem; font-weight: 800; z-index: 5; }
+    .card-main-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; width: 100%; }
+    .card-left-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
+    .name-char-container { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
+    .name-text { color: var(--text-high); font-size: clamp(1.25rem, 4.5vw, 1.85rem); font-weight: 900; margin: 0; white-space: nowrap; line-height: 1.15; }
+    .char-icon-group { display: inline-flex; gap: 4px; align-items: center; background: var(--icon-bg); padding: 4px 8px; border-radius: 9px; border: 1px solid var(--border-color); flex-shrink: 0; }
+    .char-icon { width: 30px; height: 30px; object-fit: contain; }
+    .official-rank-badge { background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%); color: #0B152E; height: 26px; padding: 0 10px 1.5px; line-height: 1; border-radius: 999px; font-size: 0.8rem; font-weight: 800; display: inline-flex; align-items: center; white-space: nowrap; }
+    .score-box { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; text-align: right; padding: 6px 12px 7px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent-border); flex-shrink: 0; }
+    .score-label { font-size: 0.7rem; font-weight: 800; color: var(--accent-main); text-transform: uppercase; letter-spacing: 0.8px; line-height: 1; margin-bottom: 2px; }
+    .score-text { color: var(--accent-deep); font-size: 1.75rem; font-weight: 900; line-height: 1.05; }
+    .links-row { display: flex; align-items: center; gap: 12px; }
+    .startgg-link, .supermajor-link { position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 26px; flex-shrink: 0; }
+    .startgg-icon, .supermajor-icon { width: 26px; height: auto; display: block; border-radius: 5px; opacity: 0.92; }
+    .disc-chip { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 28px; background-color: var(--bg-input); border: 1px solid var(--border-color); padding: 0 9px 1.5px; line-height: 1; border-radius: 7px; font-size: 0.82rem; font-weight: 700; color: var(--text-main); position: relative; z-index: 2; cursor: pointer; }
+    .disc-chip:hover { background: var(--accent-grad); color: #FFFFFF; border-color: transparent; }
+
+    .history-wrapper { display: none; margin-top: 18px; }
+    .player-card.expanded .history-wrapper { display: block; }
+    .history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+    .history-card { border: 1px solid var(--accent-border); border-top: 3px solid var(--accent-main); border-radius: 10px; padding: 14px; background: var(--accent-soft); display: flex; flex-direction: column; }
+    .history-event { color: var(--text-high); font-size: 1.18rem; font-weight: 900; margin-bottom: 2px; }
+    .history-date { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 12px; }
+    .history-place { color: var(--accent-deep); font-size: 1.7rem; font-weight: 900; text-align: center; margin-top: auto; }
+    #loading { text-align: center; color: var(--accent-main); font-size: 1rem; font-weight: 700; margin: 48px 0; line-height: 1.7; }
+
+    /* シーディング画面 */
+    .seeding-header-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+    .seeding-header-bar h1 { color: var(--text-high); margin: 0; font-size: 1.55rem; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+    .back-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 38px; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-high); padding: 0 16px 1.5px; line-height: 1; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; }
+    .seed-input-group { background: var(--bg-surface); padding: 16px 20px; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); margin-bottom: 18px; display: flex; gap: 12px; align-items: center; }
+    .seed-input-group input { flex: 1; height: 44px; padding: 0 14px 2px; background: var(--bg-input); border: 1.5px solid var(--border-color); color: var(--text-high); border-radius: 10px; font-size: 0.95rem; outline: none; }
+    .seed-input-group button { display: inline-flex; align-items: center; justify-content: center; height: 44px; background: var(--accent-grad); color: #FFFFFF; border: none; border-radius: 10px; font-weight: 800; font-size: 0.95rem; cursor: pointer; padding: 0 24px 1.5px; white-space: nowrap; }
+
+    .seeding-dashboard-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; margin-bottom: 18px; align-items: stretch; }
+    .seeding-dashboard-grid.single-col { grid-template-columns: 1fr; }
+    .seeding-action-card, .station-panel { background: var(--bg-surface); padding: 20px; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); display: flex; flex-direction: column; gap: 12px; justify-content: space-between; }
+    .seeding-event-title { color: var(--accent-deep); font-size: 1.22rem; font-weight: 900; margin: 0; }
+    .seeding-summary-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; }
+    .summary-pill { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px 1.5px; line-height: 1; border-radius: 999px; background: var(--bg-input); border: 1px solid var(--border-color); font-weight: 700; color: var(--text-high); }
+    .summary-pill.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .reflect-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 46px; padding: 0 18px 1.5px; background: var(--accent-grad); color: #FFFFFF; border: none; border-radius: 10px; font-size: 0.98rem; font-weight: 800; cursor: pointer; }
+    .reflect-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .seed-sub-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .reset-order-btn { display: inline-flex; align-items: center; height: 32px; background: transparent; border: 1px solid var(--accent-border); color: var(--accent-main); padding: 0 12px 1.5px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .station-panel-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .station-panel-title { color: var(--accent-deep); font-weight: 800; font-size: 1rem; }
+    .station-panel-desc { color: var(--text-muted); font-size: 0.82rem; margin-top: 3px; }
+    .station-panel-right { display: flex; align-items: center; gap: 12px; }
+    .station-switch { position: relative; display: inline-block; width: 52px; height: 28px; flex-shrink: 0; }
+    .station-switch input { opacity: 0; width: 0; height: 0; }
+    .station-slider { position: absolute; cursor: pointer; inset: 0; background-color: var(--bg-input); border: 2px solid var(--border-color); transition: 0.25s; border-radius: 30px; }
+    .station-slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: var(--text-muted); transition: 0.25s; border-radius: 50%; }
+    .station-switch input:checked + .station-slider { background: var(--accent-grad); border-color: transparent; }
+    .station-switch input:checked + .station-slider:before { transform: translateX(24px); background-color: #FFFFFF; }
+    .station-now-btn { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 14px 1.5px; background: var(--accent-grad); color: #FFFFFF; border: none; border-radius: 8px; font-weight: 800; font-size: 0.85rem; cursor: pointer; }
+    .station-status-bar { display: none; padding: 10px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; line-height: 1.5; border: 1px solid var(--border-color); background: var(--bg-input); }
+    .station-status-bar.watching { display: block; border-color: #F59E0B; color: var(--warn-text); background: var(--warn-bg); }
+    .station-status-bar.completed { display: block; border-color: #22C55E; color: #15803D; background: #F0FDF4; }
+    :root[data-theme="dark"] .station-status-bar.completed { color: #4ADE80; background: rgba(34, 197, 94, 0.14); }
+
+    .seed-table-wrap { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: 14px; box-shadow: var(--card-shadow); overflow-x: auto; }
+    .seed-table { width: 100%; border-collapse: collapse; min-width: 860px; }
+    .seed-table th { text-align: left; color: var(--text-muted); font-size: 0.84rem; font-weight: 800; padding: 13px 12px; border-bottom: 1px solid var(--border-color); background: var(--bg-input); white-space: nowrap; }
+    .seed-table td { padding: 11px 12px; font-size: 0.92rem; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+    .seed-row { cursor: grab; }
+    .seed-row:hover { background-color: var(--bg-hover); }
+    .seed-row.dragging { opacity: 0.45; }
+    .seed-row.drag-over { border-top: 2px solid var(--accent-main); }
+    .seed-row.has-warning { background-color: rgba(245, 158, 11, 0.06); }
+    .seed-num-cell { text-align: center; font-weight: 900; color: var(--accent-main); white-space: nowrap; }
+    .drag-handle { color: var(--text-muted); margin-right: 6px; user-select: none; }
+    .seed-player-cell { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .player-link { color: var(--text-high); text-decoration: none; font-weight: 800; }
+    .player-link:hover { color: var(--accent-main); text-decoration: underline; }
+    .champ-badge { display: inline-flex; align-items: center; height: 22px; background: var(--accent-grad); color: #FFFFFF; padding: 0 8px 1.5px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .seed-rank-badge { display: inline-flex; align-items: center; height: 22px; background: linear-gradient(135deg, #FDE047 0%, #F59E0B 100%); color: #0B152E; padding: 0 8px 1.5px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .seed-warning-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .seed-warn-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px 1.5px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; border: 1px solid var(--warn-border); background: var(--warn-bg); color: var(--warn-text); }
+    .seed-warn-chip.warn-rank { border-color: var(--warn-danger-border); background: var(--warn-danger-bg); color: var(--warn-danger-text); }
+    .seed-warn-chip.warn-first { border-color: var(--warn-info-border); background: var(--warn-info-bg); color: var(--warn-info-text); }
+    .seed-warn-empty { color: var(--text-muted); opacity: 0.45; }
+    .seed-half-divider td { background: var(--accent-soft); color: var(--accent-deep); font-size: 0.78rem; font-weight: 800; text-align: center; padding: 6px 12px; border-top: 1px dashed var(--accent-main); border-bottom: 1px dashed var(--accent-main); }
+
+    /* モーダル＆認証 */
+    .modal-overlay { position: fixed; inset: 0; background: var(--modal-bg); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 20px; backdrop-filter: blur(4px); }
+    .modal-box { width: 100%; max-width: 440px; background: var(--bg-surface); border: 1px solid var(--border-color); border-top: 4px solid var(--accent-main); border-radius: 16px; padding: 24px; box-shadow: 0 18px 42px rgba(11, 21, 46, 0.28); }
+    .modal-message { color: var(--text-high); font-size: 0.95rem; line-height: 1.65; margin: 0 0 20px; white-space: pre-line; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+    .modal-btn { display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 18px 1.5px; border-radius: 9px; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
+    .modal-btn-cancel { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+    .modal-btn-ok { background: var(--accent-grad); border: none; color: #FFFFFF; }
+    .oauth-modal-title { color: var(--text-high); font-size: 1.15rem; font-weight: 900; margin: 0 0 10px; }
+    .oauth-modal-desc { color: var(--text-main); font-size: 0.88rem; line-height: 1.6; margin: 0 0 14px; }
+    .oauth-condition-box { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px 14px; font-size: 0.83rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
+    .oauth-error-box { background: var(--warn-danger-bg); border: 1px solid var(--warn-danger-border); color: var(--warn-danger-text); border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; margin-bottom: 14px; white-space: pre-line; }
+    .oauth-loading-box { text-align: center; color: var(--accent-main); font-size: 0.92rem; font-weight: 800; padding: 14px 0; }
+    .oauth-login-btn { width: 100%; height: 44px; padding: 0 18px 1.5px; background: var(--accent-grad); color: #FFFFFF; border: none; border-radius: 10px; font-size: 0.96rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; }
+    .oauth-login-btn img { height: 20px; border-radius: 3px; }
+    .oauth-cancel-btn { width: 100%; height: 38px; background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); border-radius: 10px; font-size: 0.88rem; font-weight: 700; cursor: pointer; }
+
+    .auth-user-area { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .auth-user-badge { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 1.5px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--text-high); font-size: 0.82rem; font-weight: 800; }
+    .auth-role-tag { display: inline-flex; align-items: center; height: 20px; background: var(--accent-grad); color: #FFFFFF; padding: 0 7px 1px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; }
+    .logout-btn { display: inline-flex; align-items: center; justify-content: center; height: 32px; background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-muted); padding: 0 12px 1.5px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+    .logout-btn:hover { border-color: #EF4444; color: #EF4444; }
+
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--bg-surface); color: var(--text-high); border: 1.5px solid #F59E0B;
+      padding: 11px 22px 12px; border-radius: 999px; font-weight: 800; font-size: 0.88rem;
+      box-shadow: 0 10px 28px rgba(11, 21, 46, 0.25); opacity: 0; pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s; z-index: 9999; max-width: 90vw; text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 900px) { .seeding-dashboard-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) {
+      .page-body-pad { padding: 16px 12px 0; }
+      .brand-logo { width: 46px; height: 46px; }
+      .brand-title { font-size: 1.2rem; }
+      .char-filter-btn .char-filter-label { display: none; }
+      .player-card { padding: 16px; }
+      .score-text { font-size: 1.45rem; }
+      .seed-input-group { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 🧪 DEV 環境識別バナー -->
+  <div class="dev-env-banner">
+    <div class="dev-env-banner-inner">
+      <div class="dev-env-left">
+        <span class="dev-env-pill">🧪 DEV ENVIRONMENT</span>
+        <span>テスト専用ページ（<code>_dev</code> シート参照・start.gg 書き込みはドライラン保護中）</span>
+      </div>
+      <div class="dev-env-links">
+        <a id="devAdminBannerLink" class="dev-env-link" href="./admin_dev.html?tab=mtpr">🛠️ DEV 管理者ページ</a>
+        <a id="prodSwitchBannerLink" class="dev-env-link" href="./index.html?tab=mtpr">🏠 本番 WSP Stats へ</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast"></div>
+
+  <!-- カスタム確認モーダル -->
+  <div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <p id="confirmMessage" class="modal-message"></p>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" class="modal-btn modal-btn-cancel">キャンセル</button>
+        <button id="confirmOkBtn" class="modal-btn modal-btn-ok">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- start.gg OAuth2 ログインモーダル（本番認証とSSO共有） -->
+  <div id="oauthModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3 class="oauth-modal-title">🔐 運営スタッフ認証（DEV / start.gg）</h3>
+      <p class="oauth-modal-desc">
+        本番の start.gg OAuth セッションを共有して DEV シーディング画面へログインします。
+      </p>
+      <div id="oauthConditionBox" class="oauth-condition-box">
+        最新回の大会ページで <strong>Manager権限以上</strong>（Admin / Manager）を保持している必要があります。
+      </div>
+      <div id="oauthErrorBox" class="oauth-error-box hidden"></div>
+      <div id="oauthLoadingBox" class="oauth-loading-box hidden">⏳ start.gg の権限を確認しています...</div>
+      <div id="oauthActionArea">
+        <button id="oauthLoginBtn" class="oauth-login-btn" onclick="startStartGGOAuthLogin()">
+          <img src="https://i.imgur.com/fd8fScu.png" alt="start.gg" onerror="this.style.display='none'">
+          <span>start.gg でログインして認証する</span>
+        </button>
+        <button class="oauth-cancel-btn" onclick="closeOAuthModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- キャラ絞り込みモーダル -->
+  <div id="fighterFilterModal" class="modal-overlay hidden" onclick="if(event.target===this) closeFighterFilterModal()">
+    <div class="fighter-modal-box" role="dialog" aria-modal="true" aria-labelledby="fighterModalTitle">
+      <div class="fighter-modal-header">
+        <h3 id="fighterModalTitle" class="fighter-modal-title">
+          <span>🎮 ファイターで絞り込み</span>
+          <span id="fighterModalModeBadge" class="mode-pill-badge">MTPR</span>
+        </h3>
+        <button type="button" class="fighter-modal-close" onclick="closeFighterFilterModal()" aria-label="閉じる">✕</button>
+      </div>
+      <div class="fighter-modal-controls">
+        <input type="text" id="fighterModalSearchInput" class="fighter-modal-search" placeholder="キャラ名で検索（英語 / 日本語対応：例 Cloud, ホムヒカ）" oninput="handleFighterModalSearch(this.value)" autocomplete="off">
+        <div class="fighter-scope-seg">
+          <button type="button" id="scopeSegAllBtn" class="active" onclick="setFighterFilterScope(true)">メイン＋サブ</button>
+          <button type="button" id="scopeSegMainBtn" onclick="setFighterFilterScope(false)">メインのみ</button>
+        </div>
+        <label class="fighter-only-present-label">
+          <input type="checkbox" id="fighterOnlyPresentCb" onchange="toggleFighterOnlyPresent(this.checked)">
+          <span>登録ありのみ</span>
+        </label>
+        <button type="button" id="fighterModalClearBtn" class="fighter-clear-btn hidden" onclick="clearFighterFilter(true)">絞り込み解除</button>
+      </div>
+      <div class="fighter-grid-scroll">
+        <div id="fighterGrid" class="fighter-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-body-pad">
+    <!-- ランキング一覧画面 -->
+    <div id="view-ranking" class="container">
+      <header class="top-header">
+        <div class="brand-area">
+          <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Stats Logo" class="brand-logo" onerror="this.style.display='none'">
+          <div class="brand-title-row">
+            <h1 class="brand-title">WSP Stats</h1>
+            <span class="dev-chip-badge">DEV</span>
+            <span id="headerModeBadge" class="mode-pill-badge">MTPR</span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <label class="theme-switch" title="ライト / ダークモード切替">
+            <input type="checkbox" id="themeToggleCheckbox" onchange="toggleTheme()">
+            <span class="theme-switch-track">
+              <span class="theme-switch-knob"></span>
+              <svg class="theme-switch-icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+              <svg class="theme-switch-icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </span>
+          </label>
+          <button class="admin-btn" onclick="openSeeding()">
+            <svg class="gear-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <span>シード設定</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- MTPR / CTPR 切替タブ -->
+      <div id="rankingModeSwitcher" class="mode-switcher" data-active="mtpr" role="tablist">
+        <div class="mode-tab-slider" aria-hidden="true"></div>
+        <button id="tabBtnMtpr" class="mode-tab-btn active" role="tab" onclick="switchMode('mtpr')">
+          SPECIAL 1on1 <span class="tab-sub">MTPR-DEV</span>
+        </button>
+        <button id="tabBtnCtpr" class="mode-tab-btn" role="tab" onclick="switchMode('ctpr')">
+          カジュアルトーナメント <span class="tab-sub">CTPR-DEV</span>
+        </button>
+      </div>
+
+      <!-- 検索バー -->
+      <div id="searchStickySentinel" style="height:1px; margin-bottom:-1px;"></div>
+      <div id="searchStickyBar" class="search-sticky-bar">
+        <div class="search-container">
+          <div class="search-wrapper">
+            <input type="text" id="searchInput" placeholder="プレイヤー名 または Discriminator で検索..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') searchPlayer()" autocomplete="off">
+            <ul id="suggestList" class="suggest-list hidden"></ul>
+          </div>
+          <button class="search-btn" onclick="searchPlayer()" aria-label="検索">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </button>
+          <button id="charFilterBtn" type="button" class="char-filter-btn" onclick="openFighterFilterModal()">
+            <span id="charFilterBtnIcon">🎮</span>
+            <span id="charFilterBtnLabel" class="char-filter-label">キャラ絞込</span>
+          </button>
+        </div>
+        <div id="fighterActiveBar" class="fighter-active-bar hidden">
+          <div class="fighter-active-left">
+            <img id="fighterActiveIcon" src="" alt="" onerror="this.style.display='none'">
+            <span id="fighterActiveName" class="fighter-active-name"></span>
+            <span id="fighterActiveCount" class="fighter-active-count">0名</span>
+          </div>
+          <div class="fighter-active-right">
+            <button type="button" id="fighterActiveScopeBtn" class="fighter-scope-pill" onclick="toggleFighterFilterScopeQuick()">対象: メイン＋サブ</button>
+            <button type="button" class="fighter-scope-pill" onclick="openFighterFilterModal()">キャラ変更</button>
+            <button type="button" class="fighter-clear-btn" onclick="clearFighterFilter(false)">✕ 解除</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="pagination" id="pagination-top"></div>
+      <div id="loading">🧪 DEV ランキングデータを読み込み中...</div>
+      <div id="ranking-list"></div>
+      <div class="pagination" id="pagination-bottom" style="margin-top: 18px;"></div>
+    </div>
+
+    <!-- シーディング画面（DEV GAS 接続・ドライラン保護） -->
+    <div id="view-seeding" class="container seeding-container hidden">
+      <div class="seeding-header-bar">
+        <button class="back-btn" onclick="showRanking()">↩ DEVランキングに戻る</button>
+        <h1>
+          <span id="seedingTitleText">MTPR Seeding Tool</span>
+          <span class="dev-chip-badge">DEV</span>
+          <span id="seedingModeBadge" class="mode-pill-badge">MTPR</span>
+        </h1>
+        <div id="seedAuthUserArea" class="auth-user-area"></div>
+      </div>
+
+      <div id="seedingModeSwitcher" class="mode-switcher" data-active="mtpr" role="tablist">
+        <div class="mode-tab-slider" aria-hidden="true"></div>
+        <button id="seedTabBtnMtpr" class="mode-tab-btn active" role="tab" onclick="switchMode('mtpr')">
+          SPECIAL 1on1 <span class="tab-sub">MTPR-DEV</span>
+        </button>
+        <button id="seedTabBtnCtpr" class="mode-tab-btn" role="tab" onclick="switchMode('ctpr')">
+          カジュアルトーナメント <span class="tab-sub">CTPR-DEV</span>
+        </button>
+      </div>
+
+      <div class="seed-input-group">
+        <input type="text" id="tSlug" placeholder="大会番号 (例: 254)、start.gg URL、または test を入力" onkeydown="if(event.key==='Enter') genSeed()">
+        <button onclick="genSeed()">🧪 DEVシード作成</button>
+      </div>
+
+      <div id="seed-loading" style="display:none; text-align:center; color:var(--accent-main); padding: 20px 0; font-weight:800;">
+        ⏳ DEV GAS 経由で参加者リストと _dev 実績を読み込み中...
+      </div>
+
+      <div id="resultArea" style="display:none;">
+        <div id="seedingDashboardGrid" class="seeding-dashboard-grid">
+          <div class="seeding-action-card">
+            <div>
+              <h2 id="eventName" class="seeding-event-title"></h2>
+              <div id="seedingSummaryRow" class="seeding-summary-row" style="margin-top: 8px;"></div>
+            </div>
+            <button id="reflectBtn" class="reflect-btn" onclick="reflectSeed()">
+              🧪 [DEV] シード反映テスト（ドライラン）
+            </button>
+            <div class="seed-sub-actions">
+              <button class="reset-order-btn" onclick="resetManualSeedOrder()">🔄 手動並び替えをリセット</button>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">※行をドラッグ＆ドロップで並び替え可能</span>
+            </div>
+          </div>
+
+          <div id="stationPanelBox" class="station-panel">
+            <div class="station-panel-top">
+              <div>
+                <div class="station-panel-title">🎛️ Station自動割り振り（DEVドライラン）</div>
+                <div class="station-panel-desc">テスト環境のため start.gg 本番へは書き込みません</div>
+              </div>
+              <div class="station-panel-right">
+                <label class="station-switch">
+                  <input type="checkbox" id="autoStationToggle" onchange="toggleAutoStation()">
+                  <span class="station-slider"></span>
+                </label>
+                <button id="assignStationNowBtn" class="station-now-btn" onclick="assignStationsNow()">🧪 テスト実行</button>
+              </div>
+            </div>
+            <div id="stationStatusBar" class="station-status-bar"></div>
+          </div>
+        </div>
+
+        <div id="seedListView" class="seed-table-wrap">
+          <table class="seed-table">
+            <thead>
+              <tr>
+                <th style="width: 78px; text-align: center;">Seed</th>
+                <th style="width: 28%;">Player</th>
+                <th style="width: 28%;">警告 <span style="font-size:0.74rem; font-weight:normal;">(初期下位半分×要確認)</span></th>
+                <th style="width: 26%;">Result <span style="font-size:0.74rem; font-weight:normal;">(直近3大会)</span></th>
+                <th style="width: 90px; text-align: right;">Score</th>
+              </tr>
+            </thead>
+            <tbody id="seedListBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =================================================================
+    // ⚙️ DEV 専用エンドポイント設定
+    // ・データ読み書き：テスト用 DEV GAS（_dev シート専用）
+    // ・OAuth 認証のみ：本番 MTPR GAS と SSO 共有（start.gg 側設定不要）
+    // =================================================================
+    const MTPR_DEV_GAS_URL = "https://script.google.com/macros/s/AKfycbzrcLwfcIisTbPW8ISewGoJYlcCQ3L-mU-toUpt00blDH3-_-Ayoj3lPR8OP5U5obHI/exec";
+    const CTPR_DEV_GAS_URL = "https://script.google.com/macros/s/AKfycbwe70CAgIlBF7_AcSrtcWDRHTERQ4PW2Gq_s2YswiRCdggSryu_u9VpDdzfZ76dXGYx/exec";
+    const PROD_AUTH_GAS_URL = "https://script.google.com/macros/s/AKfycby7LcmYBeJ4RwtlUrjLkTcU_NyDCZg1jm9R3HVXdNMJsSE2p6Bh08tn7uIlWygTqFeleQ/exec";
+
+    const ALLOWED_ADMIN_DISCRIMINATOR = "cde684b6";
+    const SEED_SESSION_STORAGE_KEY = "mtpr_seed_session_token";
+    const OAUTH_STATE_STORAGE_KEY  = "mtpr_oauth_state";
+
+    const MODE_CONFIG = {
+      mtpr: { key: "mtpr", badge: "MTPR", seedingTitle: "MTPR Seeding Tool", gasUrl: MTPR_DEV_GAS_URL, hasStation: true },
+      ctpr: { key: "ctpr", badge: "CTPR", seedingTitle: "CTPR Seeding Tool", gasUrl: CTPR_DEV_GAS_URL, hasStation: false }
+    };
+
+    const FIGHTER_BASE_URL = "https://tesnoo.github.io/WSP-MTPR/fighters";
+    const STARTGG_ICON_URL = "https://i.imgur.com/fd8fScu.png";
+    const SUPERMAJOR_ICON_URL = "https://www.supermajor.gg/app-icon-cropped.png";
+    const CAUTION_IMG = '<img src="https://bizillust.nds-tyo.co.jp/wp-content/uploads/2020/12/other-warning-01-red.png" style="height:1.15em; vertical-align:-0.2em;" alt="注意">';
+
+    const LEFT_CANTON_FLAGS = new Set([
+      "us", "au", "nz", "tw", "gr", "my", "cl", "uy", "lr", "tg",
+      "pr", "ws", "to", "fj", "tv", "ck", "nu", "bm", "ky", "fk",
+      "ms", "pn", "sh", "tc", "vg"
+    ]);
+
+    const FIGHTER_CATALOG = [
+      { name: "Banjo-Kazooie", jp: "バンジョー＆カズーイ バンカズ" },
+      { name: "Bayonetta", jp: "ベヨネッタ ベヨ" },
+      { name: "Bowser", jp: "クッパ" },
+      { name: "Bowser Jr.", jp: "クッパJr. クッパジュニア パジュニ" },
+      { name: "Byleth", jp: "ベレト ベレス ベレトス" },
+      { name: "Captain Falcon", jp: "キャプテン・ファルコン CF" },
+      { name: "Chrom", jp: "クロム" },
+      { name: "Cloud", jp: "クラウド" },
+      { name: "Corrin", jp: "カムイ" },
+      { name: "Daisy", jp: "デイジー" },
+      { name: "Dark Pit", jp: "ブラックピット ブラピ" },
+      { name: "Dark Samus", jp: "ダークサムス ダムス" },
+      { name: "Diddy Kong", jp: "ディディーコング ディディー" },
+      { name: "Donkey Kong", jp: "ドンキーコング ドンキー DK" },
+      { name: "Dr. Mario", jp: "ドクターマリオ ドクマリ" },
+      { name: "Duck Hunt", jp: "ダックハント ダクハン" },
+      { name: "Falco", jp: "ファルコ" },
+      { name: "Fox", jp: "フォックス" },
+      { name: "Ganondorf", jp: "ガノンドロフ ガノン" },
+      { name: "Greninja", jp: "ゲッコウガ" },
+      { name: "Hero", jp: "勇者 ゆうしゃ" },
+      { name: "Ice Climbers", jp: "アイスクライマー アイクラ" },
+      { name: "Ike", jp: "アイク" },
+      { name: "Incineroar", jp: "ガオガエン ガエン" },
+      { name: "Inkling", jp: "インクリング イカ" },
+      { name: "Isabelle", jp: "しずえ" },
+      { name: "Jigglypuff", jp: "プリン" },
+      { name: "Joker", jp: "ジョーカー" },
+      { name: "Kazuya", jp: "カズヤ" },
+      { name: "Ken", jp: "ケン" },
+      { name: "King Dedede", jp: "デデデ" },
+      { name: "King K. Rool", jp: "キングクルール クルール" },
+      { name: "Kirby", jp: "カービィ" },
+      { name: "Link", jp: "リンク" },
+      { name: "Little Mac", jp: "リトルマック マック" },
+      { name: "Lucario", jp: "ルカリオ" },
+      { name: "Lucas", jp: "リュカ" },
+      { name: "Lucina", jp: "ルキナ" },
+      { name: "Luigi", jp: "ルイージ" },
+      { name: "Mario", jp: "マリオ" },
+      { name: "Marth", jp: "マルス" },
+      { name: "Mega Man", jp: "ロックマン ロクマン" },
+      { name: "Meta Knight", jp: "メタナイト" },
+      { name: "Mewtwo", jp: "ミュウツー" },
+      { name: "Mii Brawler", jp: "格闘Mii かくとう" },
+      { name: "Mii Gunner", jp: "射撃Mii しゃげき" },
+      { name: "Mii Swordfighter", jp: "剣術Mii けんじゅつ" },
+      { name: "Min Min", jp: "ミェンミェン 麺" },
+      { name: "Mr. Game & Watch", jp: "Mr.ゲーム＆ウォッチ ゲッチ GW" },
+      { name: "Ness", jp: "ネス" },
+      { name: "Olimar", jp: "ピクミン＆オリマー ピクオリ" },
+      { name: "Pac-Man", jp: "パックマン" },
+      { name: "Palutena", jp: "パルテナ" },
+      { name: "Peach", jp: "ピーチ" },
+      { name: "Pichu", jp: "ピチュー" },
+      { name: "Pikachu", jp: "ピカチュウ" },
+      { name: "Piranha Plant", jp: "パックンフラワー パックン" },
+      { name: "Pit", jp: "ピット" },
+      { name: "Pokemon Trainer", jp: "ポケモントレーナー ポケトレ" },
+      { name: "Pyra & Mythra", jp: "ホムラ&ヒカリ ホムラ ヒカリ ホムヒカ" },
+      { name: "R.O.B.", jp: "ロボット ロボ" },
+      { name: "Richter", jp: "リヒター" },
+      { name: "Ridley", jp: "リドリー" },
+      { name: "Robin", jp: "ルフレ" },
+      { name: "Rosalina", jp: "ロゼッタ＆チコ ロゼチコ" },
+      { name: "Roy", jp: "ロイ" },
+      { name: "Ryu", jp: "リュウ" },
+      { name: "Samus", jp: "サムス" },
+      { name: "Sephiroth", jp: "セフィロス" },
+      { name: "Sheik", jp: "シーク" },
+      { name: "Shulk", jp: "シュルク" },
+      { name: "Simon Belmont", jp: "シモン" },
+      { name: "Snake", jp: "スネーク" },
+      { name: "Sonic", jp: "ソニック" },
+      { name: "Sora", jp: "ソラ" },
+      { name: "Steve", jp: "スティーブ アレックス ゾンビ エンダーマン" },
+      { name: "Terry", jp: "テリー" },
+      { name: "Toon Link", jp: "トゥーンリンク トゥーン" },
+      { name: "Villager", jp: "むらびと" },
+      { name: "Wario", jp: "ワリオ" },
+      { name: "Wii Fit Trainer", jp: "Wii Fit トレーナー フィットレ" },
+      { name: "Wolf", jp: "ウルフ" },
+      { name: "Yoshi", jp: "ヨッシー" },
+      { name: "Young Link", jp: "こどもリンク ヤンリン" },
+      { name: "Zelda", jp: "ゼルダ" },
+      { name: "Zero Suit Samus", jp: "ゼロスーツサムス ゼロサム ZSS" }
+    ];
+
+    let currentMode = document.documentElement.getAttribute('data-mode') === 'ctpr' ? 'ctpr' : 'mtpr';
+    const rankingCache = { mtpr: null, ctpr: null };
+    const latestWspByMode = { mtpr: 0, ctpr: 0 };
+    const pageByMode = { mtpr: 1, ctpr: 1 };
+    const itemsPerPage = 50;
+
+    let selectedFighterFilter = "";
+    let fighterFilterIncludeSubs = true;
+    let fighterModalSearch = "";
+    let fighterModalOnlyPresent = false;
+
+    let gId = null;
+    let gList = [];
+    let gEventName = "";
+    let dragSrcIndex = null;
+    let toastTimer = null;
+    const seedingCache = { mtpr: null, ctpr: null };
+
+    let seedSessionToken = "";
+    let seedAuthUser = null;
+    let oauthConfigCache = null;
+
+    function getActiveGasUrl() { return MODE_CONFIG[currentMode].gasUrl; }
+    function getAllData() { return rankingCache[currentMode] || []; }
+    function getLatestWspNum() { return latestWspByMode[currentMode] || 0; }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
+    }
+
+    function showConfirmModal(message) {
+      return new Promise(resolve => {
+        const modal = document.getElementById('confirmModal');
+        const msgEl = document.getElementById('confirmMessage');
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+        if (!modal || !msgEl || !okBtn || !cancelBtn) { resolve(false); return; }
+        msgEl.textContent = message;
+        modal.classList.remove('hidden');
+        const cleanup = (r) => { modal.classList.add('hidden'); okBtn.onclick = null; cancelBtn.onclick = null; resolve(r); };
+        okBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    function getOrdinal(n) {
+      const s = ["th", "st", "nd", "rd"];
+      const v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+
+    function copyTextSafely(text) {
+      return new Promise((resolve, reject) => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) { resolve(); return; }
+        } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(resolve).catch(reject);
+        } else {
+          reject(new Error("コピー非対応"));
+        }
+      });
+    }
+
+    function copyDisc(event, el) {
+      event.stopPropagation();
+      const text = el.getAttribute('data-disc') || "";
+      if (!text) return;
+      copyTextSafely(text).then(() => {
+        const orig = el.innerHTML;
+        el.innerHTML = "✅ Copied!";
+        setTimeout(() => { el.innerHTML = orig; }, 1400);
+      }).catch(() => showToast("コピーに失敗しました"));
+    }
+
+    function toggleTheme() {
+      const cb = document.getElementById('themeToggleCheckbox');
+      const next = (cb && cb.checked) ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('wsp_unified_theme', next); } catch (e) {}
+    }
+
+    function syncThemeCheckbox() {
+      const cb = document.getElementById('themeToggleCheckbox');
+      if (cb) cb.checked = (document.documentElement.getAttribute('data-theme') === 'dark');
+    }
+
+    function parseFighterSpec(raw) {
+      if (!raw) return null;
+      const cleaned = String(raw).replace(/★/g, "").trim();
+      if (!cleaned) return null;
+      let name = cleaned, color = 0;
+      const match = cleaned.match(/^(.*):([0-7])$/);
+      if (match) { name = match[1].trim(); color = parseInt(match[2], 10); }
+      if (!name || name === "Unknown" || name === "Random Character" || name === "NoData" || name === "InvalidID") return null;
+      if (name === "Pyra and Mythra") name = "Pyra & Mythra";
+      return { name, color };
+    }
+
+    function extractFighterBaseName_(raw) {
+      const p = parseFighterSpec(raw);
+      return p ? p.name : "";
+    }
+
+    function doesPlayerMatchFighter_(player, fighterName, includeSubs) {
+      if (!fighterName) return true;
+      const target = fighterName.toLowerCase();
+      if (extractFighterBaseName_(player.mainChar).toLowerCase() === target) return true;
+      if (includeSubs) {
+        if (extractFighterBaseName_(player.subChar1).toLowerCase() === target) return true;
+        if (extractFighterBaseName_(player.subChar2).toLowerCase() === target) return true;
+      }
+      return false;
+    }
+
+    function getFilteredData() {
+      const all = getAllData();
+      if (!selectedFighterFilter) return all;
+      return all.filter(p => doesPlayerMatchFighter_(p, selectedFighterFilter, fighterFilterIncludeSubs));
+    }
+
+    function getFighterFolderName(charName) { return String(charName || "").trim().replace(/\.+$/, ""); }
+
+    function getCharIconCandidates(raw) {
+      const parsed = parseFighterSpec(raw);
+      if (!parsed) return [];
+      const list = [];
+      const pushUnique = (u) => { if (u && !list.includes(u)) list.push(u); };
+      const folderName = getFighterFolderName(parsed.name);
+      const encFolder = encodeURIComponent(folderName);
+      const encName = encodeURIComponent(parsed.name);
+      pushUnique(`${FIGHTER_BASE_URL}/${encFolder}/${parsed.color}.png`);
+      if (parsed.color !== 0) pushUnique(`${FIGHTER_BASE_URL}/${encFolder}/0.png`);
+      pushUnique(`${FIGHTER_BASE_URL}/${encName}.png`);
+      if (encFolder !== encName) pushUnique(`${FIGHTER_BASE_URL}/${encFolder}.png`);
+      return list;
+    }
+
+    function handleCharIconError(img) {
+      if (!img) return;
+      const idx = parseInt(img.dataset.fbIndex || "0", 10) + 1;
+      let list = [];
+      try { list = JSON.parse(img.dataset.fallbacks || "[]"); } catch (e) {}
+      if (idx < list.length) { img.dataset.fbIndex = String(idx); img.src = list[idx]; }
+      else { img.onerror = null; img.style.display = "none"; }
+    }
+
+    function buildCharIconHtml(raw) {
+      const parsed = parseFighterSpec(raw);
+      if (!parsed) return "";
+      const candidates = getCharIconCandidates(raw);
+      if (candidates.length === 0) return "";
+      return `<img src="${candidates[0]}" class="char-icon" title="${escapeHtml(parsed.name)}" alt="${escapeHtml(parsed.name)}" loading="lazy" data-fb-index="0" data-fallbacks="${escapeHtml(JSON.stringify(candidates))}" onerror="handleCharIconError(this)">`;
+    }
+
+    function buildFlagHtml(countryCode, isSmall) {
+      if (!countryCode || typeof countryCode !== "string") return "";
+      const code = countryCode.trim().toLowerCase();
+      if (!/^[a-z]{2}$/.test(code)) return "";
+      const cls = ["flag-icon"];
+      if (isSmall) cls.push("flag-icon-sm");
+      if (code === "ch") cls.push("flag-pad-ch");
+      else if (code === "va") cls.push("flag-pad-va");
+      else if (code === "np") cls.push("flag-pad-np");
+      else if (LEFT_CANTON_FLAGS.has(code)) cls.push("flag-canton-left");
+      return `<img src="https://flagcdn.com/w80/${code}.png" alt="${code.toUpperCase()}" class="${cls.join(" ")}" loading="lazy" onerror="this.style.display='none'">`;
+    }
+
+    function buildRankChangeBadge(rankChange, isSmall) {
+      if (rankChange === null || rankChange === undefined || rankChange === "" || isNaN(Number(rankChange))) return "";
+      const delta = Number(rankChange);
+      const sm = isSmall ? " rank-delta-sm" : "";
+      if (delta > 0) return `<span class="rank-delta rank-delta-up${sm}">▲ +${delta}</span>`;
+      if (delta < 0) return `<span class="rank-delta rank-delta-down${sm}">▼ ${delta}</span>`;
+      return `<span class="rank-delta rank-delta-same${sm}">±0</span>`;
+    }
+
+    function getDisplayScore(rawScore) {
+      const list = getAllData();
+      if (list.length === 0) return "0.00";
+      const maxScore = list[0].score;
+      if (rawScore <= 0 || maxScore <= 0) return "0.00";
+      return ((Math.log10(rawScore + 1) / Math.log10(maxScore + 1)) * 100).toFixed(2);
+    }
+
+    function checkLongAbsenceCaution(player) {
+      if (!player || !Array.isArray(player.history) || player.history.length === 0) return false;
+      const lastWsp = parseInt(player.history[0].wsp, 10);
+      if (isNaN(lastWsp) || (getLatestWspNum() - lastWsp < 25)) return false;
+      return player.history.slice(0, 3).some(h => {
+        const pl = (h.calcPlacement !== undefined && h.calcPlacement !== null) ? h.calcPlacement : h.placement;
+        return pl && h.entrants && (pl <= h.entrants / 2);
+      });
+    }
+
+    // キャラ絞り込みモーダル制御
+    function buildFighterCountMap_(playersList, includeSubs) {
+      const map = {};
+      (playersList || []).forEach(p => {
+        const names = new Set();
+        const m = extractFighterBaseName_(p.mainChar);
+        if (m) names.add(m.toLowerCase());
+        if (includeSubs) {
+          const s1 = extractFighterBaseName_(p.subChar1);
+          const s2 = extractFighterBaseName_(p.subChar2);
+          if (s1) names.add(s1.toLowerCase());
+          if (s2) names.add(s2.toLowerCase());
+        }
+        names.forEach(k => { map[k] = (map[k] || 0) + 1; });
+      });
+      return map;
+    }
+
+    function updateFighterFilterUI() {
+      const btn = document.getElementById('charFilterBtn');
+      const btnIcon = document.getElementById('charFilterBtnIcon');
+      const btnLabel = document.getElementById('charFilterBtnLabel');
+      const bar = document.getElementById('fighterActiveBar');
+      const barIcon = document.getElementById('fighterActiveIcon');
+      const barName = document.getElementById('fighterActiveName');
+      const barCount = document.getElementById('fighterActiveCount');
+      const barScopeBtn = document.getElementById('fighterActiveScopeBtn');
+      const modalClearBtn = document.getElementById('fighterModalClearBtn');
+      const modalBadge = document.getElementById('fighterModalModeBadge');
+
+      if (modalBadge) modalBadge.textContent = MODE_CONFIG[currentMode].badge;
+      if (modalClearBtn) modalClearBtn.classList.toggle('hidden', !selectedFighterFilter);
+      const segAll = document.getElementById('scopeSegAllBtn');
+      const segMain = document.getElementById('scopeSegMainBtn');
+      if (segAll) segAll.classList.toggle('active', fighterFilterIncludeSubs);
+      if (segMain) segMain.classList.toggle('active', !fighterFilterIncludeSubs);
+
+      if (!selectedFighterFilter) {
+        if (btn) btn.classList.remove('is-active');
+        if (btnIcon) btnIcon.innerHTML = "🎮";
+        if (btnLabel) btnLabel.textContent = "キャラ絞込";
+        if (bar) bar.classList.add('hidden');
+        return;
+      }
+
+      const iconUrl = getCharIconCandidates(selectedFighterFilter)[0] || "";
+      if (btn) btn.classList.add('is-active');
+      if (btnIcon) btnIcon.innerHTML = iconUrl ? `<img src="${iconUrl}" alt="${escapeHtml(selectedFighterFilter)}" onerror="this.outerHTML='🎮'">` : "🎮";
+      if (btnLabel) btnLabel.textContent = selectedFighterFilter;
+      if (bar) bar.classList.remove('hidden');
+      if (barIcon) { barIcon.style.display = iconUrl ? "" : "none"; barIcon.src = iconUrl; }
+      if (barName) barName.textContent = selectedFighterFilter;
+      if (barCount) barCount.textContent = `${getFilteredData().length}名`;
+      if (barScopeBtn) barScopeBtn.textContent = fighterFilterIncludeSubs ? "対象: メイン＋サブ" : "対象: メインのみ";
+    }
+
+    function openFighterFilterModal() {
+      const modal = document.getElementById('fighterFilterModal');
+      if (!modal) return;
+      updateFighterFilterUI();
+      renderFighterGrid();
+      modal.classList.remove('hidden');
+    }
+    function closeFighterFilterModal() { document.getElementById('fighterFilterModal')?.classList.add('hidden'); }
+    function handleFighterModalSearch(val) { fighterModalSearch = String(val || "").trim(); renderFighterGrid(); }
+    function setFighterFilterScope(inc) { fighterFilterIncludeSubs = Boolean(inc); updateFighterFilterUI(); renderFighterGrid(); if (selectedFighterFilter) { pageByMode[currentMode] = 1; renderPage(1); } }
+    function toggleFighterFilterScopeQuick() { setFighterFilterScope(!fighterFilterIncludeSubs); }
+    function toggleFighterOnlyPresent(chk) { fighterModalOnlyPresent = Boolean(chk); renderFighterGrid(); }
+    function selectFighterFilter(name) { selectedFighterFilter = (selectedFighterFilter === name) ? "" : name; pageByMode.mtpr = 1; pageByMode.ctpr = 1; updateFighterFilterUI(); closeFighterFilterModal(); renderPage(1); }
+    function clearFighterFilter(close) { selectedFighterFilter = ""; pageByMode.mtpr = 1; pageByMode.ctpr = 1; updateFighterFilterUI(); if (close) closeFighterFilterModal(); else renderFighterGrid(); renderPage(1); }
+
+    function renderFighterGrid() {
+      const grid = document.getElementById('fighterGrid');
+      if (!grid) return;
+      const countMap = buildFighterCountMap_(getAllData(), fighterFilterIncludeSubs);
+      const q = fighterModalSearch.toLowerCase();
+      const items = FIGHTER_CATALOG.filter(f => {
+        const cnt = countMap[f.name.toLowerCase()] || 0;
+        if (fighterModalOnlyPresent && cnt === 0) return false;
+        if (!q) return true;
+        return f.name.toLowerCase().includes(q) || f.jp.toLowerCase().includes(q);
+      });
+      grid.innerHTML = items.map(f => {
+        const cnt = countMap[f.name.toLowerCase()] || 0;
+        const candidates = getCharIconCandidates(f.name);
+        const jpShort = f.jp.split(" ")[0];
+        const cls = ["fighter-tile"];
+        if (selectedFighterFilter === f.name) cls.push("is-selected");
+        if (cnt === 0) cls.push("is-zero");
+        return `<button type="button" class="${cls.join(" ")}" data-fighter="${escapeHtml(f.name)}" onclick="selectFighterFilter(this.dataset.fighter)"><span class="fighter-tile-count">${cnt}</span><img src="${candidates[0] || ""}" alt="${escapeHtml(f.name)}" loading="lazy" data-fb-index="0" data-fallbacks="${escapeHtml(JSON.stringify(candidates))}" onerror="handleCharIconError(this)"><span class="fighter-tile-name">${escapeHtml(f.name)}</span><span class="fighter-tile-jp">${escapeHtml(jpShort)}</span></button>`;
+      }).join("");
+    }
+
+    // =================================================================
+    // 🔀 モード切替＆DEVランキング取得
+    // =================================================================
+    function applyModeUI(mode) {
+      const cfg = MODE_CONFIG[mode];
+      document.documentElement.setAttribute('data-mode', mode);
+      document.getElementById('headerModeBadge').textContent = cfg.badge;
+      document.getElementById('seedingTitleText').textContent = cfg.seedingTitle;
+      document.getElementById('seedingModeBadge').textContent = cfg.badge;
+      document.getElementById('devAdminBannerLink').href = `./admin_dev.html?tab=${mode}`;
+      document.getElementById('prodSwitchBannerLink').href = `./index.html?tab=${mode}`;
+
+      ['rankingModeSwitcher', 'seedingModeSwitcher'].forEach(id => {
+        const sw = document.getElementById(id);
+        if (sw) sw.setAttribute('data-active', mode);
+      });
+      const isMtpr = mode === 'mtpr';
+      document.getElementById('tabBtnMtpr').classList.toggle('active', isMtpr);
+      document.getElementById('tabBtnCtpr').classList.toggle('active', !isMtpr);
+      document.getElementById('seedTabBtnMtpr').classList.toggle('active', isMtpr);
+      document.getElementById('seedTabBtnCtpr').classList.toggle('active', !isMtpr);
+
+      const stPanel = document.getElementById('stationPanelBox');
+      const dashGrid = document.getElementById('seedingDashboardGrid');
+      if (stPanel && dashGrid) {
+        stPanel.classList.toggle('hidden', !cfg.hasStation);
+        dashGrid.classList.toggle('single-col', !cfg.hasStation);
+      }
+    }
+
+    function syncTabUrlParam_(mode) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', mode === 'ctpr' ? 'ctpr' : 'mtpr');
+        window.history.replaceState({}, document.title, url.toString());
+      } catch (e) {}
+    }
+
+    function switchMode(nextMode) {
+      if (!MODE_CONFIG[nextMode] || nextMode === currentMode) return;
+      currentMode = nextMode;
+      applyModeUI(currentMode);
+      syncTabUrlParam_(currentMode);
+      document.getElementById('suggestList')?.classList.add('hidden');
+      updateFighterFilterUI();
+      loadRankingForMode(currentMode);
+
+      const seedingView = document.getElementById('view-seeding');
+      if (seedingView && !seedingView.classList.contains('hidden')) {
+        updateSeedingAuthHeader();
+        if (seedingCache[currentMode]) applySeedingCacheToView_(seedingCache[currentMode]);
+        else document.getElementById("resultArea").style.display = "none";
+      }
+    }
+
+    function loadRankingForMode(mode, options) {
+      const silent = Boolean(options && options.silent);
+      const loadingEl = document.getElementById('loading');
+      const listEl = document.getElementById('ranking-list');
+
+      if (rankingCache[mode]) {
+        if (!silent && currentMode === mode) {
+          loadingEl.style.display = 'none';
+          updateFighterFilterUI();
+          renderPage(pageByMode[mode] || 1);
+        }
+        return Promise.resolve(rankingCache[mode]);
+      }
+
+      if (!silent && currentMode === mode) {
+        listEl.innerHTML = '';
+        loadingEl.style.display = 'block';
+        loadingEl.textContent = `🧪 ${MODE_CONFIG[mode].badge}-DEV データを読み込み中...`;
+      }
+
+      return fetch(MODE_CONFIG[mode].gasUrl + "?action=getRanking")
+        .then(res => { if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json(); })
+        .then(data => {
+          if (data && data.error) throw new Error(data.error);
+          const arr = Array.isArray(data) ? data : [];
+          rankingCache[mode] = arr;
+          latestWspByMode[mode] = arr.length > 0 ? Math.max(...arr.map(p => p.lastWspNum || 0)) : 0;
+          if (!silent && currentMode === mode) {
+            loadingEl.style.display = 'none';
+            updateFighterFilterUI();
+            renderPage(pageByMode[mode] || 1);
+            const other = mode === 'mtpr' ? 'ctpr' : 'mtpr';
+            if (!rankingCache[other]) loadRankingForMode(other, { silent: true });
+          }
+          return arr;
+        })
+        .catch(err => {
+          if (!silent && currentMode === mode) {
+            loadingEl.style.display = 'block';
+            loadingEl.innerHTML = `<b style="color:#EF4444;">⚠️ ${MODE_CONFIG[mode].badge}-DEV データの取得に失敗しました</b><br>詳細: ${escapeHtml(err.message)}`;
+          }
+          return null;
+        });
+    }
+
+    function toggleCard(element, event) {
+      if (event.target.tagName.toLowerCase() === 'a' || event.target.closest('.disc-chip') || event.target.tagName.toLowerCase() === 'img') return;
+      element.classList.toggle('expanded');
+    }
+
+    function handleSearchInput() {
+      const query = (document.getElementById('searchInput')?.value || "").trim().toLowerCase();
+      const suggestList = document.getElementById('suggestList');
+      suggestList.innerHTML = '';
+      if (!query) { suggestList.classList.add('hidden'); return; }
+
+      const matched = getFilteredData().filter(p =>
+        String(p.name || "").toLowerCase().includes(query) || (p.disc && String(p.disc).toLowerCase().includes(query))
+      ).slice(0, 15);
+      if (matched.length === 0) { suggestList.classList.add('hidden'); return; }
+
+      const total = getAllData().length;
+      const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+      matched.forEach(p => {
+        const li = document.createElement('li');
+        li.className = 'suggest-item';
+        li.onmousedown = () => { document.getElementById('searchInput').value = p.name; suggestList.classList.add('hidden'); searchPlayer(); };
+        li.innerHTML = `<span class="suggest-rank">${getOrdinal(p.rank)}/${total}</span>${buildRankChangeBadge(p.rankChange, true)}<div class="suggest-name-wrapper">${buildFlagHtml(p.country, true)}<span class="suggest-name">${escapeHtml(p.name).replace(regex, '<span class="match-text">$1</span>')}</span></div>${p.officialRank ? `<span class="suggest-official">📊 ${escapeHtml(p.officialRank)}</span>` : ''}<span class="suggest-score">Score ${getDisplayScore(p.score)}</span>`;
+        suggestList.appendChild(li);
+      });
+      suggestList.classList.remove('hidden');
+    }
+
+    function searchPlayer() {
+      const query = (document.getElementById('searchInput')?.value || "").trim().toLowerCase();
+      document.getElementById('suggestList')?.classList.add('hidden');
+      if (!query) return;
+      const list = getFilteredData();
+      const index = list.findIndex(p => String(p.name || "").toLowerCase().includes(query) || (p.disc && String(p.disc).toLowerCase().includes(query)));
+      if (index !== -1) {
+        const targetPage = Math.floor(index / itemsPerPage) + 1;
+        if ((pageByMode[currentMode] || 1) !== targetPage) changePage(targetPage);
+        setTimeout(() => {
+          const card = document.querySelectorAll('.player-card')[index % itemsPerPage];
+          if (card) { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        }, 100);
+      } else {
+        showToast("該当するプレイヤーが見つかりませんでした。");
+      }
+    }
+
+    function renderPage(page) {
+      const container = document.getElementById('ranking-list');
+      container.innerHTML = '';
+      const filteredData = getFilteredData();
+      const totalPages = Math.max(1, Math.ceil(filteredData.length / itemsPerPage));
+      const safePage = Math.min(Math.max(1, page || 1), totalPages);
+      pageByMode[currentMode] = safePage;
+      const pageData = filteredData.slice((safePage - 1) * itemsPerPage, safePage * itemsPerPage);
+
+      if (pageData.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:42px 20px; color:var(--text-muted); font-weight:700;">_dev シートにデータがありません。DEV 管理者ページから「本番 ➔ _dev 同期」を実行してください。</div>`;
+        renderPaginationControls();
+        return;
+      }
+
+      pageData.forEach(player => {
+        let historyHtml = '';
+        (player.history || []).forEach(h => {
+          if (h.wsp && h.placement) {
+            historyHtml += `<div class="history-card"><div class="history-event">#${escapeHtml(h.wsp)}</div><div class="history-date">${escapeHtml(h.dateStr || "")}</div><div class="history-place">${getOrdinal(h.placement)}/${escapeHtml(h.entrants)}</div></div>`;
+          }
+        });
+
+        const isCaution = checkLongAbsenceCaution(player);
+        const cautionBadgeHtml = (isCaution && player.history?.[0])
+          ? `<div class="caution-badge">${CAUTION_IMG} 最終出場: #${escapeHtml(player.history[0].wsp)} (${escapeHtml(player.history[0].dateStr)})</div>` : '';
+
+        const safeDisc = escapeHtml(player.disc || "");
+        const discSlug = encodeURIComponent((player.disc || "").split('-')[0]);
+        const startGgHtml = `<a href="https://start.gg/user/${discSlug}" target="_blank" rel="noopener" class="startgg-link"><img src="${STARTGG_ICON_URL}" alt="start.gg" class="startgg-icon"></a>`;
+        const mainCharBase = String(player.mainChar || "").replace(/★/g, "").split(":")[0].trim();
+        const supermajorHtml = (player.playerId && mainCharBase !== "InvalidID")
+          ? `<a href="https://www.supermajor.gg/ultimate/player/${encodeURIComponent(player.name)}?id=S${encodeURIComponent(player.playerId)}" target="_blank" rel="noopener" class="supermajor-link"><img src="${SUPERMAJOR_ICON_URL}" alt="Supermajor" class="supermajor-icon"></a>`
+          : `<span class="supermajor-link" style="opacity:0.3; filter:grayscale(100%);"><img src="${SUPERMAJOR_ICON_URL}" alt="Supermajor" class="supermajor-icon"></span>`;
+
+        const charIconsHtml = [player.mainChar, player.subChar1, player.subChar2].map(buildCharIconHtml).join("");
+        const charGroupDiv = charIconsHtml ? `<div class="char-icon-group">${charIconsHtml}</div>` : '';
+        const officialRankHtml = player.officialRank ? `<div class="official-rank-badge">📊 ${escapeHtml(player.officialRank)}</div>` : '';
+
+        const card = document.createElement('div');
+        card.className = 'player-card' + (isCaution ? ' caution-card' : '');
+        card.setAttribute('onclick', 'toggleCard(this, event)');
+        card.innerHTML = `
+          ${cautionBadgeHtml}
+          <div class="rank-row"><div class="rank-text">${getOrdinal(player.rank)}</div>${buildRankChangeBadge(player.rankChange, false)}</div>
+          <div class="card-main-row">
+            <div class="card-left-col">
+              <div class="name-char-container scrollable-x">${buildFlagHtml(player.country, false)}<h2 class="name-text">${escapeHtml(player.name)}</h2>${charGroupDiv}</div>
+              <div class="scrollable-x">${officialRankHtml}</div>
+            </div>
+            <div class="score-box"><div class="score-label">Score</div><div class="score-text">${getDisplayScore(player.score)}</div></div>
+          </div>
+          <div class="links-row">${startGgHtml}${supermajorHtml}<div class="disc-chip" data-disc="${safeDisc}" onclick="copyDisc(event, this)">📄 ${safeDisc}</div></div>
+          <div class="history-wrapper"><div class="history-grid">${historyHtml}</div></div>
+        `;
+        container.appendChild(card);
+      });
+      renderPaginationControls();
+    }
+
+    function renderPaginationControls() {
+      const totalPages = Math.max(1, Math.ceil(getFilteredData().length / itemsPerPage));
+      const curPage = pageByMode[currentMode] || 1;
+      let html = `<button class="page-btn" onclick="changePageWithScroll(${curPage - 1})" ${curPage <= 1 ? 'disabled' : ''}>&lt; Prev</button>`;
+      for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || (i >= curPage - 2 && i <= curPage + 2)) {
+          html += `<button class="page-btn ${i === curPage ? 'active' : ''}" onclick="changePageWithScroll(${i})">${i}</button>`;
+        } else if (i === curPage - 3 || i === curPage + 3) {
+          html += `<span style="color:var(--text-muted); padding:0 4px;">...</span>`;
+        }
+      }
+      html += `<button class="page-btn" onclick="changePageWithScroll(${curPage + 1})" ${curPage >= totalPages ? 'disabled' : ''}>Next &gt;</button>`;
+      document.getElementById('pagination-top').innerHTML = html;
+      document.getElementById('pagination-bottom').innerHTML = html;
+    }
+
+    function changePage(p) { pageByMode[currentMode] = p; renderPage(p); }
+    function changePageWithScroll(p) { changePage(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    // =================================================================
+    // 🔐 SSO 認証（本番 MTPR GAS とセッション共有）
+    // =================================================================
+    function getStoredSeedSessionToken() {
+      if (seedSessionToken) return seedSessionToken;
+      try { seedSessionToken = localStorage.getItem(SEED_SESSION_STORAGE_KEY) || ""; } catch (e) {}
+      return seedSessionToken;
+    }
+
+    function saveStoredSeedSessionToken(token, user) {
+      seedSessionToken = token || "";
+      seedAuthUser = user || null;
+      try {
+        if (seedSessionToken) localStorage.setItem(SEED_SESSION_STORAGE_KEY, seedSessionToken);
+        else localStorage.removeItem(SEED_SESSION_STORAGE_KEY);
+      } catch (e) {}
+      updateSeedingAuthHeader();
+    }
+
+    function clearSeedSession() {
+      seedSessionToken = "";
+      seedAuthUser = null;
+      try { localStorage.removeItem(SEED_SESSION_STORAGE_KEY); } catch (e) {}
+      updateSeedingAuthHeader();
+    }
+
+    function updateSeedingAuthHeader() {
+      const area = document.getElementById('seedAuthUserArea');
+      if (!area) return;
+      if (!seedAuthUser) { area.innerHTML = ""; return; }
+      const isSuperAdmin = String(seedAuthUser.discriminator || "").trim().toLowerCase() === ALLOWED_ADMIN_DISCRIMINATOR || Boolean(seedAuthUser.isSuperAdmin);
+      const adminBtn = isSuperAdmin
+        ? `<a href="./admin_dev.html?tab=${currentMode}" class="logout-btn" style="color:var(--accent-main); border-color:var(--accent-border);">🛠️ DEV管理者ページ</a>` : "";
+      area.innerHTML = `${adminBtn}<span class="auth-user-badge">👤 ${escapeHtml(seedAuthUser.gamerTag || "Staff")}<span class="auth-role-tag">${escapeHtml(seedAuthUser.role || "Manager")}</span></span><button class="logout-btn" onclick="logoutSeeding()">ログアウト</button>`;
+    }
+
+    function openOAuthModal(errorMsg, isLoading) {
+      const modal = document.getElementById('oauthModal');
+      document.getElementById('oauthLoginBtn').disabled = false;
+      const errBox = document.getElementById('oauthErrorBox');
+      errBox.textContent = errorMsg || "";
+      errBox.classList.toggle('hidden', !errorMsg);
+      document.getElementById('oauthLoadingBox').classList.toggle('hidden', !isLoading);
+      document.getElementById('oauthActionArea').classList.toggle('hidden', isLoading);
+      modal.classList.remove('hidden');
+    }
+    function closeOAuthModal() { document.getElementById('oauthModal')?.classList.add('hidden'); }
+
+    function handleAuthExpired(res) {
+      if (res && res.authRequired) {
+        clearSeedSession();
+        showRanking();
+        openOAuthModal("セッションの有効期限が切れました。start.gg で再ログインしてください。", false);
+        return true;
+      }
+      return false;
+    }
+
+    async function startStartGGOAuthLogin() {
+      openOAuthModal("", true);
+      try {
+        const res = await fetch(PROD_AUTH_GAS_URL + "?action=getOAuthConfig");
+        const cfg = await res.json();
+        if (!cfg || !cfg.configured || !cfg.clientId) throw new Error(cfg?.error || "OAuth設定取得失敗");
+
+        const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
+        try {
+          sessionStorage.setItem(OAUTH_STATE_STORAGE_KEY, state);
+          sessionStorage.setItem("wsp_oauth_return_mode", currentMode);
+          sessionStorage.setItem("wsp_oauth_return_to", "dev");
+        } catch (e) {}
+
+        const redirectUri = cfg.redirectUri || "https://tesnoo.github.io/WSP-Stats/";
+        window.location.href = "https://start.gg/oauth/authorize"
+          + "?response_type=code"
+          + "&client_id=" + encodeURIComponent(cfg.clientId)
+          + "&scope=" + encodeURIComponent(cfg.scope || "user.identity")
+          + "&redirect_uri=" + encodeURIComponent(redirectUri)
+          + "&state=" + encodeURIComponent(state);
+      } catch (err) {
+        openOAuthModal(err.message, false);
+      }
+    }
+
+    async function openSeeding() {
+      const token = getStoredSeedSessionToken();
+      if (token) {
+        openOAuthModal("", true);
+        try {
+          const res = await fetch(PROD_AUTH_GAS_URL + "?action=verifySeedSession&sessionToken=" + encodeURIComponent(token));
+          const data = await res.json();
+          if (data && data.valid && data.user) {
+            saveStoredSeedSessionToken(token, data.user);
+            closeOAuthModal();
+            document.getElementById('view-ranking').classList.add('hidden');
+            document.getElementById('view-seeding').classList.remove('hidden');
+            if (seedingCache[currentMode]) applySeedingCacheToView_(seedingCache[currentMode]);
+            return;
+          }
+        } catch (e) {}
+        clearSeedSession();
+      }
+      openOAuthModal("", false);
+    }
+
+    function logoutSeeding() {
+      const token = getStoredSeedSessionToken();
+      clearSeedSession();
+      showRanking();
+      showToast("ログアウトしました");
+      if (token) {
+        fetch(PROD_AUTH_GAS_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "logoutSeedSession", sessionToken: token }) }).catch(() => {});
+      }
+    }
+
+    function showRanking() {
+      document.getElementById('view-seeding').classList.add('hidden');
+      document.getElementById('view-ranking').classList.remove('hidden');
+    }
+
+    // =================================================================
+    // 🔢 DEV シーディング操作（start.gg 書き込みはドライラン保護）
+    // =================================================================
+    function applySeedingCacheToView_(entry) {
+      gId = entry.eventId; gEventName = entry.eventName || ""; gList = entry.list || [];
+      document.getElementById("eventName").innerText = `${gEventName} (${gList.length}人)`;
+      renderSeedTable();
+      document.getElementById("resultArea").style.display = "block";
+    }
+
+    function genSeed() {
+      const slugInput = (document.getElementById("tSlug")?.value || "").trim();
+      if (!slugInput) { showToast("大会番号またはURLを入力してください"); return; }
+      const targetMode = currentMode;
+      const slug = slugInput.toLowerCase() === "test" ? "weekly-smash-party-test" : slugInput;
+      document.getElementById("seed-loading").style.display = "block";
+      document.getElementById("resultArea").style.display = "none";
+
+      fetch(MODE_CONFIG[targetMode].gasUrl + "?action=generateSeed&slug=" + encodeURIComponent(slug) + "&sessionToken=" + encodeURIComponent(getStoredSeedSessionToken()))
+        .then(res => res.json())
+        .then(res => {
+          document.getElementById("seed-loading").style.display = "none";
+          if (handleAuthExpired(res)) return;
+          if (res.error) { showToast(res.error); return; }
+          seedingCache[targetMode] = {
+            slugInput, eventId: res.eventId, eventName: res.eventName || "",
+            list: (res.list || []).map((p, idx) => ({ ...p, initialSeed: idx + 1 }))
+          };
+          if (currentMode === targetMode) applySeedingCacheToView_(seedingCache[targetMode]);
+        })
+        .catch(err => {
+          document.getElementById("seed-loading").style.display = "none";
+          showToast("通信エラー: " + err.message);
+        });
+    }
+
+    function renderSeedTable() {
+      const tb = document.getElementById("seedListBody");
+      tb.innerHTML = "";
+      const allData = getAllData();
+      const totalCount = gList.length;
+      const halfLimit = Math.floor(totalCount / 2);
+      const maxScore = allData.length > 0 ? allData[0].score : 1;
+      let warnCnt = 0;
+
+      gList.forEach((p, i) => {
+        if (i === halfLimit && halfLimit > 0 && halfLimit < totalCount) {
+          const divTr = document.createElement('tr');
+          divTr.className = 'seed-half-divider';
+          divTr.innerHTML = `<td colspan="5">▲ 上位半分（Seed 1〜${halfLimit}） / ▼ 下位半分（Seed ${halfLimit + 1}〜${totalCount}）</td>`;
+          tb.appendChild(divTr);
+        }
+        const warnings = [];
+        if ((p.initialSeed || 0) > totalCount / 2) {
+          if (p.hasTopHalfHistory) warnings.push(`<span class="seed-warn-chip">⚠️ 過去上位実績あり ${escapeHtml(p.bestTopHalfNote || "")}</span>`);
+          if (p.officialRank) warnings.push(`<span class="seed-warn-chip warn-rank">📊 ランキング保持者</span>`);
+          if (p.isFirstTime) warnings.push(`<span class="seed-warn-chip warn-first">🆕 初出場</span>`);
+        }
+        if (warnings.length > 0) warnCnt++;
+
+        const prPlayer = (p.disc && p.disc !== "なし") ? allData.find(d => d.disc && d.disc.toLowerCase() === p.disc.toLowerCase()) : null;
+        let historyText = "-";
+        if (prPlayer?.history?.length) {
+          historyText = prPlayer.history.filter(h => h.wsp && h.placement).slice(0, 3).map(h => `#${h.wsp}(${getOrdinal(h.placement)}/${h.entrants})`).join(", ") || "-";
+        }
+        const formattedScore = (p.score > 0 && maxScore > 0) ? ((Math.log10(p.score + 1) / Math.log10(maxScore + 1)) * 100).toFixed(2) : "-";
+
+        const tr = document.createElement('tr');
+        tr.className = 'seed-row' + (warnings.length > 0 ? ' has-warning' : '');
+        tr.draggable = true;
+        tr.dataset.index = String(i);
+        tr.addEventListener('dragstart', e => { dragSrcIndex = Number(tr.dataset.index); tr.classList.add('dragging'); e.dataTransfer?.setData('text/plain', String(dragSrcIndex)); });
+        tr.addEventListener('dragover', e => { e.preventDefault(); tr.classList.add('drag-over'); });
+        tr.addEventListener('dragleave', () => tr.classList.remove('drag-over'));
+        tr.addEventListener('drop', e => {
+          e.preventDefault(); tr.classList.remove('drag-over');
+          const targetIdx = Number(tr.dataset.index);
+          if (dragSrcIndex === null || dragSrcIndex === targetIdx) return;
+          gList.splice(targetIdx, 0, gList.splice(dragSrcIndex, 1)[0]);
+          dragSrcIndex = null;
+          renderSeedTable();
+          fetch(getActiveGasUrl(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "saveSeedOrder", eventId: gId, order: gList.map(x => String(x.entrantId)), sessionToken: getStoredSeedSessionToken() }) }).catch(() => {});
+        });
+        tr.addEventListener('dragend', () => { tr.classList.remove('dragging'); dragSrcIndex = null; });
+
+        tr.innerHTML = `
+          <td class="seed-num-cell"><span class="drag-handle">☰</span>${i + 1}</td>
+          <td><div class="seed-player-cell"><span class="player-link">${escapeHtml(p.rawTag || p.name)}</span> ${p.lastPlacement === 1 ? `<span class="champ-badge">👑 #${escapeHtml(p.lastWspNum)}優勝</span>` : ""} ${p.officialRank ? `<span class="seed-rank-badge">📊 ${escapeHtml(p.officialRank)}</span>` : ""}</div></td>
+          <td>${warnings.length ? `<div class="seed-warning-list">${warnings.join("")}</div>` : `<span class="seed-warn-empty">-</span>`}</td>
+          <td style="font-size: 0.84rem; color: var(--text-muted);">${escapeHtml(historyText)}</td>
+          <td style="text-align: right; font-weight: bold;">${formattedScore}</td>
+        `;
+        tb.appendChild(tr);
+      });
+
+      document.getElementById("seedingSummaryRow").innerHTML = `
+        <span class="summary-pill">👥 参加者 ${totalCount}名</span>
+        <span class="summary-pill">✂️ 半数ライン Seed ${halfLimit}</span>
+        <span class="summary-pill ${warnCnt > 0 ? 'warn' : ''}">⚠️ 警告対象 ${warnCnt}名</span>
+      `;
+    }
+
+    async function resetManualSeedOrder() {
+      if (!gId || !gList.length) return;
+      const ok = await showConfirmModal("手動並び替えをリセットしてスコア順に戻しますか？");
+      if (!ok) return;
+      gList.sort((a, b) => (b.score - a.score));
+      gList.forEach((p, idx) => { p.initialSeed = idx + 1; });
+      renderSeedTable();
+      fetch(getActiveGasUrl(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "saveSeedOrder", eventId: gId, order: [], sessionToken: getStoredSeedSessionToken() }) }).catch(() => {});
+      showToast("🔄 DEV側のシード順をリセットしました");
+    }
+
+    async function reflectSeed() {
+      if (!gId || !gList.length) return;
+      const ok = await showConfirmModal(`🧪 [DEV テスト実行]\n「${gEventName}」（全${gList.length}名）のシード反映をテストしますか？\n※ DEV環境はドライランのため start.gg 本番は書き換わりません。`);
+      if (!ok) return;
+      const btn = document.getElementById('reflectBtn');
+      btn.disabled = true;
+      fetch(getActiveGasUrl(), {
+        method: "POST", headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: "updateSeed", eventId: gId, seedingList: gList.map(p => ({ entrantId: p.entrantId })), sessionToken: getStoredSeedSessionToken() })
+      })
+      .then(res => res.json())
+      .then(res => {
+        btn.disabled = false;
+        if (handleAuthExpired(res)) return;
+        if (res.error) showToast("エラー: " + res.error);
+        else showToast(res.message || "✅ DEV シード反映テスト完了");
+      })
+      .catch(err => { btn.disabled = false; showToast("通信エラー: " + err.message); });
+    }
+
+    function toggleAutoStation() {
+      const cb = document.getElementById('autoStationToggle');
+      const bar = document.getElementById('stationStatusBar');
+      fetch(MTPR_DEV_GAS_URL, {
+        method: "POST", headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: "setAutoStation", eventId: gId, enabled: cb.checked, eventName: gEventName, sessionToken: getStoredSeedSessionToken() })
+      }).then(r => r.json()).then(res => {
+        if (handleAuthExpired(res)) return;
+        bar.className = "station-status-bar " + (cb.checked ? "watching" : "");
+        bar.textContent = res.lastMessage || "";
+        showToast(res.lastMessage || "DEV Station切替完了");
+      }).catch(() => {});
+    }
+
+    function assignStationsNow() {
+      const bar = document.getElementById('stationStatusBar');
+      fetch(MTPR_DEV_GAS_URL, {
+        method: "POST", headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: "assignStations", eventId: gId, eventName: gEventName, sessionToken: getStoredSeedSessionToken() })
+      }).then(r => r.json()).then(res => {
+        if (handleAuthExpired(res)) return;
+        bar.className = "station-status-bar completed";
+        bar.textContent = res.message || "DEV Station テスト実行完了";
+        showToast(res.message || "DEV Station テスト実行完了");
+      }).catch(() => {});
+    }
+
+    // 初期化
+    function initDevApp_() {
+      syncThemeCheckbox();
+      applyModeUI(currentMode);
+      syncTabUrlParam_(currentMode);
+      loadRankingForMode(currentMode);
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('view') === 'seeding') {
+        openSeeding();
+      }
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDevApp_);
+    else initDevApp_();
+  </script>
+</body>
+</html>
