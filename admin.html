@@ -2943,7 +2943,7 @@
       if (!st.name) {
         img.style.visibility = "hidden";
         img.src = "";
-        strip.innerHTML = `<span style="font-size:0.74rem; color:var(--text-muted);">キャラを選択するとカラー（0〜7）を選べます</span>`;
+        strip.innerHTML = `<span style="font-size:0.74rem; color:var(--text-muted);">キャラを選択するとカラー（1P〜8P）を選べます</span>`;
         return;
       }
 
@@ -2954,12 +2954,13 @@
 
       let html = "";
       for (let c = 0; c <= 7; c++) {
+        const pNum = c + 1;
         const u = getCharIconUrl(st.name, c);
         const selCls = (st.color === c) ? "selected" : "";
         html += `
-          <button type="button" class="alt-btn ${selCls}" onclick="selectSlotAlt('${slot}', ${c})" title="${escapeHtml(st.name)} カラー ${c}">
-            <img src="${u}" alt="C${c}" onerror="this.style.opacity='0.25'">
-            <span>C${c}</span>
+          <button type="button" class="alt-btn ${selCls}" onclick="selectSlotAlt('${slot}', ${c})" title="${escapeHtml(st.name)} ${pNum}P">
+            <img src="${u}" alt="${pNum}P" onerror="this.style.opacity='0.25'">
+            <span>${pNum}P</span>
           </button>
         `;
       }
