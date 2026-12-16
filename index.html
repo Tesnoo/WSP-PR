@@ -3169,7 +3169,10 @@
       }
 
       return fetch(MODE_CONFIG[mode].gasUrl + "?action=getRanking")
-        .then(res => res.json())
+        .then(res => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
         .then(data => {
           if (data && data.error) throw new Error(data.error);
           const arr = Array.isArray(data) ? data : [];
@@ -4713,6 +4716,11 @@
         } else {
           champion = gf1.winner;
         }
+      } else if (bracket.gfMatches.length === 0 && bracket.winnersRounds.length > 0) {
+        const lastW = bracket.winnersRounds[bracket.winnersRounds.length - 1].matches[0];
+        if (lastW && state[lastW.id] && state[lastW.id].winner) {
+          champion = state[lastW.id].winner;
+        }
       }
 
       return { state, champion };
@@ -5063,14 +5071,20 @@
     // =================================================================
     // 🚀 初期化
     // =================================================================
-    document.addEventListener('DOMContentLoaded', () => {
+    function initWspStatsApp_() {
       syncThemeCheckbox();
       applyModeUI(currentMode);
       setupStickySearchObserver();
       handleOAuthCallbackIfPresent();
       syncTabUrlParam_(currentMode);
       loadRankingForMode(currentMode);
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initWspStatsApp_);
+    } else {
+      initWspStatsApp_();
+    }
   </script>
 </body>
 </html>
