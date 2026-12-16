@@ -1716,7 +1716,7 @@
           🚪 別アカウントで入り直す（ログアウト）
         </button>
         <div class="gate-divider">または</div>
-        <a id="gateBackLink" class="gate-back-btn" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr">
+        <a id="gateBackLink" class="gate-back-btn" href="https://tesnoo.github.io/WSP-Stats/?tab=mtpr">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="19" y1="12" x2="5" y2="12"></line>
             <polyline points="12 19 5 12 12 5"></polyline>
@@ -1745,41 +1745,12 @@
       <div class="header-actions">
         <span id="authStatusChip" class="auth-status-chip is-verified">✅ 管理者認証済</span>
         <button type="button" class="nav-link-btn" onclick="logoutAdmin()" title="ログアウト">ログアウト</button>
-        <a id="backToPublicLink" class="nav-link-btn" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr">
+        <a id="backToPublicLink" class="nav-link-btn" href="https://tesnoo.github.io/WSP-Stats/?tab=mtpr">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="19" y1="12" x2="5" y2="12"></line>
             <polyline points="12 19 5 12 12 5"></polyline>
           </svg>
           <span>WSP Stats 本体へ</span>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- 管理者ページ本体（認証通過後に表示） -->
-  <div id="adminAppContainer" class="container hidden">
-    <!-- ヘッダー -->
-    <header class="top-header">
-      <div class="brand-area">
-        <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Logo" class="brand-logo" onerror="this.style.display='none'">
-        <div class="brand-title-wrap">
-          <div class="brand-title-row">
-            <h1 class="brand-title">WSP-PR 管理者ページ</h1>
-            <span id="headerModeBadge" class="pill-badge">MTPR</span>
-          </div>
-          <span class="brand-sub">MTPR &amp; CTPR 統合管理・ファイター編集・Discord OGP エディタ</span>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <span id="authStatusChip" class="auth-status-chip is-verified">✅ 管理者認証済</span>
-        <button type="button" class="nav-link-btn" onclick="logoutAdmin()" title="ログアウト">ログアウト</button>
-        <a id="backToPublicLink" class="nav-link-btn" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="19" y1="12" x2="5" y2="12"></line>
-            <polyline points="12 19 5 12 12 5"></polyline>
-          </svg>
-          <span>WSP-PR 本体へ</span>
         </a>
         <label class="theme-switch" title="ライト / ダークモード切替">
           <input type="checkbox" id="themeToggleCheckbox" onchange="toggleTheme()">
@@ -2054,7 +2025,7 @@
                   <span class="dc-username">WSP 運営</span>
                   <span class="dc-timestamp">今日 21:00</span>
                 </div>
-                <a id="ogpPrevLink" class="dc-msg-link" href="https://tesnoo.github.io/WSP-PR/" target="_blank" rel="noopener">https://tesnoo.github.io/WSP-PR/</a>
+                <a id="ogpPrevLink" class="dc-msg-link" href="https://tesnoo.github.io/WSP-Stats/" target="_blank" rel="noopener">https://tesnoo.github.io/WSP-Stats/</a>
                 <div id="ogpPrevEmbed" class="dc-embed">
                   <div style="min-width:0;">
                     <div id="ogpPrevSite" class="dc-embed-site"></div>
@@ -2101,8 +2072,8 @@
           <h3 class="hub-title">WSP Stats 本体</h3>
           <p class="hub-desc">MTPR（SPECIAL 1on1）と CTPR（カジュアルトーナメント）の統合公開ページおよびシーディング画面へ移動します。</p>
           <div class="hub-actions">
-            <a class="btn-primary btn-mtpr" style="height:34px; font-size:0.8rem;" href="https://tesnoo.github.io/WSP-PR/?tab=mtpr" target="_blank" rel="noopener">MTPR を開く</a>
-            <a class="btn-primary btn-ctpr" style="height:34px; font-size:0.8rem;" href="https://tesnoo.github.io/WSP-PR/?tab=ctpr" target="_blank" rel="noopener">CTPR を開く</a>
+            <a class="btn-primary btn-mtpr" style="height:34px; font-size:0.8rem;" href="https://tesnoo.github.io/WSP-Stats/?tab=mtpr" target="_blank" rel="noopener">MTPR を開く</a>
+            <a class="btn-primary btn-ctpr" style="height:34px; font-size:0.8rem;" href="https://tesnoo.github.io/WSP-Stats/?tab=ctpr" target="_blank" rel="noopener">CTPR を開く</a>
           </div>
         </div>
 
@@ -2363,114 +2334,39 @@
       isAuthorizedSuperAdmin = false;
       if (app) app.classList.add('hidden');
       if (gate) gate.classList.remove('hidden');
-      if (backLink) backLink.href = `https://tesnoo.github.io/WSP-PR/?tab=${currentMode}`;
+      if (backLink) backLink.href = `https://tesnoo.github.io/WSP-Stats/?tab=${currentMode}`;
 
       const loading = Boolean(options && options.loading);
-      if (desc && options && options.desc) desc.textContent = options.desc;
+      const denied = Boolean(options && options.denied);
+      const alertText = (options && options.alert) ? String(options.alert) : "";
+      const descText = (options && options.desc) ? String(options.desc) : "このページは指定された管理者本人専用です。start.gg でログインして本人確認を行ってください。";
 
+      if (desc) desc.textContent = descText;
       if (alertEl) {
-        if (options && options.error) {
-          alertEl.textContent = options.error;
+        if (alertText) {
+          alertEl.textContent = alertText;
           alertEl.classList.remove('hidden');
         } else {
           alertEl.textContent = "";
           alertEl.classList.add('hidden');
         }
       }
-
       if (loadEl) loadEl.classList.toggle('hidden', !loading);
       if (actionsEl) actionsEl.classList.toggle('hidden', loading);
-      if (loginBtn) {
-        loginBtn.disabled = false;
-        loginBtn.classList.toggle('hidden', Boolean(options && options.hideLogin));
-      }
-      if (logoutBtn) logoutBtn.classList.toggle('hidden', !Boolean(options && options.showLogout));
-    }
-
-    function unlockAdminApp_(user) {
-      isAuthorizedSuperAdmin = true;
-      const gate = document.getElementById('authGateView');
-      const app = document.getElementById('adminAppContainer');
-      const chip = document.getElementById('authStatusChip');
-      if (gate) gate.classList.add('hidden');
-      if (app) app.classList.remove('hidden');
-      if (chip) {
-        chip.classList.add('is-verified');
-        chip.textContent = `✅ ${user.gamerTag} (${user.discriminator})`;
-      }
-
-      loadAdminDataForMode(currentMode, false, false).then(() => {
-        const other = currentMode === 'mtpr' ? 'ctpr' : 'mtpr';
-        loadAdminDataForMode(other, false, true);
-      });
-      loadUnaggregatedForMode(currentMode, false, currentSection !== "aggregate");
-    }
-
-    async function verifySuperAdminAccess() {
-      const token = getStoredSeedSessionToken();
-      if (!token) {
-        showAuthGate_({
-          loading: false,
-          desc: "この管理者ページは指定された管理者専用です。start.gg アカウントでログインして本人確認を行ってください。",
-          error: "",
-          hideLogin: false,
-          showLogout: false
-        });
-        return;
-      }
-
-      showAuthGate_({ loading: true, desc: "start.gg の管理者セッションを検証しています..." });
-
-      try {
-        const res = await fetch(MTPR_GAS_URL + "?action=verifySeedSession&sessionToken=" + encodeURIComponent(token));
-        const data = await res.json();
-
-        if (!data || !data.valid || !data.user) {
-          clearStoredSeedSessionToken();
-          showAuthGate_({
-            loading: false,
-            desc: "セッションの有効期限が切れています。再度 start.gg でログインしてください。",
-            error: "",
-            hideLogin: false,
-            showLogout: false
-          });
-          return;
-        }
-
-        const userDisc = String(data.user.discriminator || "").trim().toLowerCase();
-        if (userDisc !== ALLOWED_ADMIN_DISCRIMINATOR) {
-          showAuthGate_({
-            loading: false,
-            desc: "権限エラーのため入場できません。",
-            error: `⛔ アクセス拒否\nこの管理者ページは指定された管理者本人専用です。\n（start.gg の Admin / Manager 権限をお持ちでも入場できません）\n\n現在のログイン: ${data.user.gamerTag || "Unknown"} (${userDisc || "ID不明"})`,
-            hideLogin: true,
-            showLogout: true
-          });
-          return;
-        }
-
-        unlockAdminApp_(data.user);
-      } catch (err) {
-        showAuthGate_({
-          loading: false,
-          desc: "認証サーバーとの通信に失敗しました。",
-          error: "通信エラー: " + err.message,
-          hideLogin: false,
-          showLogout: false
-        });
-      }
+      if (loginBtn) loginBtn.classList.toggle('hidden', denied);
+      if (logoutBtn) logoutBtn.classList.toggle('hidden', !denied);
     }
 
     async function startAdminOAuthLogin() {
       const btn = document.getElementById('gateLoginBtn');
       if (btn) btn.disabled = true;
-      showAuthGate_({ loading: true, desc: "start.gg ログイン画面へ移動しています..." });
+      showAuthGate_({ loading: true, desc: "start.gg 認証ページへ移動しています..." });
 
       try {
         const res = await fetch(MTPR_GAS_URL + "?action=getOAuthConfig");
         const cfg = await res.json();
         if (!cfg || cfg.error || !cfg.configured || !cfg.clientId) {
-          throw new Error(cfg?.error || "OAuth設定の取得に失敗しました。");
+          throw new Error(cfg?.error || "GAS 側の start.gg OAuth 設定が未完了です。");
         }
 
         const state = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -2478,10 +2374,10 @@
           sessionStorage.setItem(OAUTH_STATE_STORAGE_KEY, state);
           sessionStorage.setItem("wsp_oauth_return_mode", currentMode);
           sessionStorage.setItem("wsp_oauth_return_to", "admin");
-          sessionStorage.setItem("wsp_oauth_return_section", currentSection);
+          sessionStorage.setItem("wsp_oauth_return_section", currentSection || "chars");
         } catch (e) {}
 
-        const redirectUri = cfg.redirectUri || "https://tesnoo.github.io/WSP-PR/";
+        const redirectUri = cfg.redirectUri || "https://tesnoo.github.io/WSP-Stats/";
         const scope = cfg.scope || "user.identity";
         window.location.href = "https://start.gg/oauth/authorize"
           + "?response_type=code"
@@ -2490,12 +2386,10 @@
           + "&redirect_uri=" + encodeURIComponent(redirectUri)
           + "&state=" + encodeURIComponent(state);
       } catch (err) {
+        if (btn) btn.disabled = false;
         showAuthGate_({
           loading: false,
-          desc: "ログインの開始に失敗しました。",
-          error: err.message,
-          hideLogin: false,
-          showLogout: false
+          alert: "認証開始エラー: " + err.message
         });
       }
     }
@@ -2503,8 +2397,16 @@
     async function logoutAdmin() {
       const token = getStoredSeedSessionToken();
       clearStoredSeedSessionToken();
+      isAuthorizedSuperAdmin = false;
       adminCache.mtpr = null;
       adminCache.ctpr = null;
+      aggCache.mtpr = null;
+      aggCache.ctpr = null;
+
+      showAuthGate_({
+        loading: false,
+        desc: "ログアウトしました。再度管理する場合は start.gg でログインしてください。"
+      });
 
       if (token) {
         fetch(MTPR_GAS_URL, {
@@ -2513,61 +2415,116 @@
           body: JSON.stringify({ action: "logoutSeedSession", sessionToken: token })
         }).catch(() => {});
       }
-
-      showToast("ログアウトしました");
-      showAuthGate_({
-        loading: false,
-        desc: "ログアウトしました。管理者アカウントで再ログインしてください。",
-        error: "",
-        hideLogin: false,
-        showLogout: false
-      });
     }
 
-    function handleAdminApiAuthRejection_(data) {
-      if (data && (data.authRequired || data.adminDenied)) {
+    function handleApiAuthError_(res) {
+      if (res && (res.authRequired || res.adminDenied)) {
+        if (res.authRequired) clearStoredSeedSessionToken();
         showAuthGate_({
           loading: false,
-          desc: "認証エラーまたはアクセス権限がありません。",
-          error: data.error || "アクセスが拒否されました。",
-          hideLogin: Boolean(data.adminDenied),
-          showLogout: Boolean(data.adminDenied)
+          denied: Boolean(res.adminDenied),
+          alert: res.error || "管理者認証が必要です。start.gg でログインしてください。"
         });
         return true;
       }
       return false;
     }
 
-    // =================================================================
-    // 🔀 モード切替（MTPR / CTPR）＆ セクション切替
-    // =================================================================
-    function applyModeUI(mode) {
-      const cfg = MODE_CONFIG[mode];
-      document.documentElement.setAttribute('data-mode', mode);
-      document.getElementById('headerModeBadge').textContent = cfg.badge;
-      document.getElementById('charsModeBadge').textContent = cfg.badge;
-      const aggBadge = document.getElementById('aggModeBadge');
-      if (aggBadge) aggBadge.textContent = cfg.badge;
-      document.getElementById('statPlayersLabel').textContent = `${cfg.badge} 登録プレイヤー`;
+    async function verifyAdminSessionAndBoot_() {
+      const token = getStoredSeedSessionToken();
+      if (!token) {
+        showAuthGate_({ loading: false });
+        return;
+      }
 
-      const sw = document.getElementById('adminModeSwitcher');
-      if (sw) sw.setAttribute('data-active', mode);
-      document.getElementById('modeTabMtpr').classList.toggle('active', mode === 'mtpr');
-      document.getElementById('modeTabCtpr').classList.toggle('active', mode === 'ctpr');
+      showAuthGate_({ loading: true, desc: "start.gg の管理者権限を確認しています..." });
+      try {
+        const res = await fetch(MTPR_GAS_URL + "?action=verifySeedSession&sessionToken=" + encodeURIComponent(token));
+        const data = await res.json();
 
-      const backLink = document.getElementById('backToPublicLink');
-      if (backLink) {
-        backLink.href = `https://tesnoo.github.io/WSP-PR/?tab=${mode}`;
+        if (!data || !data.valid || !data.user) {
+          clearStoredSeedSessionToken();
+          showAuthGate_({
+            loading: false,
+            alert: "セッションの有効期限が切れています。start.gg で再ログインしてください。"
+          });
+          return;
+        }
+
+        const disc = String(data.user.discriminator || "").trim().toLowerCase();
+        const isSuper = (disc === ALLOWED_ADMIN_DISCRIMINATOR) || Boolean(data.user.isSuperAdmin);
+        if (!isSuper) {
+          showAuthGate_({
+            loading: false,
+            denied: true,
+            desc: "アクセス権限がありません。",
+            alert: `この管理者ページは指定された管理者本人専用です。\n（現在のログイン: ${data.user.gamerTag || "Unknown"} / ${disc || "-"}）`
+          });
+          return;
+        }
+
+        isAuthorizedSuperAdmin = true;
+        const authChip = document.getElementById('authStatusChip');
+        if (authChip) {
+          authChip.textContent = `✅ ${data.user.gamerTag || "Admin"} (${disc})`;
+        }
+
+        document.getElementById('authGateView').classList.add('hidden');
+        document.getElementById('adminAppContainer').classList.remove('hidden');
+
+        applyModeUI(currentMode);
+        switchSection(currentSection, true);
+        loadAdminDataForMode(currentMode, false);
+        loadUnaggregatedForMode(currentMode, false, true);
+      } catch (err) {
+        showAuthGate_({
+          loading: false,
+          alert: "認証サーバーとの通信に失敗しました: " + err.message
+        });
       }
     }
 
-    function syncUrlParams() {
+    // =================================================================
+    // 🔀 モード（MTPR / CTPR）＆ セクション切替
+    // =================================================================
+    function syncAdminUrlParams_() {
       try {
         const url = new URL(window.location.href);
-        url.searchParams.set('tab', currentMode);
-        url.searchParams.set('section', currentSection);
+        url.searchParams.set('tab', currentMode === 'ctpr' ? 'ctpr' : 'mtpr');
+        url.searchParams.set('section', currentSection || 'chars');
         window.history.replaceState({}, document.title, url.toString());
       } catch (e) {}
+    }
+
+    function applyModeUI(mode) {
+      const cfg = MODE_CONFIG[mode] || MODE_CONFIG.mtpr;
+      document.documentElement.setAttribute('data-mode', cfg.key);
+
+      const hBadge = document.getElementById('headerModeBadge');
+      if (hBadge) hBadge.textContent = cfg.badge;
+
+      const cBadge = document.getElementById('charsModeBadge');
+      if (cBadge) cBadge.textContent = cfg.badge;
+
+      const aBadge = document.getElementById('aggModeBadge');
+      if (aBadge) aBadge.textContent = cfg.badge;
+
+      const statLabel = document.getElementById('statPlayersLabel');
+      if (statLabel) statLabel.textContent = `${cfg.badge} 登録プレイヤー`;
+
+      const sw = document.getElementById('adminModeSwitcher');
+      if (sw) sw.setAttribute('data-active', cfg.key);
+
+      const isMtpr = cfg.key === 'mtpr';
+      const tabMtpr = document.getElementById('modeTabMtpr');
+      const tabCtpr = document.getElementById('modeTabCtpr');
+      if (tabMtpr) tabMtpr.classList.toggle('active', isMtpr);
+      if (tabCtpr) tabCtpr.classList.toggle('active', !isMtpr);
+
+      const backLink = document.getElementById('backToPublicLink');
+      if (backLink) {
+        backLink.href = `https://tesnoo.github.io/WSP-Stats/?tab=${cfg.key}`;
+      }
     }
 
     function switchMode(nextMode) {
@@ -2575,340 +2532,141 @@
       currentMode = nextMode;
       playerPage = 1;
       applyModeUI(currentMode);
-      syncUrlParams();
+      syncAdminUrlParams_();
+
       if (isAuthorizedSuperAdmin) {
-        loadAdminDataForMode(currentMode, false, false);
-        loadUnaggregatedForMode(currentMode, false, currentSection !== "aggregate");
+        loadAdminDataForMode(currentMode, false);
+        loadUnaggregatedForMode(currentMode, false, currentSection !== 'aggregate');
       }
     }
 
-    function switchSection(sec) {
-      const allowed = ["chars", "aggregate", "ogp", "hub"];
-      if (!allowed.includes(sec)) sec = "chars";
-      currentSection = sec;
+    function switchSection(nextSection, skipUrlSync) {
+      const valid = ["chars", "aggregate", "ogp", "hub"];
+      currentSection = valid.includes(nextSection) ? nextSection : "chars";
 
-      allowed.forEach(s => {
-        const el = document.getElementById(`section-${s}`);
-        if (el) el.classList.toggle('hidden', s !== sec);
+      valid.forEach(sec => {
+        const panel = document.getElementById(`section-${sec}`);
+        if (panel) panel.classList.toggle('hidden', sec !== currentSection);
       });
-      document.getElementById('secBtnChars').classList.toggle('active', sec === 'chars');
-      document.getElementById('secBtnAggregate').classList.toggle('active', sec === 'aggregate');
-      document.getElementById('secBtnOgp').classList.toggle('active', sec === 'ogp');
-      document.getElementById('secBtnHub').classList.toggle('active', sec === 'hub');
 
-      syncUrlParams();
-      if (sec === 'aggregate' && isAuthorizedSuperAdmin) {
-        loadUnaggregatedForMode(currentMode, false, false);
-      }
-    }
+      const btnMap = {
+        chars: "secBtnChars",
+        aggregate: "secBtnAggregate",
+        ogp: "secBtnOgp",
+        hub: "secBtnHub"
+      };
+      Object.keys(btnMap).forEach(sec => {
+        const btn = document.getElementById(btnMap[sec]);
+        if (btn) btn.classList.toggle('active', sec === currentSection);
+      });
 
-    // =================================================================
-    // 📊 セクション：集計管理ページ（未集計ナンバリング一覧＆ワンクリック集計）
-    // =================================================================
-    function updateAggregateNavBadge_(mode) {
-      const badge = document.getElementById('navCountAggregate');
-      if (!badge || mode !== currentMode) return;
-      const data = aggCache[mode];
-      if (!data) {
-        badge.textContent = "-";
-        badge.classList.remove('has-alert');
-        return;
-      }
-      const cnt = Array.isArray(data.candidates) ? data.candidates.length : 0;
-      badge.textContent = String(cnt);
-      badge.classList.toggle('has-alert', cnt > 0);
-    }
+      if (!skipUrlSync) syncAdminUrlParams_();
 
-    function loadUnaggregatedForMode(mode, forceReload, silent) {
-      if (!isAuthorizedSuperAdmin) return Promise.resolve(null);
-
-      if (!forceReload && aggCache[mode]) {
-        if (currentMode === mode) {
-          updateAggregateNavBadge_(mode);
-          if (!silent) renderAggregateView();
-        }
-        return Promise.resolve(aggCache[mode]);
-      }
-
-      if (!silent && currentMode === mode) {
-        document.getElementById('aggLoading').classList.remove('hidden');
-        document.getElementById('aggLoading').textContent = `⏳ ${MODE_CONFIG[mode].badge} の未集計ナンバリングをスキャン中...`;
-        document.getElementById('aggContentArea').classList.add('hidden');
-      }
-
-      const rescanBtn = document.getElementById('aggRescanBtn');
-      if (rescanBtn && !silent) rescanBtn.disabled = true;
-
-      const token = getStoredSeedSessionToken();
-      return fetch(MODE_CONFIG[mode].gasUrl + "?action=getUnaggregatedEvents&sessionToken=" + encodeURIComponent(token))
-        .then(res => res.json())
-        .then(data => {
-          if (rescanBtn) rescanBtn.disabled = false;
-          if (handleAdminApiAuthRejection_(data)) return null;
-          if (data.error) throw new Error(data.error);
-
-          aggCache[mode] = data;
-          if (currentMode === mode) {
-            updateAggregateNavBadge_(mode);
-            renderAggregateView();
-          }
-          if (forceReload && !silent) {
-            showToast(`🔍 ${MODE_CONFIG[mode].badge} の未集計スキャンが完了しました`);
-          }
-          return data;
-        })
-        .catch(err => {
-          if (rescanBtn) rescanBtn.disabled = false;
-          if (!silent && currentMode === mode) {
-            document.getElementById('aggLoading').classList.remove('hidden');
-            document.getElementById('aggLoading').innerHTML =
-              `<span style="color:var(--danger-text);">⚠️ 未集計スキャンに失敗しました: ${escapeHtml(err.message)}</span>`;
-          }
-          return null;
-        });
-    }
-
-    function renderAggregateView() {
-      const data = aggCache[currentMode];
-      const loadingEl = document.getElementById('aggLoading');
-      const contentEl = document.getElementById('aggContentArea');
-      const listEl = document.getElementById('aggCandidatesList');
-      const upBox = document.getElementById('aggUpcomingBox');
-      if (!data || !listEl) return;
-
-      loadingEl.classList.add('hidden');
-      contentEl.classList.remove('hidden');
-
-      const candidates = Array.isArray(data.candidates) ? data.candidates : [];
-      const upcoming = Array.isArray(data.upcoming) ? data.upcoming : [];
-
-      document.getElementById('aggLatestPill').textContent = `シート最新回: #${data.latestMetaNum || "-"}`;
-      const pendPill = document.getElementById('aggPendingPill');
-      pendPill.textContent = candidates.length > 0 ? `⚠️ 未集計: ${candidates.length}件` : `✅ 未集計: 0件`;
-      pendPill.className = "agg-pill " + (candidates.length > 0 ? "warn" : "ok");
-      document.getElementById('aggCheckedAt').textContent = data.checkedAt ? `最終確認: ${data.checkedAt}` : "";
-
-      if (candidates.length === 0) {
-        listEl.innerHTML = `
-          <div class="agg-clean-box">
-            <div>✅ 未集計のナンバリングはありません</div>
-            <div class="agg-clean-sub">${escapeHtml(MODE_CONFIG[currentMode].name)} は最新回（#${escapeHtml(data.latestMetaNum || "-")}）まで漏れなく集計済みです。</div>
-          </div>
-        `;
-      } else {
-        listEl.innerHTML = candidates.map(c => {
-          const entText = c.entrants ? `👥 登録 ${escapeHtml(c.entrants)}人` : "";
-          const dateText = c.dateStr ? `📅 ${escapeHtml(c.dateStr)}` : "";
-          const metaNote = c.inEventMeta
-            ? "EventMeta 登録済 → DailyUpdate で戦績補完"
-            : "EventMeta A列末尾に追記 → DailyUpdate を実行";
-          return `
-            <div class="agg-card">
-              <div class="agg-card-left">
-                <div class="agg-card-title-row">
-                  <span class="agg-num-badge">#${escapeHtml(c.numbering)}</span>
-                  <span class="agg-event-name">${escapeHtml(c.eventName || "Tournament")}</span>
-                  <span class="agg-status-tag">${escapeHtml(c.statusLabel || "未集計")}</span>
-                </div>
-                <div class="agg-card-meta">
-                  ${dateText ? `<span>${dateText}</span>` : ""}
-                  ${entText ? `<span>${entText}</span>` : ""}
-                  <span>📝 ${escapeHtml(metaNote)}</span>
-                  <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener">↗️ start.gg で確認</a>
-                </div>
-              </div>
-              <div>
-                <button
-                  type="button"
-                  class="btn-primary agg-exec-btn"
-                  data-num="${escapeHtml(c.numbering)}"
-                  onclick="executeAggregateNumbering(${Number(c.numbering)}, this)"
-                  ${isAggregatingNow ? "disabled" : ""}
-                >
-                  ⚡ このナンバリングを集計する
-                </button>
-              </div>
-            </div>
-          `;
-        }).join("");
-      }
-
-      if (upcoming.length > 0) {
-        upBox.classList.remove('hidden');
-        upBox.innerHTML = `
-          <h4 class="agg-upcoming-title">🕒 公開済み・未終了の次回大会（全工程終了後に自動で未集計対象になります）</h4>
-          <div style="display:flex; flex-direction:column; gap:6px; font-size:0.82rem; font-weight:700;">
-            ${upcoming.map(u => `
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                <span>#${escapeHtml(u.numbering)} ${escapeHtml(u.eventName)} ${u.dateStr ? "(" + escapeHtml(u.dateStr) + ")" : ""} — 状態: <code>${escapeHtml(u.state)}</code></span>
-                <a href="${escapeHtml(u.url)}" target="_blank" rel="noopener" style="color:var(--accent-main); text-decoration:none;">↗️ start.gg</a>
-              </div>
-            `).join("")}
-          </div>
-        `;
-      } else {
-        upBox.classList.add('hidden');
-        upBox.innerHTML = "";
-      }
-    }
-
-    async function executeAggregateNumbering(numbering, triggerBtn) {
-      const num = Number(numbering);
-      if (!num || isNaN(num) || num <= 0 || isAggregatingNow) return;
-
-      const mode = currentMode;
-      const modeLabel = MODE_CONFIG[mode].name;
-      const ok = await showAdminConfirm(
-        `📊 #${num} の集計を実行しますか？`,
-        `対象: ${modeLabel}\n\n1. EventMeta の A列の最新行の1つ下に「${num}」を書き込みます\n2. DailyUpdate（start.gg 戦績取得・Memo更新・経過日数更新・PR再計算）を実行します\n\n※ 参加人数によっては15〜40秒ほどかかります。`
-      );
-      if (!ok) return;
-
-      isAggregatingNow = true;
-      const allExecBtns = document.querySelectorAll('.agg-exec-btn, #manualAggBtn, #aggRescanBtn');
-      allExecBtns.forEach(b => { b.disabled = true; });
-      const origText = triggerBtn ? triggerBtn.textContent : "";
-      if (triggerBtn) triggerBtn.textContent = `⏳ #${num} を集計中...`;
-
-      try {
-        const res = await fetch(MODE_CONFIG[mode].gasUrl, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({
-            action: "aggregateNumbering",
-            sessionToken: getStoredSeedSessionToken(),
-            numbering: num
-          })
-        });
-        const json = await res.json();
-        if (handleAdminApiAuthRejection_(json)) return;
-        if (json.error) throw new Error(json.error);
-
-        if (json.status) {
-          aggCache[mode] = json.status;
+      if (isAuthorizedSuperAdmin && currentSection === "aggregate") {
+        if (aggCache[currentMode]) {
+          renderAggregateSection();
         } else {
-          aggCache[mode] = null;
+          loadUnaggregatedForMode(currentMode, false, false);
         }
-        // キャラ一覧キャッシュも最新化
-        adminCache[mode] = null;
-
-        showToast(`✅ ${MODE_CONFIG[mode].badge} #${num} の集計＆DailyUpdate が完了しました（EventMeta A${json.writtenRow}）！`);
-
-        if (currentMode === mode) {
-          updateAggregateNavBadge_(mode);
-          if (aggCache[mode]) renderAggregateView();
-          else await loadUnaggregatedForMode(mode, true, false);
-          loadAdminDataForMode(mode, true, true);
-        }
-      } catch (err) {
-        showToast("❌ 集計エラー: " + err.message);
-      } finally {
-        isAggregatingNow = false;
-        if (triggerBtn && origText) triggerBtn.textContent = origText;
-        document.querySelectorAll('.agg-exec-btn, #manualAggBtn, #aggRescanBtn').forEach(b => { b.disabled = false; });
       }
     }
 
-    function runManualNumberingAggregate() {
-      const inp = document.getElementById('manualAggNumInput');
-      const val = Number(inp ? inp.value : 0);
-      if (!val || isNaN(val) || !Number.isInteger(val) || val <= 0) {
-        showToast("集計するナンバリングを正の整数で入力してください");
-        return;
-      }
-      executeAggregateNumbering(val, document.getElementById('manualAggBtn'));
-    }
-
     // =================================================================
-    // 📡 GAS getAdminData 読み込み（両モードキャッシュ＆先読み）
+    // 🎮 タブ1：ファイター＆カラー手動編集（データ取得・絞り込み・ソート・描画）
     // =================================================================
-    function loadAdminDataForMode(mode, forceReload, silent) {
-      if (!isAuthorizedSuperAdmin) return Promise.resolve(null);
+    async function loadAdminDataForMode(mode, forceReload) {
+      const loadEl = document.getElementById('charsLoading');
+      const wrapEl = document.getElementById('charsTableWrap');
+      const pagerEl = document.getElementById('charsPager');
 
       if (!forceReload && adminCache[mode]) {
-        if (!silent && currentMode === mode) {
-          renderStatsAndTables();
+        if (currentMode === mode) {
+          if (loadEl) loadEl.classList.add('hidden');
+          if (wrapEl) wrapEl.classList.remove('hidden');
+          if (pagerEl) pagerEl.classList.remove('hidden');
+          updateStatsCards_();
+          renderPlayerTable();
         }
-        return Promise.resolve(adminCache[mode]);
+        return adminCache[mode];
       }
 
-      if (!silent && currentMode === mode) {
-        document.getElementById('charsLoading').classList.remove('hidden');
-        document.getElementById('charsLoading').textContent = `⏳ ${MODE_CONFIG[mode].badge} 管理データを読み込み中...`;
-        document.getElementById('charsTableWrap').classList.add('hidden');
-        document.getElementById('charsPager').classList.add('hidden');
+      if (currentMode === mode) {
+        if (loadEl) {
+          loadEl.textContent = `⏳ ${MODE_CONFIG[mode].badge} の管理データを読み込み中...`;
+          loadEl.classList.remove('hidden');
+        }
+        if (wrapEl) wrapEl.classList.add('hidden');
+        if (pagerEl) pagerEl.classList.add('hidden');
       }
 
-      const token = getStoredSeedSessionToken();
-      return fetch(MODE_CONFIG[mode].gasUrl + "?action=getAdminData&sessionToken=" + encodeURIComponent(token))
-        .then(res => res.json())
-        .then(data => {
-          if (handleAdminApiAuthRejection_(data)) return null;
-          if (data.error) throw new Error(data.error);
-          const rawPlayers = Array.isArray(data.players) ? data.players : [];
-          adminCache[mode] = {
-            players: rawPlayers.map((p, idx) => ({ ...p, _sheetIdx: idx }))
-          };
+      try {
+        const token = getStoredSeedSessionToken();
+        const res = await fetch(
+          MODE_CONFIG[mode].gasUrl + "?action=getAdminData&sessionToken=" + encodeURIComponent(token)
+        );
+        const data = await res.json();
+        if (handleApiAuthError_(data)) return null;
+        if (!data || data.error) {
+          throw new Error(data?.error || "管理データの取得に失敗しました。");
+        }
 
-          if (currentMode === mode) {
-            renderStatsAndTables();
-          }
-          return adminCache[mode];
-        })
-        .catch(err => {
-          if (!silent && currentMode === mode) {
-            document.getElementById('charsLoading').innerHTML =
-              `<span style="color:var(--danger-text);">⚠️ ${MODE_CONFIG[mode].badge} データの読み込みに失敗しました: ${escapeHtml(err.message)}</span>`;
-          }
-          return null;
-        });
+        const players = Array.isArray(data.players)
+          ? data.players.map((p, idx) => ({ ...p, sheetIndex: idx }))
+          : [];
+        adminCache[mode] = { players, memos: Array.isArray(data.memos) ? data.memos : [] };
+
+        if (currentMode === mode) {
+          if (loadEl) loadEl.classList.add('hidden');
+          if (wrapEl) wrapEl.classList.remove('hidden');
+          if (pagerEl) pagerEl.classList.remove('hidden');
+          updateStatsCards_();
+          renderPlayerTable();
+        }
+        return adminCache[mode];
+      } catch (err) {
+        if (currentMode === mode && loadEl) {
+          loadEl.innerHTML = `<span style="color:var(--danger-text);">⚠️ 取得エラー: ${escapeHtml(err.message)}</span>`;
+          loadEl.classList.remove('hidden');
+        }
+        return null;
+      }
     }
 
     function reloadCurrentModeData() {
-      loadAdminDataForMode(currentMode, true, false).then(d => {
+      loadAdminDataForMode(currentMode, true).then(d => {
         if (d) showToast(`🔄 ${MODE_CONFIG[currentMode].badge} の最新データを再取得しました`);
       });
     }
 
     function isPlayerMissingChar_(p) {
-      const m = parseFighterSpec(p.main);
-      return !m || m.isSpecialStatus;
+      const parsed = parseFighterSpec(p.main);
+      return !parsed || parsed.isSpecialStatus;
     }
 
     function isPlayerProtected_(p) {
       return String(p.main || "").includes("★");
     }
 
-    function renderStatsAndTables() {
+    function updateStatsCards_() {
       const data = adminCache[currentMode];
-      if (!data) return;
+      const players = data ? data.players : [];
+      const total = players.length;
+      let missing = 0;
+      let protectedCnt = 0;
 
-      const players = data.players || [];
-      const totalPlayers = players.length;
-      const missingCount = players.filter(isPlayerMissingChar_).length;
-      const hasCharCount = totalPlayers - missingCount;
-      const protectedCount = players.filter(isPlayerProtected_).length;
-
-      document.getElementById('statTotalPlayers').textContent = `${totalPlayers}名`;
-      document.getElementById('statModeDesc').textContent = `${MODE_CONFIG[currentMode].name} シート同期済`;
-      document.getElementById('statHasChar').textContent = `${hasCharCount}名`;
-      document.getElementById('statProtectedSub').textContent = `★手動保護: ${protectedCount}名`;
-      document.getElementById('statNeedChar').textContent = `${missingCount}名`;
-      document.getElementById('navCountChars').textContent = String(totalPlayers);
-
-      renderPlayerTable();
-    }
-
-    // =================================================================
-    // 🎮 セクション1：キャラ手動編集テーブル（昇順・降順ソート対応）
-    // =================================================================
-    function setPlayerFilterMode(mode) {
-      playerFilterMode = mode;
-      playerPage = 1;
-      document.querySelectorAll('.filter-chip').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.pfilter === mode);
+      players.forEach(p => {
+        if (isPlayerMissingChar_(p)) missing++;
+        if (isPlayerProtected_(p)) protectedCnt++;
       });
-      renderPlayerTable();
+      const hasChar = total - missing;
+
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('statTotalPlayers', `${total}名`);
+      setTxt('statModeDesc', `${MODE_CONFIG[currentMode].name}`);
+      setTxt('statHasChar', `${hasChar}名`);
+      setTxt('statProtectedSub', `★手動保護: ${protectedCnt}名`);
+      setTxt('statNeedChar', `${missing}名`);
+      setTxt('navCountChars', String(total));
     }
 
     function onPlayerFilterChange() {
@@ -2916,45 +2674,27 @@
       renderPlayerTable();
     }
 
-    function updateSortUI_() {
-      const sel = document.getElementById('playerSortField');
-      const dirBtn = document.getElementById('playerSortDirBtn');
-      const arrowEl = document.getElementById('nameHeaderSortArrow');
-      if (sel) sel.value = playerSortField;
-
-      if (dirBtn) {
-        if (playerSortField === "name") {
-          dirBtn.textContent = playerSortDir === "asc" ? "⬆️ 昇順 (A→Z)" : "⬇️ 降順 (Z→A)";
-        } else if (playerSortField === "sheet") {
-          dirBtn.textContent = playerSortDir === "asc" ? "⬆️ 昇順 (上→下)" : "⬇️ 降順 (下→上)";
-        } else {
-          dirBtn.textContent = playerSortDir === "asc" ? "⬆️ 昇順 (0→Z)" : "⬇️ 降順 (Z→0)";
-        }
-      }
-
-      if (arrowEl) {
-        if (playerSortField === "name") {
-          arrowEl.textContent = playerSortDir === "asc" ? "▲" : "▼";
-          arrowEl.style.opacity = "1";
-        } else {
-          arrowEl.textContent = "⇅";
-          arrowEl.style.opacity = "0.45";
-        }
-      }
+    function setPlayerFilterMode(mode) {
+      playerFilterMode = mode;
+      playerPage = 1;
+      document.querySelectorAll('.filter-chip[data-pfilter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pfilter === mode);
+      });
+      renderPlayerTable();
     }
 
     function onPlayerSortChange() {
       const sel = document.getElementById('playerSortField');
-      playerSortField = sel ? sel.value : "name";
+      if (sel) playerSortField = sel.value || "name";
       playerPage = 1;
-      updateSortUI_();
+      updateSortControlUI_();
       renderPlayerTable();
     }
 
     function togglePlayerSortDir() {
       playerSortDir = (playerSortDir === "asc") ? "desc" : "asc";
       playerPage = 1;
-      updateSortUI_();
+      updateSortControlUI_();
       renderPlayerTable();
     }
 
@@ -2964,47 +2704,36 @@
       } else {
         playerSortField = "name";
         playerSortDir = "asc";
+        const sel = document.getElementById('playerSortField');
+        if (sel) sel.value = "name";
       }
       playerPage = 1;
-      updateSortUI_();
+      updateSortControlUI_();
       renderPlayerTable();
     }
 
-    function changePlayerPage(delta) {
-      playerPage += delta;
-      renderPlayerTable();
-    }
-
-    function buildCharPillHtml_(raw, roleLabel) {
-      const spec = parseFighterSpec(raw);
-      if (!spec) return "";
-      if (spec.isSpecialStatus) {
-        return `<span class="char-pill is-alert">${escapeHtml(roleLabel)}: ${escapeHtml(spec.name)}</span>`;
+    function updateSortControlUI_() {
+      const dirBtn = document.getElementById('playerSortDirBtn');
+      const arrow = document.getElementById('nameHeaderSortArrow');
+      const isAsc = (playerSortDir === "asc");
+      if (dirBtn) {
+        if (playerSortField === "sheet") {
+          dirBtn.textContent = isAsc ? "⬆️ 昇順 (上→下)" : "⬇️ 降順 (下→上)";
+        } else {
+          dirBtn.textContent = isAsc ? "⬆️ 昇順 (A→Z)" : "⬇️ 降順 (Z→A)";
+        }
       }
-      const iconUrl = getCharIconUrl(spec.name, spec.color);
-      const star = spec.isProtected ? "★ " : "";
-      const cls = spec.isProtected ? "char-pill is-protected" : "char-pill";
-      return `
-        <span class="${cls}" title="${escapeHtml(roleLabel)}: ${escapeHtml(spec.name)}">
-          <img src="${iconUrl}" alt="" loading="lazy" onerror="this.src='${getCharIconUrl(spec.name, 0)}'; this.onerror=null;">
-          <span>${star}${escapeHtml(spec.name)}</span>
-        </span>
-      `;
+      if (arrow) {
+        arrow.textContent = (playerSortField === "name") ? (isAsc ? "▲" : "▼") : "";
+      }
     }
 
-    function renderPlayerTable() {
+    function getFilteredAndSortedPlayers_() {
       const data = adminCache[currentMode];
-      const loadingEl = document.getElementById('charsLoading');
-      const tableWrap = document.getElementById('charsTableWrap');
-      const pager = document.getElementById('charsPager');
-      const tbody = document.getElementById('playerTableBody');
-      if (!data || !tbody) return;
-
-      loadingEl.classList.add('hidden');
-      tableWrap.classList.remove('hidden');
-
+      const all = data ? data.players : [];
       const q = (document.getElementById('playerSearchInput')?.value || "").trim().toLowerCase();
-      const filtered = data.players.filter(p => {
+
+      const filtered = all.filter(p => {
         if (playerFilterMode === "missing" && !isPlayerMissingChar_(p)) return false;
         if (playerFilterMode === "protected" && !isPlayerProtected_(p)) return false;
         if (!q) return true;
@@ -3018,104 +2747,166 @@
         );
       });
 
-      const dirMul = (playerSortDir === "desc") ? -1 : 1;
+      const dir = (playerSortDir === "asc") ? 1 : -1;
       filtered.sort((a, b) => {
-        let cmp = 0;
         if (playerSortField === "sheet") {
-          cmp = (a._sheetIdx || 0) - (b._sheetIdx || 0);
-        } else if (playerSortField === "disc") {
-          cmp = String(a.disc || "").localeCompare(String(b.disc || ""), "en", { sensitivity: "base" });
-        } else {
-          cmp = String(a.name || "").localeCompare(String(b.name || ""), "ja", { numeric: true, sensitivity: "base" });
+          return ((a.sheetIndex || 0) - (b.sheetIndex || 0)) * dir;
         }
-        if (cmp === 0) cmp = (a._sheetIdx || 0) - (b._sheetIdx || 0);
-        return cmp * dirMul;
+        if (playerSortField === "disc") {
+          return String(a.disc || "").localeCompare(String(b.disc || ""), "en", { sensitivity: "base" }) * dir;
+        }
+        return String(a.name || "").localeCompare(String(b.name || ""), "ja", { sensitivity: "base" }) * dir;
       });
 
-      const totalPages = Math.max(1, Math.ceil(filtered.length / PLAYERS_PER_PAGE));
+      return filtered;
+    }
+
+    function buildAdminCharPillHtml_(raw, isMainSlot) {
+      if (!raw || String(raw).trim() === "") {
+        if (isMainSlot) {
+          return `<span class="char-pill is-alert">⚠️ 未設定</span>`;
+        }
+        return "";
+      }
+      const parsed = parseFighterSpec(raw);
+      if (!parsed) return "";
+
+      if (parsed.isSpecialStatus) {
+        return `<span class="char-pill is-alert">⚠️ ${escapeHtml(parsed.name)}</span>`;
+      }
+
+      const iconUrl = getCharIconUrl(parsed.name, parsed.color);
+      const fallbackUrl = getCharIconUrl(parsed.name, 0);
+      const cls = ["char-pill"];
+      if (isMainSlot && parsed.isProtected) cls.push("is-protected");
+      const starPrefix = (isMainSlot && parsed.isProtected) ? "★ " : "";
+
+      // カラー番号表記はアイコンで判別できるため文字側には表示しない
+      return `
+        <span class="${cls.join(" ")}">
+          <img src="${iconUrl}" alt="${escapeHtml(parsed.name)}" loading="lazy" onerror="if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${fallbackUrl}';}else{this.style.display='none';}">
+          <span>${starPrefix}${escapeHtml(parsed.name)}</span>
+        </span>
+      `;
+    }
+
+    function renderPlayerTable() {
+      const tbody = document.getElementById('playerTableBody');
+      const pagerInfo = document.getElementById('charsPagerInfo');
+      const prevBtn = document.getElementById('charsPrevBtn');
+      const nextBtn = document.getElementById('charsNextBtn');
+      if (!tbody) return;
+
+      const list = getFilteredAndSortedPlayers_();
+      const total = list.length;
+      const totalPages = Math.max(1, Math.ceil(total / PLAYERS_PER_PAGE));
       playerPage = Math.min(Math.max(1, playerPage), totalPages);
+
       const start = (playerPage - 1) * PLAYERS_PER_PAGE;
-      const slice = filtered.slice(start, start + PLAYERS_PER_PAGE);
+      const slice = list.slice(start, start + PLAYERS_PER_PAGE);
 
       if (slice.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:30px; color:var(--text-muted); font-weight:700;">条件に一致するプレイヤーが見つかりませんでした。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:28px; color:var(--text-muted); font-weight:700;">条件に一致するプレイヤーが見つかりませんでした。</td></tr>`;
       } else {
         tbody.innerHTML = slice.map(p => {
+          const safeDisc = escapeHtml(p.disc || "");
+          const safePid = escapeHtml(p.playerId || "-");
           const discSlug = encodeURIComponent(String(p.disc || "").split('-')[0]);
-          const smLink = (p.playerId && String(p.playerId) !== "NoData")
-            ? `<a class="ext-mini-link" href="https://www.supermajor.gg/ultimate/player/${encodeURIComponent(p.name)}?id=S${encodeURIComponent(p.playerId)}" target="_blank" rel="noopener" title="Supermajor"><img src="${SUPERMAJOR_ICON_URL}" alt="SM"></a>`
-            : "";
-          const pills = [
-            buildCharPillHtml_(p.main, "Main"),
-            buildCharPillHtml_(p.sub1, "Sub1"),
-            buildCharPillHtml_(p.sub2, "Sub2")
+          const sggUrl = `https://start.gg/user/${discSlug}`;
+
+          const cleanPid = String(p.playerId || "").trim().replace(/^S/i, "");
+          const hasSm = Boolean(cleanPid && cleanPid !== "NoData");
+          const smHtml = hasSm
+            ? `<a href="https://www.supermajor.gg/ultimate/player/${encodeURIComponent(p.name || "player")}?id=S${encodeURIComponent(cleanPid)}" target="_blank" rel="noopener" class="ext-mini-link" title="Supermajor"><img src="${SUPERMAJOR_ICON_URL}" alt="Supermajor"></a>`
+            : `<span class="ext-mini-link" style="opacity:0.32; filter:grayscale(100%); cursor:not-allowed;" title="Supermajor IDなし"><img src="${SUPERMAJOR_ICON_URL}" alt="Supermajor"></span>`;
+
+          const pillsHtml = [
+            buildAdminCharPillHtml_(p.main, true),
+            buildAdminCharPillHtml_(p.sub1, false),
+            buildAdminCharPillHtml_(p.sub2, false)
           ].filter(Boolean).join("");
 
           return `
             <tr>
               <td>
-                <div class="p-name">${escapeHtml(p.name)}</div>
-                <div class="p-meta">${escapeHtml(p.disc)}${p.playerId ? " / ID:" + escapeHtml(p.playerId) : ""}</div>
+                <div class="p-name">${escapeHtml(p.name || "")}</div>
+                <div class="p-meta">${safeDisc} / ID:${safePid}</div>
               </td>
               <td>
                 <div style="display:flex; gap:8px; align-items:center;">
-                  <a class="ext-mini-link" href="https://start.gg/user/${discSlug}" target="_blank" rel="noopener" title="start.gg"><img src="${STARTGG_ICON_URL}" alt="gg"></a>
-                  ${smLink}
+                  <a href="${sggUrl}" target="_blank" rel="noopener" class="ext-mini-link" title="start.gg"><img src="${STARTGG_ICON_URL}" alt="start.gg"></a>
+                  ${smHtml}
                 </div>
               </td>
               <td>
-                <div class="char-preview-row">${pills || `<span style="color:var(--text-muted); font-size:0.8rem;">未設定</span>`}</div>
+                <div class="char-preview-row">${pillsHtml}</div>
               </td>
               <td style="text-align:right;">
-                <button type="button" class="row-edit-btn" data-disc="${escapeHtml(p.disc)}" onclick="openCharEditModal(this.dataset.disc)">✏️ 編集</button>
+                <button type="button" class="row-edit-btn" data-disc="${safeDisc}" onclick="openCharEditModal(this.dataset.disc)">✏️ 編集</button>
               </td>
             </tr>
           `;
         }).join("");
       }
 
-      pager.classList.remove('hidden');
-      document.getElementById('charsPagerInfo').textContent =
-        `表示中: ${filtered.length}件中 ${filtered.length === 0 ? 0 : start + 1}〜${Math.min(start + PLAYERS_PER_PAGE, filtered.length)}件（${playerPage} / ${totalPages}ページ）`;
-      document.getElementById('charsPrevBtn').disabled = (playerPage <= 1);
-      document.getElementById('charsNextBtn').disabled = (playerPage >= totalPages);
+      if (pagerInfo) {
+        const end = Math.min(start + PLAYERS_PER_PAGE, total);
+        pagerInfo.textContent = total > 0
+          ? `${total}件中 ${start + 1}〜${end}件を表示（${playerPage} / ${totalPages} ページ）`
+          : "0件";
+      }
+      if (prevBtn) prevBtn.disabled = playerPage <= 1;
+      if (nextBtn) nextBtn.disabled = playerPage >= totalPages;
     }
 
-    function initFighterSelectOptions_() {
-      const optHtml = `<option value="">-- 未設定 --</option>` +
-        FIGHTER_NAMES.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+    function changePlayerPage(delta) {
+      playerPage += delta;
+      renderPlayerTable();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =================================================================
+    // ✏️ ファイター＆カラー編集モーダル
+    // =================================================================
+    function populateFighterSelects_() {
+      const optionsHtml = `<option value="">-- 未設定 --</option>`
+        + FIGHTER_NAMES.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+
       ["main", "sub1", "sub2"].forEach(slot => {
         const sel = document.getElementById(`selectChar_${slot}`);
-        if (sel) sel.innerHTML = optHtml;
+        if (sel) sel.innerHTML = optionsHtml;
       });
     }
 
     function openCharEditModal(disc) {
       const data = adminCache[currentMode];
-      if (!data) return;
-      const player = data.players.find(p => String(p.disc) === String(disc));
-      if (!player) return;
+      const player = data ? data.players.find(p => String(p.disc) === String(disc)) : null;
+      if (!player) {
+        showToast("プレイヤー情報が見つかりません");
+        return;
+      }
 
-      editingPlayerDisc = player.disc;
-      document.getElementById('charEditModalTitle').textContent = `🎮 ${player.name} のファイター編集`;
-      document.getElementById('charEditModalSub').textContent =
-        `${MODE_CONFIG[currentMode].badge} / Discriminator: ${player.disc}${player.playerId ? " / Player ID: " + player.playerId : ""}`;
+      editingPlayerDisc = String(player.disc);
+      const titleEl = document.getElementById('charEditModalTitle');
+      const subEl = document.getElementById('charEditModalSub');
+      if (titleEl) titleEl.textContent = `🎮 ${player.name} のファイター編集`;
+      if (subEl) subEl.textContent = `${MODE_CONFIG[currentMode].badge} / Discriminator: ${player.disc} / Player ID: ${player.playerId || "-"}`;
 
-      const initSlot = (slotKey, rawVal) => {
-        const spec = parseFighterSpec(rawVal);
-        if (spec && !spec.isSpecialStatus && FIGHTER_NAMES.includes(spec.name)) {
-          slotState[slotKey] = { name: spec.name, color: spec.color };
+      const loadSlot = (slot, raw) => {
+        const parsed = parseFighterSpec(raw);
+        if (parsed && !parsed.isSpecialStatus && FIGHTER_NAMES.includes(parsed.name)) {
+          slotState[slot] = { name: parsed.name, color: parsed.color };
         } else {
-          slotState[slotKey] = { name: "", color: 0 };
+          slotState[slot] = { name: "", color: 0 };
         }
-        const sel = document.getElementById(`selectChar_${slotKey}`);
-        if (sel) sel.value = slotState[slotKey].name;
-        renderSlotColorPicker(slotKey);
+        const sel = document.getElementById(`selectChar_${slot}`);
+        if (sel) sel.value = slotState[slot].name;
+        renderSlotEditorUI_(slot);
       };
 
-      initSlot("main", player.main);
-      initSlot("sub1", player.sub1);
-      initSlot("sub2", player.sub2);
+      loadSlot("main", player.main);
+      loadSlot("sub1", player.sub1);
+      loadSlot("sub2", player.sub2);
 
       document.getElementById('charEditModal').classList.remove('hidden');
     }
@@ -3125,110 +2916,347 @@
       editingPlayerDisc = "";
     }
 
-    function onSlotCharChange(slotKey) {
-      const sel = document.getElementById(`selectChar_${slotKey}`);
-      const newName = sel ? sel.value : "";
-      slotState[slotKey].name = newName;
-      slotState[slotKey].color = 0;
-      renderSlotColorPicker(slotKey);
+    function onSlotCharChange(slot) {
+      const sel = document.getElementById(`selectChar_${slot}`);
+      slotState[slot] = { name: sel ? sel.value : "", color: 0 };
+      renderSlotEditorUI_(slot);
     }
 
-    function selectSlotColor(slotKey, colorNum) {
-      slotState[slotKey].color = colorNum;
-      renderSlotColorPicker(slotKey);
+    function selectSlotAlt(slot, colorNum) {
+      slotState[slot].color = colorNum;
+      renderSlotEditorUI_(slot);
     }
 
-    function clearSlotEditor(slotKey) {
-      slotState[slotKey] = { name: "", color: 0 };
-      const sel = document.getElementById(`selectChar_${slotKey}`);
+    function clearSlotEditor(slot) {
+      slotState[slot] = { name: "", color: 0 };
+      const sel = document.getElementById(`selectChar_${slot}`);
       if (sel) sel.value = "";
-      renderSlotColorPicker(slotKey);
+      renderSlotEditorUI_(slot);
     }
 
-    function renderSlotColorPicker(slotKey) {
-      const st = slotState[slotKey];
-      const img = document.getElementById(`previewImg_${slotKey}`);
-      const strip = document.getElementById(`altStrip_${slotKey}`);
+    function renderSlotEditorUI_(slot) {
+      const st = slotState[slot];
+      const img = document.getElementById(`previewImg_${slot}`);
+      const strip = document.getElementById(`altStrip_${slot}`);
+      if (!img || !strip) return;
+
       if (!st.name) {
-        if (img) { img.style.visibility = "hidden"; img.src = ""; }
-        if (strip) strip.innerHTML = `<span style="font-size:0.74rem; color:var(--text-muted);">キャラを選ぶとカラー(0〜7)を選択できます</span>`;
+        img.style.visibility = "hidden";
+        img.src = "";
+        strip.innerHTML = `<span style="font-size:0.74rem; color:var(--text-muted);">キャラを選択するとカラー（0〜7）を選べます</span>`;
         return;
       }
 
-      if (img) {
-        img.style.visibility = "visible";
-        img.src = getCharIconUrl(st.name, st.color);
-        img.onerror = () => { img.src = getCharIconUrl(st.name, 0); img.onerror = null; };
-      }
+      const fallbackUrl = getCharIconUrl(st.name, 0);
+      img.style.visibility = "visible";
+      img.onerror = () => { img.onerror = null; img.src = fallbackUrl; };
+      img.src = getCharIconUrl(st.name, st.color);
 
       let html = "";
       for (let c = 0; c <= 7; c++) {
-        const url = getCharIconUrl(st.name, c);
-        const isSel = st.color === c;
+        const u = getCharIconUrl(st.name, c);
+        const selCls = (st.color === c) ? "selected" : "";
         html += `
-          <button type="button" class="alt-btn ${isSel ? "selected" : ""}" onclick="selectSlotColor('${slotKey}', ${c})" title="カラー ${c}">
-            <img src="${url}" alt="C${c}" onerror="this.parentElement.style.display='none'">
+          <button type="button" class="alt-btn ${selCls}" onclick="selectSlotAlt('${slot}', ${c})" title="${escapeHtml(st.name)} カラー ${c}">
+            <img src="${u}" alt="C${c}" onerror="this.style.opacity='0.25'">
             <span>C${c}</span>
           </button>
         `;
       }
-      if (strip) strip.innerHTML = html;
+      strip.innerHTML = html;
     }
 
     async function saveCharEdit() {
       if (!editingPlayerDisc) return;
       const btn = document.getElementById('saveCharBtn');
-      btn.disabled = true;
-      btn.textContent = "⏳ 保存中...";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ 保存中...";
+      }
 
       const mainVal = formatFighterCellValue(slotState.main.name, slotState.main.color);
       const sub1Val = formatFighterCellValue(slotState.sub1.name, slotState.sub1.color);
       const sub2Val = formatFighterCellValue(slotState.sub2.name, slotState.sub2.color);
-      const mode = currentMode;
 
       try {
-        const res = await fetch(MODE_CONFIG[mode].gasUrl, {
+        const res = await fetch(MODE_CONFIG[currentMode].gasUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain" },
           body: JSON.stringify({
             action: "updateCharacter",
-            sessionToken: getStoredSeedSessionToken(),
             disc: editingPlayerDisc,
             main: mainVal,
             sub1: sub1Val,
-            sub2: sub2Val
+            sub2: sub2Val,
+            sessionToken: getStoredSeedSessionToken()
           })
         });
-        const json = await res.json();
-        if (handleAdminApiAuthRejection_(json)) return;
-        if (json.error) throw new Error(json.error);
-
-        const p = adminCache[mode]?.players.find(x => String(x.disc) === String(editingPlayerDisc));
-        if (p) {
-          p.main = mainVal ? "★" + mainVal : "";
-          p.sub1 = sub1Val;
-          p.sub2 = sub2Val;
+        const data = await res.json();
+        if (handleApiAuthError_(data)) return;
+        if (!data || data.error) {
+          throw new Error(data?.error || "保存に失敗しました");
         }
+
+        // ローカルキャッシュを即時更新
+        const cache = adminCache[currentMode];
+        if (cache && Array.isArray(cache.players)) {
+          const target = cache.players.find(p => String(p.disc) === editingPlayerDisc);
+          if (target) {
+            target.main = mainVal ? ("★" + mainVal.replace(/★/g, "")) : "";
+            target.sub1 = sub1Val;
+            target.sub2 = sub2Val;
+          }
+        }
+
         closeCharEditModal();
-        renderStatsAndTables();
-        showToast(`✅ ${MODE_CONFIG[mode].badge} のファイター情報を保存しました！`);
+        updateStatsCards_();
+        renderPlayerTable();
+        showToast("✅ ファイター情報をスプレッドシートへ保存しました！");
       } catch (err) {
-        showToast("❌ 保存エラー: " + err.message);
+        showToast("⚠️ 保存エラー: " + err.message);
       } finally {
-        btn.disabled = false;
-        btn.textContent = "💾 スプレッドシートへ保存";
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "💾 スプレッドシートへ保存";
+        }
       }
     }
 
     // =================================================================
-    // 🎨 セクション2：Discord 埋め込み (OGP) ライブプレビューエディタ
+    // 📊 タブ2：集計管理ページ（未集計ナンバリング検知＆ワンクリック集計）
+    // =================================================================
+    function updateAggregateNavBadge_(statusObj) {
+      const badge = document.getElementById('navCountAggregate');
+      if (!badge) return;
+      const cnt = (statusObj && Array.isArray(statusObj.candidates)) ? statusObj.candidates.length : 0;
+      badge.textContent = String(cnt);
+      badge.classList.toggle('has-alert', cnt > 0);
+    }
+
+    async function loadUnaggregatedForMode(mode, forceReload, silent) {
+      const loadEl = document.getElementById('aggLoading');
+      const contentEl = document.getElementById('aggContentArea');
+      const rescanBtn = document.getElementById('aggRescanBtn');
+
+      if (!forceReload && aggCache[mode]) {
+        if (currentMode === mode) {
+          updateAggregateNavBadge_(aggCache[mode]);
+          if (!silent) renderAggregateSection();
+        }
+        return aggCache[mode];
+      }
+
+      if (currentMode === mode && !silent) {
+        if (loadEl) {
+          loadEl.textContent = `⏳ ${MODE_CONFIG[mode].badge} の EventMeta と start.gg を照合しています...`;
+          loadEl.classList.remove('hidden');
+        }
+        if (contentEl) contentEl.classList.add('hidden');
+        if (rescanBtn) rescanBtn.disabled = true;
+      }
+
+      try {
+        const token = getStoredSeedSessionToken();
+        const res = await fetch(
+          MODE_CONFIG[mode].gasUrl + "?action=getUnaggregatedEvents&sessionToken=" + encodeURIComponent(token)
+        );
+        const data = await res.json();
+        if (handleApiAuthError_(data)) return null;
+        if (!data || data.error) {
+          throw new Error(data?.error || "未集計情報の取得に失敗しました");
+        }
+
+        aggCache[mode] = data;
+        if (currentMode === mode) {
+          updateAggregateNavBadge_(data);
+          if (!silent || currentSection === 'aggregate') {
+            renderAggregateSection();
+          }
+        }
+        return data;
+      } catch (err) {
+        if (currentMode === mode && !silent && loadEl) {
+          loadEl.innerHTML = `<span style="color:var(--danger-text);">⚠️ スキャンエラー: ${escapeHtml(err.message)}</span>`;
+          loadEl.classList.remove('hidden');
+        }
+        return null;
+      } finally {
+        if (rescanBtn) rescanBtn.disabled = false;
+      }
+    }
+
+    function renderAggregateSection() {
+      const loadEl = document.getElementById('aggLoading');
+      const contentEl = document.getElementById('aggContentArea');
+      const latestPill = document.getElementById('aggLatestPill');
+      const pendingPill = document.getElementById('aggPendingPill');
+      const checkedAtEl = document.getElementById('aggCheckedAt');
+      const listEl = document.getElementById('aggCandidatesList');
+      const upcomingEl = document.getElementById('aggUpcomingBox');
+      const manualInput = document.getElementById('manualAggNumInput');
+
+      const st = aggCache[currentMode];
+      if (!st) return;
+
+      if (loadEl) loadEl.classList.add('hidden');
+      if (contentEl) contentEl.classList.remove('hidden');
+
+      const candidates = Array.isArray(st.candidates) ? st.candidates : [];
+      const upcoming = Array.isArray(st.upcoming) ? st.upcoming : [];
+
+      if (latestPill) latestPill.textContent = `シート最新回: #${st.latestMetaNum || "-"}`;
+      if (pendingPill) {
+        pendingPill.textContent = candidates.length > 0 ? `未集計: ${candidates.length}件` : "未集計: 0件（最新）";
+        pendingPill.className = "agg-pill " + (candidates.length > 0 ? "warn" : "ok");
+      }
+      if (checkedAtEl) checkedAtEl.textContent = st.checkedAt ? `最終確認: ${st.checkedAt}` : "";
+      if (manualInput && st.latestMetaNum) {
+        manualInput.placeholder = `例: ${st.latestMetaNum + 1}`;
+      }
+
+      if (listEl) {
+        if (candidates.length === 0) {
+          listEl.innerHTML = `
+            <div class="agg-clean-box">
+              <div>✅ 未集計の完了済みナンバリングはありません</div>
+              <div class="agg-clean-sub">${MODE_CONFIG[currentMode].badge} は最新回（#${st.latestMetaNum || "-"}）まで集計済みです。</div>
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = candidates.map(c => `
+            <div class="agg-card">
+              <div class="agg-card-left">
+                <div class="agg-card-title-row">
+                  <span class="agg-num-badge">#${escapeHtml(c.numbering)}</span>
+                  <span class="agg-event-name">${escapeHtml(c.eventName || `WSP #${c.numbering}`)}</span>
+                  <span class="agg-status-tag">${escapeHtml(c.statusLabel || "全工程終了・未集計")}</span>
+                </div>
+                <div class="agg-card-meta">
+                  ${c.dateStr ? `<span>📅 ${escapeHtml(c.dateStr)}</span>` : ""}
+                  ${c.entrants ? `<span>👥 登録 ${escapeHtml(c.entrants)}人</span>` : ""}
+                  <span>📌 状態: ${escapeHtml(c.state || "COMPLETED")}</span>
+                  <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener">↗️ start.gg を開く</a>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn-primary"
+                style="height:40px; font-size:0.84rem;"
+                ${isAggregatingNow ? "disabled" : ""}
+                onclick="executeAggregateNumbering(${Number(c.numbering)}, this)"
+              >
+                ⚡ このナンバリングを集計する
+              </button>
+            </div>
+          `).join("");
+        }
+      }
+
+      if (upcomingEl) {
+        if (upcoming.length > 0) {
+          upcomingEl.classList.remove('hidden');
+          upcomingEl.innerHTML = `
+            <div class="agg-upcoming-title">⏳ 開催前・進行中（全工程終了前のため集計対象外）</div>
+            <div style="display:flex; flex-direction:column; gap:6px; font-size:0.8rem; color:var(--text-main);">
+              ${upcoming.map(u => `
+                <div>
+                  <strong>#${escapeHtml(u.numbering)}</strong> ${escapeHtml(u.eventName)}
+                  （${escapeHtml(u.dateStr || "日時未定")} / ${escapeHtml(u.entrants || 0)}人 / 状態: <code>${escapeHtml(u.state)}</code>）
+                  - <a href="${escapeHtml(u.url)}" target="_blank" rel="noopener" style="color:var(--accent-main);">start.gg</a>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        } else {
+          upcomingEl.classList.add('hidden');
+          upcomingEl.innerHTML = "";
+        }
+      }
+    }
+
+    async function executeAggregateNumbering(num, btnEl) {
+      if (isAggregatingNow) return;
+      const targetNum = Number(num);
+      if (!targetNum || isNaN(targetNum) || !Number.isInteger(targetNum) || targetNum <= 0) {
+        showToast("有効なナンバリングを指定してください");
+        return;
+      }
+
+      const modeLabel = MODE_CONFIG[currentMode].badge;
+      const ok = await showAdminConfirm(
+        `📊 ${modeLabel} #${targetNum} を集計しますか？`,
+        `EventMeta の A列最下段の1つ下に「${targetNum}」を書き込み、そのまま DailyUpdate（戦績取得・Memo集計・経過日数更新・PR＆順位変動再計算）を実行します。\n※ 処理完了まで 20〜60 秒ほどかかります。`
+      );
+      if (!ok) return;
+
+      isAggregatingNow = true;
+      const originalText = btnEl ? btnEl.textContent : "";
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "⏳ 集計＆DailyUpdate実行中...";
+      }
+      const manualBtn = document.getElementById('manualAggBtn');
+      if (manualBtn) manualBtn.disabled = true;
+
+      try {
+        const res = await fetch(MODE_CONFIG[currentMode].gasUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "aggregateNumbering",
+            numbering: targetNum,
+            sessionToken: getStoredSeedSessionToken()
+          })
+        });
+        const data = await res.json();
+        if (handleApiAuthError_(data)) return;
+        if (!data || data.error) {
+          throw new Error(data?.error || "集計に失敗しました");
+        }
+
+        if (data.status) {
+          aggCache[currentMode] = data.status;
+        } else {
+          aggCache[currentMode] = null;
+        }
+        adminCache[currentMode] = null; // 選手一覧キャッシュも最新化対象に
+
+        updateAggregateNavBadge_(aggCache[currentMode]);
+        renderAggregateSection();
+        loadAdminDataForMode(currentMode, true);
+        showToast(`✅ ${modeLabel} #${targetNum} の集計と DailyUpdate が完了しました！（A${data.writtenRow}）`);
+      } catch (err) {
+        showToast("⚠️ 集計エラー: " + err.message);
+      } finally {
+        isAggregatingNow = false;
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = originalText || "⚡ このナンバリングを集計する";
+        }
+        if (manualBtn) manualBtn.disabled = false;
+      }
+    }
+
+    function runManualNumberingAggregate() {
+      const inp = document.getElementById('manualAggNumInput');
+      const btn = document.getElementById('manualAggBtn');
+      const val = inp ? parseInt(inp.value, 10) : NaN;
+      if (!val || isNaN(val) || val <= 0) {
+        showToast("集計したいナンバリング（整数）を入力してください");
+        return;
+      }
+      executeAggregateNumbering(val, btn);
+    }
+
+    // =================================================================
+    // 🎨 タブ3：Discord 埋め込み (OGP) ライブプレビューエディタ
     // =================================================================
     const OGP_PRESETS = {
       current: {
         siteName: "Weekly Smash Party",
         title: "WSP Stats｜MTPR & CTPR",
         desc: "Weekly Smash Party（スマパ）の公式パワーランキング＆戦績サイト「WSP Stats」。SPECIAL 1on1（MTPR）＆カジュアルトーナメント（CTPR）の戦績・順位変動・シード管理を統合表示。",
-        url: "https://tesnoo.github.io/WSP-PR/",
+        url: "https://tesnoo.github.io/WSP-Stats/",
         color: "#6B2881",
         cardType: "summary",
         image: "https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png"
@@ -3237,7 +3265,7 @@
         siteName: "Weekly Smash Party",
         title: "WSP Stats (MTPR / CTPR)",
         desc: "スマパ SPECIAL 1on1 / カジュアルトーナメントのパワーランキング＆戦績データベース",
-        url: "https://tesnoo.github.io/WSP-PR/",
+        url: "https://tesnoo.github.io/WSP-Stats/",
         color: "#6B2881",
         cardType: "summary",
         image: "https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png"
@@ -3246,20 +3274,29 @@
         siteName: "Weekly Smash Party",
         title: "WSP Stats | MTPR & CTPR",
         desc: "Official Power Rankings & Stats for Weekly Smash Party — SPECIAL 1on1 (MTPR) & Casual Tournament (CTPR).",
-        url: "https://tesnoo.github.io/WSP-PR/",
+        url: "https://tesnoo.github.io/WSP-Stats/",
         color: "#6B2881",
         cardType: "summary",
         image: "https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png"
       }
     };
 
+    function escapeAttr_(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
     function applyOgpPreset(key) {
       const p = OGP_PRESETS[key] || OGP_PRESETS.current;
-      document.getElementById('ogpSiteName').value = p.siteName;
-      document.getElementById('ogpTitle').value = p.title;
-      document.getElementById('ogpDesc').value = p.desc;
-      document.getElementById('ogpUrl').value = p.url;
-      document.getElementById('ogpImage').value = p.image;
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setVal('ogpSiteName', p.siteName);
+      setVal('ogpTitle', p.title);
+      setVal('ogpDesc', p.desc);
+      setVal('ogpUrl', p.url);
+      setVal('ogpImage', p.image);
       ogpLocalImgUrl = "";
       setOgpColor(p.color);
       setOgpCardType(p.cardType);
@@ -3269,33 +3306,40 @@
     function setOgpColor(hex) {
       const clean = String(hex || "#6B2881").trim().toUpperCase();
       if (!/^#[0-9A-F]{6}$/.test(clean)) return;
-      document.getElementById('ogpColorPicker').value = clean;
-      document.getElementById('ogpColorHex').value = clean;
+      const picker = document.getElementById('ogpColorPicker');
+      const hexInp = document.getElementById('ogpColorHex');
+      if (picker) picker.value = clean;
+      if (hexInp) hexInp.value = clean;
       updateOgpPreview();
     }
 
     function syncOgpColorFromPicker(val) {
-      document.getElementById('ogpColorHex').value = String(val || "").toUpperCase();
+      const hexInp = document.getElementById('ogpColorHex');
+      if (hexInp) hexInp.value = String(val || "").toUpperCase();
       updateOgpPreview();
     }
 
     function syncOgpColorFromHex(val) {
       const clean = String(val || "").trim();
       if (/^#[0-9a-fA-F]{6}$/.test(clean)) {
-        document.getElementById('ogpColorPicker').value = clean;
+        const picker = document.getElementById('ogpColorPicker');
+        if (picker) picker.value = clean;
         updateOgpPreview();
       }
     }
 
     function setOgpCardType(type) {
       ogpCardType = (type === "summary_large_image") ? "summary_large_image" : "summary";
-      document.getElementById('ogpCardSummary').classList.toggle('active', ogpCardType === "summary");
-      document.getElementById('ogpCardLarge').classList.toggle('active', ogpCardType === "summary_large_image");
+      const sBtn = document.getElementById('ogpCardSummary');
+      const lBtn = document.getElementById('ogpCardLarge');
+      if (sBtn) sBtn.classList.toggle('active', ogpCardType === "summary");
+      if (lBtn) lBtn.classList.toggle('active', ogpCardType === "summary_large_image");
       updateOgpPreview();
     }
 
     function setDiscordTheme(theme) {
-      document.getElementById('discordStage').setAttribute('data-dtheme', theme);
+      const stage = document.getElementById('discordStage');
+      if (stage) stage.setAttribute('data-dtheme', theme);
       document.querySelectorAll('.discord-theme-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.dt === theme);
       });
@@ -3307,124 +3351,155 @@
     }
 
     function handleOgpLocalImage(input) {
-      const file = input.files && input.files[0];
+      const file = input && input.files && input.files[0];
       if (!file) return;
-      if (ogpLocalImgUrl) { try { URL.revokeObjectURL(ogpLocalImgUrl); } catch (e) {} }
+      if (ogpLocalImgUrl) {
+        try { URL.revokeObjectURL(ogpLocalImgUrl); } catch (e) {}
+      }
       ogpLocalImgUrl = URL.createObjectURL(file);
       updateOgpPreview();
-      showToast("🖼️ ローカル画像を仮プレビューに適用しました");
+      showToast("🖼️ ローカル画像を仮プレビューへ適用しました");
     }
 
-    function getOgpState_() {
-      const hex = (document.getElementById('ogpColorHex').value || "").trim().toUpperCase();
-      const color = /^#[0-9A-F]{6}$/.test(hex) ? hex : document.getElementById('ogpColorPicker').value.toUpperCase();
+    function getOgpFormState_() {
+      const hexEl = document.getElementById('ogpColorHex');
+      const pickEl = document.getElementById('ogpColorPicker');
+      const rawHex = (hexEl ? hexEl.value : "").trim().toUpperCase();
+      const color = /^#[0-9A-F]{6}$/.test(rawHex) ? rawHex : ((pickEl ? pickEl.value : "#6B2881").toUpperCase());
       return {
-        siteName: document.getElementById('ogpSiteName').value.trim(),
-        title: document.getElementById('ogpTitle').value.trim(),
-        desc: document.getElementById('ogpDesc').value.trim(),
-        url: document.getElementById('ogpUrl').value.trim(),
+        siteName: (document.getElementById('ogpSiteName')?.value || "").trim(),
+        title: (document.getElementById('ogpTitle')?.value || "").trim(),
+        desc: (document.getElementById('ogpDesc')?.value || "").trim(),
+        url: (document.getElementById('ogpUrl')?.value || "").trim(),
         color,
         cardType: ogpCardType,
-        image: document.getElementById('ogpImage').value.trim()
+        image: (document.getElementById('ogpImage')?.value || "").trim()
       };
     }
 
-    function buildOgpMetaString_(st) {
+    function buildOgpMetaTags_(st) {
       return [
         `  <!-- Discord / SNS 埋め込み（OGP）設定 -->`,
-        `  <meta property="og:site_name" content="${escapeHtml(st.siteName)}">`,
-        `  <meta property="og:title" content="${escapeHtml(st.title)}">`,
-        `  <meta property="og:description" content="${escapeHtml(st.desc)}">`,
-        `  <meta property="og:url" content="${escapeHtml(st.url)}">`,
-        `  <meta property="og:image" content="${escapeHtml(st.image)}">`,
+        `  <meta property="og:site_name" content="${escapeAttr_(st.siteName)}">`,
+        `  <meta property="og:title" content="${escapeAttr_(st.title)}">`,
+        `  <meta property="og:description" content="${escapeAttr_(st.desc)}">`,
+        `  <meta property="og:url" content="${escapeAttr_(st.url)}">`,
+        `  <meta property="og:image" content="${escapeAttr_(st.image)}">`,
         `  <meta property="og:type" content="website">`,
         `  <meta property="og:locale" content="ja_JP">`,
-        `  <meta name="theme-color" content="${escapeHtml(st.color)}">`,
-        `  <meta name="twitter:card" content="${escapeHtml(st.cardType)}">`,
-        `  <meta name="twitter:title" content="${escapeHtml(st.title)}">`,
-        `  <meta name="twitter:description" content="${escapeHtml(st.desc)}">`,
-        `  <meta name="twitter:image" content="${escapeHtml(st.image)}">`
+        `  <meta name="theme-color" content="${escapeAttr_(st.color)}">`,
+        `  <meta name="twitter:card" content="${escapeAttr_(st.cardType)}">`,
+        `  <meta name="twitter:title" content="${escapeAttr_(st.title)}">`,
+        `  <meta name="twitter:description" content="${escapeAttr_(st.desc)}">`,
+        `  <meta name="twitter:image" content="${escapeAttr_(st.image)}">`
       ].join("\n");
     }
 
     function updateOgpPreview() {
-      const st = getOgpState_();
-      document.getElementById('cntOgpSite').textContent = `${st.siteName.length}文字`;
-      document.getElementById('cntOgpTitle').textContent = `${st.title.length}文字`;
-      document.getElementById('cntOgpDesc').textContent = `${st.desc.length}文字`;
+      const st = getOgpFormState_();
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('cntOgpSite', `${st.siteName.length}文字`);
+      setTxt('cntOgpTitle', `${st.title.length}文字`);
+      setTxt('cntOgpDesc', `${st.desc.length}文字`);
 
       const linkEl = document.getElementById('ogpPrevLink');
-      linkEl.textContent = st.url || "https://tesnoo.github.io/WSP-PR/";
-      linkEl.href = st.url || "#";
-
-      const embedEl = document.getElementById('ogpPrevEmbed');
-      embedEl.style.borderLeftColor = st.color;
-      embedEl.classList.toggle('is-large', st.cardType === "summary_large_image");
-
-      const siteEl = document.getElementById('ogpPrevSite');
-      siteEl.textContent = st.siteName;
-      siteEl.style.display = st.siteName ? "block" : "none";
-      document.getElementById('ogpPrevTitle').textContent = st.title || "(タイトル未入力)";
-      document.getElementById('ogpPrevDesc').textContent = st.desc;
-
-      const imgSrc = ogpLocalImgUrl || st.image;
-      const thumbEl = document.getElementById('ogpPrevThumb');
-      const largeEl = document.getElementById('ogpPrevLargeImg');
-      if (st.cardType === "summary_large_image") {
-        thumbEl.style.display = "none";
-        largeEl.src = imgSrc;
-        largeEl.style.display = imgSrc ? "block" : "none";
-      } else {
-        largeEl.style.display = "none";
-        thumbEl.src = imgSrc;
-        thumbEl.style.display = imgSrc ? "block" : "none";
+      if (linkEl) {
+        linkEl.textContent = st.url || "https://tesnoo.github.io/WSP-Stats/";
+        linkEl.href = st.url || "#";
       }
 
-      document.getElementById('ogpMetaOutput').textContent = buildOgpMetaString_(st);
+      const embedEl = document.getElementById('ogpPrevEmbed');
+      if (embedEl) {
+        embedEl.style.borderLeftColor = st.color;
+        embedEl.classList.toggle('is-large', st.cardType === "summary_large_image");
+      }
+
+      const siteEl = document.getElementById('ogpPrevSite');
+      if (siteEl) {
+        siteEl.textContent = st.siteName;
+        siteEl.style.display = st.siteName ? "block" : "none";
+      }
+
+      setTxt('ogpPrevTitle', st.title || "(タイトル未入力)");
+      setTxt('ogpPrevDesc', st.desc);
+
+      const previewImgSrc = ogpLocalImgUrl || st.image;
+      const thumbEl = document.getElementById('ogpPrevThumb');
+      const largeEl = document.getElementById('ogpPrevLargeImg');
+
+      if (thumbEl && largeEl) {
+        if (st.cardType === "summary_large_image") {
+          thumbEl.style.display = "none";
+          if (previewImgSrc) {
+            largeEl.src = previewImgSrc;
+            largeEl.style.display = "block";
+          } else {
+            largeEl.style.display = "none";
+          }
+        } else {
+          largeEl.style.display = "none";
+          if (previewImgSrc) {
+            thumbEl.src = previewImgSrc;
+            thumbEl.style.display = "block";
+          } else {
+            thumbEl.style.display = "none";
+          }
+        }
+      }
+
+      setTxt('ogpMetaOutput', buildOgpMetaTags_(st));
     }
 
     function copyOgpMetaTags() {
-      copyTextSafely(buildOgpMetaString_(getOgpState_()))
+      const code = buildOgpMetaTags_(getOgpFormState_());
+      copyTextSafely(code)
         .then(() => showToast("✅ <meta> タグをコピーしました！"))
         .catch(() => showToast("⚠️ コピーに失敗しました"));
     }
 
     function copyOgpChatSpec() {
-      const st = getOgpState_();
+      const st = getOgpFormState_();
       const text = [
-        "Discord埋め込みを以下の内容で反映してください：",
+        "WSP Stats の Discord 埋め込みを以下の内容で反映してください：",
         `- og:site_name: ${st.siteName}`,
         `- og:title: ${st.title}`,
         `- og:description: ${st.desc}`,
+        `- og:url: ${st.url}`,
         `- theme-color: ${st.color}`,
         `- twitter:card: ${st.cardType}`,
         `- og:image: ${st.image}`
       ].join("\n");
       copyTextSafely(text)
-        .then(() => showToast("💬 反映依頼用テキストをコピーしました！そのままチャットに貼れます"))
+        .then(() => showToast("💬 反映依頼用テキストをコピーしました！"))
         .catch(() => showToast("⚠️ コピーに失敗しました"));
     }
 
     // =================================================================
     // 🚀 初期化
     // =================================================================
-    document.addEventListener('DOMContentLoaded', () => {
+    function initAdminApp_() {
       syncThemeCheckbox();
-      initFighterSelectOptions_();
-      applyModeUI(currentMode);
-      updateSortUI_();
+      populateFighterSelects_();
+      updateSortControlUI_();
       applyOgpPreset('current');
 
       try {
-        const secParam = (new URLSearchParams(window.location.search).get('section') || '').toLowerCase();
-        if (["chars", "aggregate", "ogp", "hub"].includes(secParam)) {
-          switchSection(secParam);
+        const params = new URLSearchParams(window.location.search);
+        const sec = (params.get('section') || '').toLowerCase();
+        if (["chars", "aggregate", "ogp", "hub"].includes(sec)) {
+          currentSection = sec;
         }
       } catch (e) {}
 
-      // 管理者本人（cde684b6）のみ入場許可
-      verifySuperAdminAccess();
-    });
+      applyModeUI(currentMode);
+      verifyAdminSessionAndBoot_();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initAdminApp_);
+    } else {
+      initAdminApp_();
+    }
   </script>
 </body>
 </html>
