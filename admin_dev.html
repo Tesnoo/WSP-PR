@@ -206,10 +206,23 @@
     .char-preview-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .char-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px 4px 6px; border-radius: 8px; background: var(--bg-input); border: 1px solid var(--border-color); font-size: 0.78rem; font-weight: 700; color: var(--text-high); }
     .char-pill.is-protected { border-color: #F59E0B; background: var(--warn-bg); color: var(--warn-text); }
+    .char-pill.is-color-pinned { border-color: var(--accent-main); background: var(--accent-soft); color: var(--accent-deep); }
+    .char-pill.is-dormant-mem { border-style: dashed; border-color: var(--accent-border); background: transparent; color: var(--text-muted); font-size: 0.72rem; padding: 4px 8px; }
     .char-pill.is-alert { border-color: var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
     .char-pill img { width: 24px; height: 24px; object-fit: contain; }
     .row-edit-btn { display: inline-flex; align-items: center; height: 34px; padding: 0 13px 1.5px; border-radius: 8px; border: 1.5px solid var(--accent-border); background: var(--accent-soft); color: var(--accent-deep); font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+    .row-edit-btn:hover { background: var(--accent-grad); color: #FFFFFF; border-color: transparent; }
     .table-pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; font-size: 0.82rem; color: var(--text-muted); font-weight: 700; }
+
+    /* カラー記憶モーダル専用スタイル */
+    .color-modal-note { padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--accent-deep); font-size: 0.78rem; font-weight: 700; line-height: 1.55; margin-bottom: 14px; }
+    .color-sec-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 8px; font-size: 0.82rem; font-weight: 900; color: var(--text-high); }
+    .color-source-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 8px 1px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; }
+    .color-source-pill.is-manual { background: var(--accent-soft); border: 1px solid var(--accent-main); color: var(--accent-deep); }
+    .color-source-pill.is-auto { background: var(--bg-surface); border: 1px solid var(--border-color); color: var(--text-muted); }
+    .color-source-pill.is-dormant { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+    .color-add-box { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .color-empty-box { padding: 14px; border-radius: 10px; border: 1px dashed var(--border-color); background: var(--bg-input); font-size: 0.78rem; color: var(--text-muted); text-align: center; }
 
     /* 集計管理 */
     .agg-meta-strip { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 15px; border-radius: 12px; background: var(--bg-input); border: 1px solid var(--border-color); margin-bottom: 16px; flex-wrap: wrap; }
@@ -279,56 +292,45 @@
 
   <div id="toast"></div>
 
-  <!-- キャラ編集モーダル -->
+  <!-- ファイターカラー手動記憶モーダル（Supermajor完全準拠・復活引き継ぎ対応） -->
   <div id="charEditModal" class="modal-overlay hidden" onclick="if(event.target===this) closeCharEditModal()">
     <div class="modal-box" role="dialog" aria-modal="true">
       <div class="modal-header">
         <div>
-          <h3 id="charEditModalTitle" class="modal-title">🧪 [DEV] ファイター編集</h3>
+          <h3 id="charEditModalTitle" class="modal-title">🎨 [DEV] ファイターカラー管理</h3>
           <div id="charEditModalSub" style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;"></div>
         </div>
         <button type="button" class="modal-close-btn" onclick="closeCharEditModal()">✕</button>
       </div>
 
-      <div class="slot-editor-card">
-        <div class="slot-editor-top">
-          <span style="font-size:0.84rem; font-weight:900;">🥇 Main Character</span>
-          <button type="button" class="btn-danger-ghost" onclick="clearSlotEditor('main')">クリア</button>
-        </div>
-        <div class="slot-row">
-          <img id="previewImg_main" class="slot-preview-img" src="" alt="" style="visibility:hidden;">
-          <select id="selectChar_main" class="select-input" onchange="onSlotCharChange('main')"></select>
-        </div>
-        <div id="altStrip_main" class="alt-color-strip"></div>
+      <div class="color-modal-note">
+        使用キャラは <strong>Supermajor に完全準拠</strong> します（手動でのキャラ追加は行いません）。<br>
+        設定したカラー（1P〜8P）は <code>ColorOverrides_dev</code> へ記憶され、一時的に使用率が落ちて消えても将来再び表示された際に自動で引き継がれます。
       </div>
 
-      <div class="slot-editor-card">
-        <div class="slot-editor-top">
-          <span style="font-size:0.84rem; font-weight:900;">🥈 Secondary 1</span>
-          <button type="button" class="btn-danger-ghost" onclick="clearSlotEditor('sub1')">クリア</button>
-        </div>
-        <div class="slot-row">
-          <img id="previewImg_sub1" class="slot-preview-img" src="" alt="" style="visibility:hidden;">
-          <select id="selectChar_sub1" class="select-input" onchange="onSlotCharChange('sub1')"></select>
-        </div>
-        <div id="altStrip_sub1" class="alt-color-strip"></div>
+      <div class="color-sec-heading">
+        <span>📋 現在表示中のファイター（Supermajor準拠）</span>
+        <button id="modalSupermajorSyncBtn" type="button" class="btn-secondary" style="height:30px; padding:0 10px; font-size:0.75rem;" onclick="syncCurrentModalPlayerFromSupermajor()">
+          🔄 Supermajorから再取得
+        </button>
       </div>
+      <div id="activeFightersColorList"></div>
 
-      <div class="slot-editor-card">
-        <div class="slot-editor-top">
-          <span style="font-size:0.84rem; font-weight:900;">🥉 Secondary 2</span>
-          <button type="button" class="btn-danger-ghost" onclick="clearSlotEditor('sub2')">クリア</button>
-        </div>
-        <div class="slot-row">
-          <img id="previewImg_sub2" class="slot-preview-img" src="" alt="" style="visibility:hidden;">
-          <select id="selectChar_sub2" class="select-input" onchange="onSlotCharChange('sub2')"></select>
-        </div>
-        <div id="altStrip_sub2" class="alt-color-strip"></div>
+      <div class="color-sec-heading">
+        <span>💾 記憶済みカラー（休止中・事前登録キャラ）</span>
+      </div>
+      <div id="dormantFightersColorList"></div>
+
+      <div class="color-add-box">
+        <select id="preRegisterFighterSelect" class="select-input" style="flex:1 1 200px; padding:8px 10px; font-size:0.84rem;"></select>
+        <button type="button" class="btn-secondary" style="height:38px; font-size:0.8rem;" onclick="addPreRegisteredFighterColor()">
+          ➕ カラーを事前記憶
+        </button>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="btn-secondary" onclick="closeCharEditModal()">キャンセル</button>
-        <button id="saveCharBtn" type="button" class="btn-primary" onclick="saveCharEdit()">💾 _dev シートへ保存</button>
+        <button id="saveCharBtn" type="button" class="btn-primary" onclick="saveColorOverrides()">💾 カラー記憶を _dev へ保存</button>
       </div>
     </div>
   </div>
@@ -403,7 +405,7 @@
 
       <nav class="admin-nav-tabs">
         <button id="secBtnChars" class="admin-nav-btn active" onclick="switchSection('chars')">
-          <span>🎮 キャラ編集 (_dev)</span>
+          <span>🎨 キャラカラー管理 (_dev)</span>
           <span id="navCountChars" class="admin-nav-count">-</span>
         </button>
         <button id="secBtnAggregate" class="admin-nav-btn" onclick="switchSection('aggregate')">
@@ -425,19 +427,19 @@
       <div class="stat-card ok">
         <span class="stat-label">ファイター登録済み</span>
         <span class="stat-value" id="statHasChar">-</span>
-        <span class="stat-sub" id="statProtectedSub">★手動保護: -名</span>
+        <span class="stat-sub" id="statProtectedSub">🎨 カラー記憶中: -名</span>
       </div>
       <div class="stat-card warn">
-        <span class="stat-label">キャラ要確認</span>
+        <span class="stat-label">Supermajor 要確認</span>
         <span class="stat-value" id="statNeedChar">-</span>
-        <span class="stat-sub">_dev シート上で安全にテスト可</span>
+        <span class="stat-sub">空欄 / NoData / InvalidID</span>
       </div>
     </section>
 
-    <!-- セクション1：キャラ編集 -->
+    <!-- セクション1：キャラカラー管理 -->
     <section id="section-chars" class="panel">
       <div class="panel-header">
-        <h2 class="panel-title"><span>🎮 ファイター＆カラー編集 (_dev)</span><span id="charsModeBadge" class="pill-badge">MTPR</span></h2>
+        <h2 class="panel-title"><span>🎨 ファイターカラー管理（Supermajor準拠・_dev）</span><span id="charsModeBadge" class="pill-badge">MTPR</span></h2>
         <button type="button" class="btn-secondary" onclick="loadAdminDataForMode(currentMode, true)">🔄 再取得</button>
       </div>
 
@@ -447,8 +449,8 @@
         </div>
         <div class="filter-chip-group">
           <button type="button" class="filter-chip active" data-pfilter="all" onclick="setPlayerFilterMode('all')">すべて</button>
-          <button type="button" class="filter-chip" data-pfilter="missing" onclick="setPlayerFilterMode('missing')">⚠️ 要確認</button>
-          <button type="button" class="filter-chip" data-pfilter="protected" onclick="setPlayerFilterMode('protected')">★ 手動保護</button>
+          <button type="button" class="filter-chip" data-pfilter="pinned" onclick="setPlayerFilterMode('pinned')">🎨 カラー記憶あり</button>
+          <button type="button" class="filter-chip" data-pfilter="missing" onclick="setPlayerFilterMode('missing')">⚠️ キャラ未取得</button>
         </div>
       </div>
 
@@ -458,7 +460,7 @@
           <thead>
             <tr>
               <th style="width:28%;">プレイヤー / Discriminator</th>
-              <th style="width:56%;">現在の登録ファイター（_dev シート）</th>
+              <th style="width:56%;">現在のファイター（Supermajor準拠）＆ カラー記憶</th>
               <th style="width:16%; text-align:right;">操作</th>
             </tr>
           </thead>
@@ -587,7 +589,8 @@
     let playerPage = 1;
     const PLAYERS_PER_PAGE = 40;
     let editingPlayerDisc = "";
-    const slotState = { main: { name: "", color: 0 }, sub1: { name: "", color: 0 }, sub2: { name: "", color: 0 } };
+    let editingPlayerObj = null;
+    let draftColorOverrides = {}; // { [fighterName]: 0..7 }
     let toastTimer = null;
 
     function escapeHtml(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
@@ -800,6 +803,7 @@
           diag.innerHTML = `
             シートブック: <strong>${escapeHtml(st.spreadsheetName || "-")}</strong><br>
             EventMeta_dev: ${st.sheets?.meta?.rows || 0}行 / Stats_dev: ${st.sheets?.stats?.rows || 0}行 / Memo_dev: ${st.sheets?.memo?.rows || 0}行<br>
+            ColorOverrides_dev: ${st.sheets?.colorOverrides?.rows || 0}行<br>
             安全ガード: <strong>${dryTxt}</strong> / <strong>${dmTxt}</strong>
           `;
         }
@@ -863,16 +867,20 @@
     }
 
     function isPlayerMissingChar_(p) { const pr = parseFighterSpec(p.main); return !pr || pr.isSpecialStatus; }
-    function isPlayerProtected_(p) { return String(p.main || "").includes("★"); }
+    function getPlayerOverrideCount_(p) { return (p && p.colorOverrides && typeof p.colorOverrides === "object") ? Object.keys(p.colorOverrides).length : 0; }
 
     function updateStatsCards_() {
       const players = adminCache[currentMode]?.players || [];
-      let missing = 0, prot = 0;
-      players.forEach(p => { if (isPlayerMissingChar_(p)) missing++; if (isPlayerProtected_(p)) prot++; });
+      let missing = 0, pinnedPlayers = 0, pinnedEntries = 0;
+      players.forEach(p => {
+        if (isPlayerMissingChar_(p)) missing++;
+        const ovCnt = getPlayerOverrideCount_(p);
+        if (ovCnt > 0) { pinnedPlayers++; pinnedEntries += ovCnt; }
+      });
       document.getElementById('statTotalPlayers').textContent = `${players.length}名`;
       document.getElementById('statModeDesc').textContent = MODE_CONFIG[currentMode].name;
       document.getElementById('statHasChar').textContent = `${players.length - missing}名`;
-      document.getElementById('statProtectedSub').textContent = `★手動保護: ${prot}名`;
+      document.getElementById('statProtectedSub').textContent = `🎨 カラー記憶中: ${pinnedPlayers}名 (${pinnedEntries}件)`;
       document.getElementById('statNeedChar').textContent = `${missing}名`;
       document.getElementById('navCountChars').textContent = String(players.length);
     }
@@ -883,14 +891,16 @@
       renderPlayerTable();
     }
 
-    function buildCharPill_(raw, isMain) {
+    function buildCharPill_(raw, isMain, overridesObj) {
       if (!raw || !String(raw).trim()) return isMain ? `<span class="char-pill is-alert">⚠️ 未設定</span>` : "";
       const p = parseFighterSpec(raw);
       if (!p) return "";
       if (p.isSpecialStatus) return `<span class="char-pill is-alert">⚠️ ${escapeHtml(p.name)}</span>`;
+      const isPinned = Boolean(overridesObj && overridesObj[p.name] !== undefined);
       const cls = ["char-pill"];
-      if (isMain && p.isProtected) cls.push("is-protected");
-      return `<span class="${cls.join(" ")}"><img src="${getCharIconUrl(p.name, p.color)}" alt="${escapeHtml(p.name)}" onerror="this.style.display='none'"><span>${isMain && p.isProtected ? "★ " : ""}${escapeHtml(p.name)}</span></span>`;
+      if (isPinned) cls.push("is-color-pinned");
+      const pinMark = isPinned ? `🎨 ` : "";
+      return `<span class="${cls.join(" ")}" title="${isPinned ? `手動カラー記憶 (${p.color + 1}P)` : `Supermajor自動 (${p.color + 1}P)`}"><img src="${getCharIconUrl(p.name, p.color)}" alt="${escapeHtml(p.name)}" onerror="this.style.display='none'"><span>${pinMark}${escapeHtml(p.name)}</span></span>`;
     }
 
     function renderPlayerTable() {
@@ -898,9 +908,10 @@
       const q = (document.getElementById('playerSearchInput')?.value || "").trim().toLowerCase();
       const list = all.filter(p => {
         if (playerFilterMode === 'missing' && !isPlayerMissingChar_(p)) return false;
-        if (playerFilterMode === 'protected' && !isPlayerProtected_(p)) return false;
+        if (playerFilterMode === 'pinned' && getPlayerOverrideCount_(p) === 0) return false;
         if (!q) return true;
-        return [p.name, p.disc, p.main, p.sub1, p.sub2].some(v => String(v || "").toLowerCase().includes(q));
+        const ovKeys = p.colorOverrides ? Object.keys(p.colorOverrides).join(" ") : "";
+        return [p.name, p.disc, p.main, p.sub1, p.sub2, ovKeys].some(v => String(v || "").toLowerCase().includes(q));
       }).sort((a, b) => String(a.name || "").localeCompare(String(b.name || ""), "ja"));
 
       const totalPages = Math.max(1, Math.ceil(list.length / PLAYERS_PER_PAGE));
@@ -909,14 +920,25 @@
       const slice = list.slice(start, start + PLAYERS_PER_PAGE);
 
       document.getElementById('playerTableBody').innerHTML = slice.length
-        ? slice.map(p => `
-            <tr>
-              <td><div class="p-name">${escapeHtml(p.name)}</div><div class="p-meta">${escapeHtml(p.disc)} / ID:${escapeHtml(p.playerId || "-")}</div></td>
-              <td><div class="char-preview-row">${[buildCharPill_(p.main, true), buildCharPill_(p.sub1, false), buildCharPill_(p.sub2, false)].filter(Boolean).join("")}</div></td>
-              <td style="text-align:right;"><button type="button" class="row-edit-btn" data-disc="${escapeHtml(p.disc)}" onclick="openCharEditModal(this.dataset.disc)">✏️ 編集</button></td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="3" style="text-align:center; padding:28px; color:var(--text-muted); font-weight:700;">データなし（右上の「本番 ➔ _dev 同期」を実行してください）</td></tr>`;
+        ? slice.map(p => {
+            const ovObj = p.colorOverrides || {};
+            const activeNames = new Set(
+              [p.main, p.sub1, p.sub2].map(v => parseFighterSpec(v)).filter(x => x && !x.isSpecialStatus).map(x => x.name)
+            );
+            const dormantNames = Object.keys(ovObj).filter(f => !activeNames.has(f));
+            const dormantBadge = dormantNames.length > 0
+              ? `<span class="char-pill is-dormant-mem" title="復活引き継ぎ待機中: ${escapeHtml(dormantNames.join(', '))}">💾 休止中記憶 +${dormantNames.length}</span>`
+              : "";
+
+            return `
+              <tr>
+                <td><div class="p-name">${escapeHtml(p.name)}</div><div class="p-meta">${escapeHtml(p.disc)} / ID:${escapeHtml(p.playerId || "-")}</div></td>
+                <td><div class="char-preview-row">${[buildCharPill_(p.main, true, ovObj), buildCharPill_(p.sub1, false, ovObj), buildCharPill_(p.sub2, false, ovObj), dormantBadge].filter(Boolean).join("")}</div></td>
+                <td style="text-align:right;"><button type="button" class="row-edit-btn" data-disc="${escapeHtml(p.disc)}" onclick="openCharEditModal(this.dataset.disc)">🎨 カラー設定</button></td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="3" style="text-align:center; padding:28px; color:var(--text-muted); font-weight:700;">該当データがありません（未同期の場合は右上の「本番 ➔ _dev 同期」を実行してください）</td></tr>`;
 
       document.getElementById('charsPagerInfo').textContent = list.length ? `${list.length}件中 ${start + 1}〜${Math.min(start + PLAYERS_PER_PAGE, list.length)}件` : "0件";
       document.getElementById('charsPrevBtn').disabled = playerPage <= 1;
@@ -925,73 +947,236 @@
 
     function changePlayerPage(d) { playerPage += d; renderPlayerTable(); }
 
-    // キャラ編集モーダル（1P〜8P 表記統一）
+    // =================================================================
+    // 🎨 ファイターカラー手動記憶モーダル（1P〜8P・復活引き継ぎ対応）
+    // =================================================================
     function populateFighterSelects_() {
-      const opt = `<option value="">-- 未設定 --</option>` + FIGHTER_NAMES.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
-      ["main", "sub1", "sub2"].forEach(s => { document.getElementById(`selectChar_${s}`).innerHTML = opt; });
+      const sel = document.getElementById('preRegisterFighterSelect');
+      if (!sel) return;
+      sel.innerHTML = `<option value="">-- 事前記憶したいファイターを選択 --</option>`
+        + FIGHTER_NAMES.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+    }
+
+    function getActiveParsedFighters_(player) {
+      if (!player) return [];
+      const labels = ["🥇 Main", "🥈 Sub 1", "🥉 Sub 2"];
+      const raws = [player.main, player.sub1, player.sub2];
+      const list = [];
+      const seen = new Set();
+      raws.forEach((raw, idx) => {
+        const p = parseFighterSpec(raw);
+        if (p && !p.isSpecialStatus && FIGHTER_NAMES.includes(p.name) && !seen.has(p.name)) {
+          seen.add(p.name);
+          list.push({ slotLabel: labels[idx], name: p.name, currentColor: p.color });
+        }
+      });
+      return list;
     }
 
     function openCharEditModal(disc) {
       const player = (adminCache[currentMode]?.players || []).find(p => String(p.disc) === String(disc));
       if (!player) return;
       editingPlayerDisc = String(player.disc);
-      document.getElementById('charEditModalTitle').textContent = `🧪 [DEV] ${player.name} のファイター編集`;
-      document.getElementById('charEditModalSub').textContent = `${MODE_CONFIG[currentMode].badge}-DEV / Disc: ${player.disc}`;
-      ["main", "sub1", "sub2"].forEach(slot => {
-        const p = parseFighterSpec(player[slot]);
-        slotState[slot] = (p && !p.isSpecialStatus && FIGHTER_NAMES.includes(p.name)) ? { name: p.name, color: p.color } : { name: "", color: 0 };
-        document.getElementById(`selectChar_${slot}`).value = slotState[slot].name;
-        renderSlotEditorUI_(slot);
-      });
+      editingPlayerObj = player;
+      draftColorOverrides = { ...(player.colorOverrides || {}) };
+
+      document.getElementById('charEditModalTitle').textContent = `🎨 [DEV] ${player.name} のファイターカラー管理`;
+      document.getElementById('charEditModalSub').textContent = `${MODE_CONFIG[currentMode].badge}-DEV / Disc: ${player.disc} / Player ID: ${player.playerId || "-"}`;
+
+      const syncBtn = document.getElementById('modalSupermajorSyncBtn');
+      if (syncBtn) {
+        const hasPid = Boolean(player.playerId && player.playerId !== "NoData");
+        syncBtn.disabled = !hasPid;
+        syncBtn.title = hasPid ? "Supermajor APIからこの選手の最新使用キャラを再取得してカラー記憶をテスト適用します" : "Player ID未登録のため取得不可";
+      }
+
+      renderColorOverrideModalLists_();
       document.getElementById('charEditModal').classList.remove('hidden');
     }
-    function closeCharEditModal() { document.getElementById('charEditModal').classList.add('hidden'); editingPlayerDisc = ""; }
-    function onSlotCharChange(slot) { slotState[slot] = { name: document.getElementById(`selectChar_${slot}`).value, color: 0 }; renderSlotEditorUI_(slot); }
-    function selectSlotAlt(slot, c) { slotState[slot].color = c; renderSlotEditorUI_(slot); }
-    function clearSlotEditor(slot) { slotState[slot] = { name: "", color: 0 }; document.getElementById(`selectChar_${slot}`).value = ""; renderSlotEditorUI_(slot); }
 
-    function renderSlotEditorUI_(slot) {
-      const st = slotState[slot];
-      const img = document.getElementById(`previewImg_${slot}`);
-      const strip = document.getElementById(`altStrip_${slot}`);
-      if (!st.name) {
-        img.style.visibility = "hidden";
-        strip.innerHTML = `<span style="font-size:0.74rem; color:var(--text-muted);">キャラを選択するとカラー（1P〜8P）を選べます</span>`;
-        return;
-      }
-      img.style.visibility = "visible";
-      img.src = getCharIconUrl(st.name, st.color);
+    function closeCharEditModal() {
+      document.getElementById('charEditModal').classList.add('hidden');
+      editingPlayerDisc = "";
+      editingPlayerObj = null;
+      draftColorOverrides = {};
+    }
+
+    function buildAltColorButtonsHtml_(fighterName, selectedColor, isManual) {
       let html = "";
       for (let c = 0; c <= 7; c++) {
         const pNum = c + 1;
-        html += `<button type="button" class="alt-btn ${st.color === c ? "selected" : ""}" onclick="selectSlotAlt('${slot}', ${c})"><img src="${getCharIconUrl(st.name, c)}" alt="${pNum}P" onerror="this.style.opacity='0.25'"><span>${pNum}P</span></button>`;
+        const isSel = (selectedColor === c);
+        html += `
+          <button type="button" class="alt-btn ${isSel ? "selected" : ""}" data-fighter="${escapeHtml(fighterName)}" onclick="setDraftFighterColor(this.dataset.fighter, ${c})" title="${escapeHtml(fighterName)} ${pNum}P${isSel && !isManual ? ' (現在Supermajor自動)' : ''}">
+            <img src="${getCharIconUrl(fighterName, c)}" alt="${pNum}P" onerror="this.style.opacity='0.25'">
+            <span>${pNum}P</span>
+          </button>
+        `;
       }
-      strip.innerHTML = html;
+      return html;
     }
 
-    async function saveCharEdit() {
+    function renderColorOverrideModalLists_() {
+      const activeBox = document.getElementById('activeFightersColorList');
+      const dormantBox = document.getElementById('dormantFightersColorList');
+      if (!activeBox || !dormantBox || !editingPlayerObj) return;
+
+      const activeList = getActiveParsedFighters_(editingPlayerObj);
+      const activeNameSet = new Set(activeList.map(x => x.name));
+
+      // ① 現在 Supermajor で表示中のファイター
+      if (activeList.length === 0) {
+        activeBox.innerHTML = `<div class="color-empty-box">現在 Supermajor 上で表示中のファイターはありません（下から将来の登場に備えてカラーを事前記憶できます）。</div>`;
+      } else {
+        activeBox.innerHTML = activeList.map(item => {
+          const isManual = draftColorOverrides[item.name] !== undefined;
+          const displayColor = isManual ? draftColorOverrides[item.name] : item.currentColor;
+          const statusPill = isManual
+            ? `<span class="color-source-pill is-manual">🎨 手動記憶 (${displayColor + 1}P)</span>`
+            : `<span class="color-source-pill is-auto">🌐 Supermajor自動 (${displayColor + 1}P)</span>`;
+          const resetBtn = isManual
+            ? `<button type="button" class="btn-danger-ghost" data-fighter="${escapeHtml(item.name)}" onclick="removeDraftFighterColor(this.dataset.fighter)">自動に戻す</button>`
+            : "";
+
+          return `
+            <div class="slot-editor-card">
+              <div class="slot-editor-top">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <img class="slot-preview-img" style="width:32px; height:32px;" src="${getCharIconUrl(item.name, displayColor)}" alt="${escapeHtml(item.name)}" onerror="this.style.opacity='0.25'">
+                  <span style="font-size:0.86rem; font-weight:900; color:var(--text-high);">${item.slotLabel}：${escapeHtml(item.name)}</span>
+                  ${statusPill}
+                </div>
+                ${resetBtn}
+              </div>
+              <div class="alt-color-strip">
+                ${buildAltColorButtonsHtml_(item.name, displayColor, isManual)}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // ② 休止中・事前登録のカラー記憶（現在 Supermajor に載っていないキャラ）
+      const dormantNames = Object.keys(draftColorOverrides).filter(name => !activeNameSet.has(name)).sort();
+      if (dormantNames.length === 0) {
+        dormantBox.innerHTML = `<div class="color-empty-box">休止中・事前登録のカラー記憶はありません。</div>`;
+      } else {
+        dormantBox.innerHTML = dormantNames.map(name => {
+          const c = draftColorOverrides[name];
+          return `
+            <div class="slot-editor-card" style="border-style:dashed;">
+              <div class="slot-editor-top">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <img class="slot-preview-img" style="width:32px; height:32px;" src="${getCharIconUrl(name, c)}" alt="${escapeHtml(name)}" onerror="this.style.opacity='0.25'">
+                  <span style="font-size:0.86rem; font-weight:900; color:var(--text-high);">${escapeHtml(name)}</span>
+                  <span class="color-source-pill is-dormant">💾 記憶中 (${c + 1}P・再登場時に自動適用)</span>
+                </div>
+                <button type="button" class="btn-danger-ghost" data-fighter="${escapeHtml(name)}" onclick="removeDraftFighterColor(this.dataset.fighter)">🗑️ 記憶を削除</button>
+              </div>
+              <div class="alt-color-strip">
+                ${buildAltColorButtonsHtml_(name, c, true)}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function setDraftFighterColor(fighterName, colorNum) {
+      if (!fighterName) return;
+      draftColorOverrides[fighterName] = colorNum;
+      renderColorOverrideModalLists_();
+    }
+
+    function removeDraftFighterColor(fighterName) {
+      if (!fighterName) return;
+      delete draftColorOverrides[fighterName];
+      renderColorOverrideModalLists_();
+    }
+
+    function addPreRegisteredFighterColor() {
+      const sel = document.getElementById('preRegisterFighterSelect');
+      const name = sel ? sel.value : "";
+      if (!name) {
+        showToast("事前記憶したいファイターを選択してください");
+        return;
+      }
+      if (draftColorOverrides[name] === undefined) {
+        draftColorOverrides[name] = 0; // 1P を初期選択として記憶欄へ追加
+      }
+      if (sel) sel.value = "";
+      renderColorOverrideModalLists_();
+      showToast(`💾 ${name} を記憶リストへ追加しました（1P〜8Pを選んで保存してください）`);
+    }
+
+    async function saveColorOverrides() {
       if (!editingPlayerDisc) return;
       const btn = document.getElementById('saveCharBtn');
       btn.disabled = true; btn.textContent = "⏳ 保存中...";
-      const mainVal = formatFighterCellValue(slotState.main.name, slotState.main.color);
-      const sub1Val = formatFighterCellValue(slotState.sub1.name, slotState.sub1.color);
-      const sub2Val = formatFighterCellValue(slotState.sub2.name, slotState.sub2.color);
       try {
         const res = await fetch(MODE_CONFIG[currentMode].gasUrl, {
           method: "POST", headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "updateCharacter", disc: editingPlayerDisc, main: mainVal, sub1: sub1Val, sub2: sub2Val, sessionToken: getStoredSeedSessionToken() })
+          body: JSON.stringify({
+            action: "saveColorOverrides",
+            disc: editingPlayerDisc,
+            overrides: draftColorOverrides,
+            sessionToken: getStoredSeedSessionToken()
+          })
         });
         const data = await res.json();
         if (handleApiAuthError_(data)) return;
         if (!data || data.error) throw new Error(data?.error || "保存失敗");
+
         const target = (adminCache[currentMode]?.players || []).find(p => String(p.disc) === editingPlayerDisc);
-        if (target) { target.main = mainVal ? ("★" + mainVal) : ""; target.sub1 = sub1Val; target.sub2 = sub2Val; }
-        closeCharEditModal(); updateStatsCards_(); renderPlayerTable();
-        showToast("✅ _dev シートへ保存しました（本番シートは未変更）");
+        if (target) {
+          target.main = data.main ?? target.main;
+          target.sub1 = data.sub1 ?? target.sub1;
+          target.sub2 = data.sub2 ?? target.sub2;
+          target.colorOverrides = data.colorOverrides || {};
+        }
+        closeCharEditModal();
+        updateStatsCards_();
+        renderPlayerTable();
+        fetchDevStatus(currentMode);
+        showToast("✅ ファイターカラー記憶を ColorOverrides_dev へ保存しました！");
       } catch (err) {
         showToast("⚠️ 保存エラー: " + err.message);
       } finally {
-        btn.disabled = false; btn.textContent = "💾 _dev シートへ保存";
+        btn.disabled = false; btn.textContent = "💾 カラー記憶を _dev へ保存";
+      }
+    }
+
+    async function syncCurrentModalPlayerFromSupermajor() {
+      if (!editingPlayerDisc) return;
+      const btn = document.getElementById('modalSupermajorSyncBtn');
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ 取得中..."; }
+      try {
+        const res = await fetch(MODE_CONFIG[currentMode].gasUrl, {
+          method: "POST", headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "syncSinglePlayerFighters",
+            disc: editingPlayerDisc,
+            sessionToken: getStoredSeedSessionToken()
+          })
+        });
+        const data = await res.json();
+        if (handleApiAuthError_(data)) return;
+        if (!data || data.error) throw new Error(data?.error || "Supermajor取得失敗");
+
+        if (editingPlayerObj) {
+          editingPlayerObj.main = data.main ?? "";
+          editingPlayerObj.sub1 = data.sub1 ?? "";
+          editingPlayerObj.sub2 = data.sub2 ?? "";
+          editingPlayerObj.colorOverrides = data.colorOverrides || {};
+        }
+        renderColorOverrideModalLists_();
+        updateStatsCards_();
+        renderPlayerTable();
+        showToast(`✅ Supermajor (${data.source || "-"}) から再取得し、記憶カラーを適用しました！`);
+      } catch (err) {
+        showToast("⚠️ 再取得エラー: " + err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🔄 Supermajorから再取得"; }
       }
     }
 
