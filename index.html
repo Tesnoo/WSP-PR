@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WSP Power Ranking | MTPR &amp; CTPR</title>
+  <title>WSP Stats | MTPR &amp; CTPR</title>
 
   <!-- Discord / SNS 埋め込み（OGP）設定 -->
   <meta property="og:site_name" content="Weekly Smash Party">
-  <meta property="og:title" content="WSP Power Ranking｜MTPR &amp; CTPR">
-  <meta property="og:description" content="Weekly Smash Party（スマパ）の公式パワーランキング。SPECIAL 1on1（MTPR）＆カジュアルトーナメント（CTPR）の戦績・順位変動・シード管理を統合表示。">
+  <meta property="og:title" content="WSP Stats｜MTPR &amp; CTPR">
+  <meta property="og:description" content="Weekly Smash Party（スマパ）の公式パワーランキング＆戦績サイト「WSP Stats」。SPECIAL 1on1（MTPR）＆カジュアルトーナメント（CTPR）の戦績・順位変動・シード管理を統合表示。">
   <meta property="og:url" content="https://tesnoo.github.io/WSP-PR/">
   <meta property="og:image" content="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png">
   <meta property="og:type" content="website">
@@ -16,8 +16,8 @@
   <!-- Discord 埋め込み左ライン色：赤(#CC0A38) × 青(#0A46C9) の中間色 -->
   <meta name="theme-color" content="#6B2881">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="WSP Power Ranking｜MTPR &amp; CTPR">
-  <meta name="twitter:description" content="Weekly Smash Party（スマパ）の公式パワーランキング（MTPR / CTPR 統合版）">
+  <meta name="twitter:title" content="WSP Stats｜MTPR &amp; CTPR">
+  <meta name="twitter:description" content="Weekly Smash Party（スマパ）の公式パワーランキング＆戦績サイト「WSP Stats」（MTPR / CTPR 統合版）">
   <meta name="twitter:image" content="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png">
   <link rel="icon" href="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png">
 
@@ -2207,9 +2207,9 @@
   <div id="view-ranking" class="container">
     <header class="top-header">
       <div class="brand-area">
-        <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Logo" class="brand-logo" onerror="this.style.display='none'">
+        <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Stats Logo" class="brand-logo" onerror="this.style.display='none'">
         <div class="brand-title-row">
-          <h1 class="brand-title">WSP Power Ranking</h1>
+          <h1 class="brand-title">WSP Stats</h1>
           <span id="headerModeBadge" class="mode-pill-badge">MTPR</span>
         </div>
       </div>
@@ -3511,7 +3511,7 @@
       const isSuperAdmin = (userDisc === ALLOWED_ADMIN_DISCRIMINATOR) || Boolean(seedAuthUser.isSuperAdmin);
       const adminHref = `./admin.html?tab=${currentMode === 'ctpr' ? 'ctpr' : 'mtpr'}`;
       const adminBtnHtml = isSuperAdmin
-        ? `<a href="${adminHref}" class="logout-btn" style="text-decoration:none; color:var(--accent-main); border-color:var(--accent-border);" title="WSP-PR 管理者ページを開く">🛠️ 管理者ページ</a>`
+        ? `<a href="${adminHref}" class="logout-btn" style="text-decoration:none; color:var(--accent-main); border-color:var(--accent-border);" title="WSP Stats 管理者ページを開く">🛠️ 管理者ページ</a>`
         : "";
       area.innerHTML = `
         ${adminBtnHtml}
