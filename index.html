@@ -3689,6 +3689,15 @@
           window.location.replace(`./admin.html?tab=${returnMode === 'ctpr' ? 'ctpr' : 'mtpr'}${secQuery}`);
           return;
         }
+        if (returnTo === "admin_dev") {
+          const secQuery = returnSection ? `&section=${encodeURIComponent(returnSection)}` : "";
+          window.location.replace(`./admin_dev.html?tab=${returnMode === 'ctpr' ? 'ctpr' : 'mtpr'}${secQuery}`);
+          return;
+        }
+        if (returnTo === "dev") {
+          window.location.replace(`./dev.html?tab=${returnMode === 'ctpr' ? 'ctpr' : 'mtpr'}&view=seeding`);
+          return;
+        }
         showSeedingView_();
         showToast(`✅ ${data.user.gamerTag}（${data.user.role}）としてログインしました`);
       } catch (err) {
