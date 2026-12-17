@@ -164,7 +164,7 @@
       font-size: 0.8rem;
       font-weight: 800;
       border-bottom: 2px solid #F59E0B;
-      box-shadow: 0 3px 12px rgba(180, 83, 9, 0.28);
+      box-shadow: none;
     }
     .dev-env-banner-inner {
       max-width: 1180px;
@@ -185,7 +185,8 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 9px 3px;
+      padding: 3px 9px;
+      line-height: 1;
       border-radius: 999px;
       background: #FEF08A;
       color: #0B152E;
@@ -218,7 +219,25 @@
     }
 
     .page-body-pad {
+      position: relative;
       padding: 22px 18px 0;
+    }
+
+    /* =========================================================
+       3ペイン構造（スマホは1カラム、PC 1180px以上は 左固定 / 中央独立スクロール / 右固定）
+       ========================================================= */
+    .ranking-workspace {
+      width: 100%;
+    }
+    .side-pane-left {
+      max-width: 760px;
+      margin: 0 auto 14px;
+    }
+    .side-pane-right {
+      display: none;
+    }
+    .ranking-center-pane {
+      width: 100%;
     }
 
     /* =========================================================
@@ -252,13 +271,13 @@
 
     .mode-pill-badge {
       display: inline-flex; align-items: center; justify-content: center;
-      height: 24px; padding: 0 11px 1.5px; line-height: 1; border-radius: 999px;
+      height: 24px; padding: 0 11px; line-height: 1; border-radius: 999px;
       font-size: 0.74rem; font-weight: 900; letter-spacing: 0.6px;
       background: var(--accent-grad); color: #FFFFFF; box-shadow: 0 2px 8px var(--accent-glow);
     }
     .dev-chip-badge {
       display: inline-flex; align-items: center; justify-content: center;
-      height: 24px; padding: 0 10px 1.5px; line-height: 1; border-radius: 999px;
+      height: 24px; padding: 0 10px; line-height: 1; border-radius: 999px;
       font-size: 0.72rem; font-weight: 900; letter-spacing: 0.5px;
       background: #F59E0B; color: #0B152E;
     }
@@ -307,6 +326,9 @@
       flex-wrap: wrap;
       margin-bottom: 14px;
     }
+    .social-links-heading {
+      display: none;
+    }
     .social-link-btn {
       display: inline-flex;
       align-items: center;
@@ -338,6 +360,7 @@
       object-fit: contain;
       border-radius: 4px;
       flex-shrink: 0;
+      transition: filter 0.18s ease;
     }
     .social-link-btn:hover {
       transform: translateY(-1.5px);
@@ -350,10 +373,17 @@
       background: var(--accent-soft);
       color: var(--accent-deep);
     }
-    .social-link-btn.is-startgg:hover {
-      background: var(--accent-grad);
+    .social-link-btn.is-startgg:hover,
+    .social-link-btn.is-startgg.is-warn:hover {
+      background-image: linear-gradient(135deg, #1354F5 0%, #E61D42 100%);
+      background-origin: border-box;
+      background-clip: border-box;
+      background-repeat: no-repeat;
       border-color: transparent;
       color: #FFFFFF;
+    }
+    .social-link-btn.is-startgg:hover img.sgg-btn-icon {
+      filter: brightness(0) invert(1);
     }
     .social-link-btn.is-startgg.is-warn {
       border-color: var(--warn-border);
@@ -363,15 +393,18 @@
     .sgg-num-pill {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       height: 20px;
-      padding: 0 7px 1px;
+      padding: 0 7px 1.5px;
+      line-height: 1;
       border-radius: 999px;
       font-size: 0.7rem;
       font-weight: 900;
-      background: var(--accent-grad);
+      background: linear-gradient(135deg, #1354F5 0%, #E61D42 100%);
       color: #FFFFFF;
     }
-    .social-link-btn.is-startgg:hover .sgg-num-pill {
+    .social-link-btn.is-startgg:hover .sgg-num-pill,
+    .social-link-btn.is-startgg.is-warn:hover .sgg-num-pill {
       background: rgba(255, 255, 255, 0.24);
       color: #FFFFFF;
     }
@@ -415,6 +448,315 @@
     }
     .social-link-btn.is-twitch:hover svg { color: #FFFFFF; }
 
+    .social-btn-icon-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .social-btn-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .social-btn-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .social-btn-sub {
+      display: none;
+    }
+
+    /* =========================================================
+       PC版（1180px以上）：画面を横に3分割
+       ・左カラム：固定（WSP OFFICIAL LINKS をフルハイト配置）
+       ・中央カラム：独立スクロールバーでランキングのみスクロール
+       ・右カラム：固定ペイン
+       ========================================================= */
+    @media (min-width: 1180px) {
+      html, body {
+        height: 100%;
+        overflow: hidden;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+      }
+      .dev-env-banner {
+        flex-shrink: 0;
+      }
+      .page-body-pad {
+        flex: 1;
+        min-height: 0;
+        padding: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ランキング画面：左固定 / 中央独立スクロール / 右固定 */
+      #view-ranking.ranking-workspace {
+        flex: 1;
+        min-height: 0;
+        height: 100%;
+        display: grid;
+        grid-template-columns: minmax(250px, 1fr) minmax(720px, 780px) minmax(250px, 1fr);
+        overflow: hidden;
+      }
+
+      /* 左ペイン（固定・スクロールしない／中央と同じ背景色で統一） */
+      .side-pane-left {
+        max-width: none;
+        margin: 0;
+        height: 100%;
+        min-height: 0;
+        position: relative;
+        background: var(--bg-page);
+        border-right: none;
+        overflow-y: auto;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .social-links-bar {
+        flex: 1;
+        min-height: 100%;
+        margin-bottom: 0;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 22px 20px 24px;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+      }
+      .social-links-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.9rem;
+        font-weight: 900;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+        color: var(--accent-deep);
+        padding: 0 2px 12px;
+        margin-bottom: 2px;
+        border-bottom: 2px solid var(--border-color);
+        flex-shrink: 0;
+      }
+      .social-link-btn {
+        width: 100%;
+        flex: 1 1 0;
+        height: auto;
+        min-height: 76px;
+        max-height: 124px;
+        justify-content: flex-start;
+        padding: 12px 16px;
+        border-radius: 16px;
+        gap: 14px;
+        box-shadow: var(--card-shadow);
+        background: var(--bg-surface);
+        text-align: left;
+      }
+      .social-btn-icon-box {
+        width: 50px;
+        height: 50px;
+        border-radius: 14px;
+        background: var(--bg-input);
+        border: 1.5px solid var(--border-color);
+        box-shadow: 0 2px 6px rgba(11, 21, 46, 0.08);
+        transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+      }
+      .social-link-btn svg {
+        width: 28px;
+        height: 28px;
+      }
+      .social-link-btn img.sgg-btn-icon {
+        width: 30px;
+        height: 30px;
+      }
+      .social-btn-text {
+        flex: 1;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        overflow: hidden;
+      }
+      .social-btn-main {
+        width: 100%;
+        font-size: 1.12rem;
+        font-weight: 900;
+        line-height: 1.15;
+        justify-content: space-between;
+      }
+      .social-btn-sub {
+        display: block;
+        width: 100%;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        line-height: 1.25;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        transition: color 0.18s ease;
+      }
+      .social-link-btn.is-startgg {
+        background: var(--bg-surface);
+        border-color: var(--accent-border);
+      }
+      .social-link-btn.is-startgg .social-btn-icon-box {
+        background: linear-gradient(135deg, rgba(19, 84, 245, 0.14) 0%, rgba(230, 29, 66, 0.14) 100%);
+        border-color: rgba(19, 84, 245, 0.3);
+      }
+      .social-link-btn.is-startgg.is-warn {
+        background: var(--warn-bg);
+        border-color: var(--warn-border);
+      }
+      .social-link-btn.is-discord .social-btn-icon-box {
+        background: rgba(88, 101, 242, 0.14);
+        border-color: rgba(88, 101, 242, 0.34);
+      }
+      .social-link-btn.is-youtube .social-btn-icon-box {
+        background: rgba(255, 0, 0, 0.12);
+        border-color: rgba(255, 0, 0, 0.28);
+      }
+      .social-link-btn.is-twitch .social-btn-icon-box {
+        background: rgba(145, 70, 255, 0.14);
+        border-color: rgba(145, 70, 255, 0.34);
+      }
+      .social-link-btn .sgg-num-pill {
+        height: 25px;
+        padding: 0 10px 1.5px;
+        font-size: 0.78rem;
+        flex-shrink: 0;
+      }
+      .social-link-btn:hover {
+        transform: translateX(5px);
+        box-shadow: 0 8px 22px rgba(11, 21, 46, 0.16);
+      }
+      .social-link-btn:hover .social-btn-icon-box {
+        background: rgba(255, 255, 255, 0.22);
+        border-color: rgba(255, 255, 255, 0.4);
+        transform: scale(1.06);
+      }
+      .social-link-btn:hover .social-btn-sub {
+        color: rgba(255, 255, 255, 0.9);
+      }
+      :root[data-theme="dark"] .social-link-btn.is-x:hover .social-btn-icon-box {
+        background: rgba(11, 21, 46, 0.12);
+        border-color: rgba(11, 21, 46, 0.22);
+      }
+      :root[data-theme="dark"] .social-link-btn.is-x:hover .social-btn-sub {
+        color: rgba(11, 21, 46, 0.78);
+      }
+
+      /* 中央ペイン（独立スクロールバー） */
+      .ranking-center-pane {
+        height: 100%;
+        min-height: 0;
+        overflow-y: scroll;
+        overflow-x: hidden;
+        padding: 22px 24px 64px;
+        scrollbar-gutter: stable;
+      }
+      .ranking-center-pane::-webkit-scrollbar {
+        width: 10px;
+      }
+      .ranking-center-pane::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .ranking-center-pane::-webkit-scrollbar-thumb {
+        background: var(--border-color);
+        border-radius: 999px;
+        border: 2px solid var(--bg-page);
+      }
+      .ranking-center-pane::-webkit-scrollbar-thumb:hover {
+        background: var(--text-muted);
+      }
+      .ranking-center-pane > .container {
+        max-width: 100%;
+      }
+
+      /* 右ペイン（固定・スクロールしない／中央と同じ背景色で統一） */
+      .side-pane-right {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        background: var(--bg-page);
+        border-left: none;
+        overflow: hidden;
+      }
+
+      /* シーディング画面表示時は全体スクロール可能に */
+      #view-seeding {
+        flex: 1;
+        min-height: 0;
+        height: 100%;
+        max-width: none;
+        width: 100%;
+        overflow-y: auto;
+        padding: 24px 24px 64px;
+      }
+      #view-seeding > * {
+        width: 100%;
+        max-width: 1180px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+    }
+
+    /* 広画面PC（1360px以上）：左ペインボタンをさらに大きく存在感アップ */
+    @media (min-width: 1360px) {
+      .social-links-bar {
+        padding: 26px 24px 28px;
+        gap: 14px;
+      }
+      .social-links-heading {
+        font-size: 0.96rem;
+        padding-bottom: 14px;
+      }
+      .social-link-btn {
+        min-height: 92px;
+        max-height: 140px;
+        padding: 14px 18px;
+        border-radius: 18px;
+        gap: 16px;
+      }
+      .social-btn-icon-box {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+      }
+      .social-link-btn svg {
+        width: 34px;
+        height: 34px;
+      }
+      .social-link-btn img.sgg-btn-icon {
+        width: 36px;
+        height: 36px;
+      }
+      .social-btn-main {
+        font-size: 1.28rem;
+      }
+      .social-btn-sub {
+        font-size: 0.86rem;
+      }
+      .social-link-btn .sgg-num-pill {
+        height: 28px;
+        padding: 0 12px 2px;
+        font-size: 0.84rem;
+      }
+    }
+
     /* モード切替タブ */
     .mode-switcher {
       position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 5px;
@@ -429,12 +771,12 @@
     .mode-switcher[data-active="ctpr"] .mode-tab-slider { transform: translateX(100%); }
     .mode-tab-btn {
       position: relative; z-index: 2; border: none; background: transparent; color: var(--text-muted);
-      min-height: 44px; padding: 0 14px 1.5px; line-height: 1; border-radius: 10px;
+      min-height: 44px; padding: 0 14px; line-height: 1; border-radius: 10px;
       font-size: 0.94rem; font-weight: 800; cursor: pointer; display: flex; align-items: center;
       justify-content: center; gap: 8px; user-select: none;
     }
     .mode-tab-btn .tab-sub {
-      display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 8px 1.5px;
+      display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 8px;
       line-height: 1; font-size: 0.72rem; font-weight: 700; opacity: 0.78; border-radius: 999px;
       background: rgba(100, 116, 139, 0.14);
     }
@@ -795,107 +1137,147 @@
   </div>
 
   <div class="page-body-pad">
-    <!-- ランキング一覧画面 -->
-    <div id="view-ranking" class="container">
-      <header class="top-header">
-        <div class="brand-area">
-          <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Stats Logo" class="brand-logo" onerror="this.style.display='none'">
-          <div class="brand-title-row">
-            <h1 class="brand-title">WSP Stats</h1>
-            <span class="dev-chip-badge">DEV</span>
-            <span id="headerModeBadge" class="mode-pill-badge">MTPR</span>
+    <!-- ランキング一覧画面（PC版：左固定 / 中央独立スクロール / 右固定） -->
+    <div id="view-ranking" class="ranking-workspace">
+      <!-- 左固定ペイン（スマホではページトップに横並び表示） -->
+      <aside class="side-pane-left" aria-label="公式外部リンク">
+        <nav class="social-links-bar">
+          <div class="social-links-heading">
+            <span>WSP Official Links</span>
           </div>
-        </div>
-        <div class="header-actions">
-          <label class="theme-switch" title="ライト / ダークモード切替">
-            <input type="checkbox" id="themeToggleCheckbox" onchange="toggleTheme()">
-            <span class="theme-switch-track">
-              <span class="theme-switch-knob"></span>
-              <svg class="theme-switch-icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
-              <svg class="theme-switch-icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+          <a id="startggEventLinkBtn" class="social-link-btn is-startgg" href="https://www.start.gg/hub/weekly-smash-party" target="_blank" rel="noopener" title="start.gg 大会ページを読み込み中...">
+            <span class="social-btn-icon-box">
+              <img class="sgg-btn-icon" src="https://i.imgur.com/fd8fScu.png" alt="start.gg" onerror="this.style.display='none'">
             </span>
-          </label>
-          <button class="admin-btn" onclick="openSeeding()">
-            <svg class="gear-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-            <span>シード設定</span>
-          </button>
-        </div>
-      </header>
+            <span class="social-btn-text">
+              <span class="social-btn-main">
+                <span>start.gg</span>
+                <span id="startggEventLinkPill" class="sgg-num-pill">読込中</span>
+              </span>
+              <span id="startggEventLinkSub" class="social-btn-sub">大会ページ・エントリー</span>
+            </span>
+          </a>
 
-      <!-- 🌐 公式外部リンクバー（start.gg / X / Discord / EGS YouTube / VGBC Twitch） -->
-      <nav class="social-links-bar" aria-label="公式外部リンク">
-        <a id="startggEventLinkBtn" class="social-link-btn is-startgg" href="https://www.start.gg/hub/weekly-smash-party" target="_blank" rel="noopener" title="start.gg 大会ページを読み込み中...">
-          <img class="sgg-btn-icon" src="https://i.imgur.com/fd8fScu.png" alt="start.gg" onerror="this.style.display='none'">
-          <span>start.gg</span>
-          <span id="startggEventLinkPill" class="sgg-num-pill">読込中</span>
-        </a>
+          <a class="social-link-btn is-x" href="https://x.com/WSPsmapa" target="_blank" rel="noopener" title="WSP 公式 X (@WSPsmapa)">
+            <span class="social-btn-icon-box">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </span>
+            <span class="social-btn-text">
+              <span class="social-btn-main"><span>X</span></span>
+              <span class="social-btn-sub">「スマパ！」公式アカウント</span>
+            </span>
+          </a>
 
-        <a class="social-link-btn is-x" href="https://x.com/WSPsmapa" target="_blank" rel="noopener" title="WSP 公式 X (@WSPsmapa)">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-          <span>X</span>
-        </a>
+          <a class="social-link-btn is-discord" href="https://discord.com/invite/jPUNC8ftSa" target="_blank" rel="noopener" title="WSP 公式 Discord サーバー">
+            <span class="social-btn-icon-box">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            </span>
+            <span class="social-btn-text">
+              <span class="social-btn-main"><span>Discord</span></span>
+              <span class="social-btn-sub">参加者Discordサーバー</span>
+            </span>
+          </a>
 
-        <a class="social-link-btn is-discord" href="https://discord.com/invite/jPUNC8ftSa" target="_blank" rel="noopener" title="WSP 公式 Discord サーバー">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-          <span>Discord</span>
-        </a>
+          <a class="social-link-btn is-youtube" href="https://www.youtube.com/channel/UCb5H3-n9s7mqsX0Fr7ADKLg" target="_blank" rel="noopener" title="East Geek Smash (EGS) YouTube">
+            <span class="social-btn-icon-box">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </span>
+            <span class="social-btn-text">
+              <span class="social-btn-main"><span>EGS YouTube</span></span>
+              <span class="social-btn-sub">配信・アーカイブ</span>
+            </span>
+          </a>
 
-        <a class="social-link-btn is-youtube" href="https://www.youtube.com/channel/UCb5H3-n9s7mqsX0Fr7ADKLg" target="_blank" rel="noopener" title="East Geek Smash (EGS) YouTube">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-          <span>EGS YouTube</span>
-        </a>
+          <a class="social-link-btn is-twitch" href="https://www.twitch.tv/vgbootcamp" target="_blank" rel="noopener" title="VGBootCamp (VGBC) Twitch">
+            <span class="social-btn-icon-box">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
+            </span>
+            <span class="social-btn-text">
+              <span class="social-btn-main"><span>VGBC Twitch</span></span>
+              <span class="social-btn-sub">配信・アーカイブ</span>
+            </span>
+          </a>
+        </nav>
+      </aside>
 
-        <a class="social-link-btn is-twitch" href="https://www.twitch.tv/vgbootcamp" target="_blank" rel="noopener" title="VGBootCamp (VGBC) Twitch">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>
-          <span>VGBC Twitch</span>
-        </a>
-      </nav>
+      <!-- 中央独立スクロールペイン（ランキング本体） -->
+      <main id="rankingCenterPane" class="ranking-center-pane">
+        <div class="container">
+          <header class="top-header">
+            <div class="brand-area">
+              <img src="https://tesnoo.github.io/WSP-MTPR/sumapa_newlogo.png" alt="WSP Stats Logo" class="brand-logo" onerror="this.style.display='none'">
+              <div class="brand-title-row">
+                <h1 class="brand-title">WSP Stats</h1>
+                <span class="dev-chip-badge">DEV</span>
+                <span id="headerModeBadge" class="mode-pill-badge">MTPR</span>
+              </div>
+            </div>
+            <div class="header-actions">
+              <label class="theme-switch" title="ライト / ダークモード切替">
+                <input type="checkbox" id="themeToggleCheckbox" onchange="toggleTheme()">
+                <span class="theme-switch-track">
+                  <span class="theme-switch-knob"></span>
+                  <svg class="theme-switch-icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+                  <svg class="theme-switch-icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                </span>
+              </label>
+              <button class="admin-btn" onclick="openSeeding()">
+                <svg class="gear-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                <span>シード設定</span>
+              </button>
+            </div>
+          </header>
 
-      <!-- MTPR / CTPR 切替タブ -->
-      <div id="rankingModeSwitcher" class="mode-switcher" data-active="mtpr" role="tablist">
-        <div class="mode-tab-slider" aria-hidden="true"></div>
-        <button id="tabBtnMtpr" class="mode-tab-btn active" role="tab" onclick="switchMode('mtpr')">
-          SPECIAL 1on1 <span class="tab-sub">MTPR-DEV</span>
-        </button>
-        <button id="tabBtnCtpr" class="mode-tab-btn" role="tab" onclick="switchMode('ctpr')">
-          カジュアルトーナメント <span class="tab-sub">CTPR-DEV</span>
-        </button>
-      </div>
-
-      <!-- 検索バー -->
-      <div id="searchStickySentinel" style="height:1px; margin-bottom:-1px;"></div>
-      <div id="searchStickyBar" class="search-sticky-bar">
-        <div class="search-container">
-          <div class="search-wrapper">
-            <input type="text" id="searchInput" placeholder="プレイヤー名 または Discriminator で検索..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') searchPlayer()" autocomplete="off">
-            <ul id="suggestList" class="suggest-list hidden"></ul>
+          <!-- MTPR / CTPR 切替タブ -->
+          <div id="rankingModeSwitcher" class="mode-switcher" data-active="mtpr" role="tablist">
+            <div class="mode-tab-slider" aria-hidden="true"></div>
+            <button id="tabBtnMtpr" class="mode-tab-btn active" role="tab" onclick="switchMode('mtpr')">
+              SPECIAL 1on1 <span class="tab-sub">MTPR-DEV</span>
+            </button>
+            <button id="tabBtnCtpr" class="mode-tab-btn" role="tab" onclick="switchMode('ctpr')">
+              カジュアルトーナメント <span class="tab-sub">CTPR-DEV</span>
+            </button>
           </div>
-          <button class="search-btn" onclick="searchPlayer()" aria-label="検索">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          </button>
-          <button id="charFilterBtn" type="button" class="char-filter-btn" onclick="openFighterFilterModal()">
-            <span id="charFilterBtnIcon">🎮</span>
-            <span id="charFilterBtnLabel" class="char-filter-label">キャラ絞込</span>
-          </button>
-        </div>
-        <div id="fighterActiveBar" class="fighter-active-bar hidden">
-          <div class="fighter-active-left">
-            <img id="fighterActiveIcon" src="" alt="" onerror="this.style.display='none'">
-            <span id="fighterActiveName" class="fighter-active-name"></span>
-            <span id="fighterActiveCount" class="fighter-active-count">0名</span>
-          </div>
-          <div class="fighter-active-right">
-            <button type="button" id="fighterActiveScopeBtn" class="fighter-scope-pill" onclick="toggleFighterFilterScopeQuick()">対象: メイン＋サブ</button>
-            <button type="button" class="fighter-scope-pill" onclick="openFighterFilterModal()">キャラ変更</button>
-            <button type="button" class="fighter-clear-btn" onclick="clearFighterFilter(false)">✕ 解除</button>
-          </div>
-        </div>
-      </div>
 
-      <div class="pagination" id="pagination-top"></div>
-      <div id="loading">🧪 DEV ランキングデータを読み込み中...</div>
-      <div id="ranking-list"></div>
-      <div class="pagination" id="pagination-bottom" style="margin-top: 18px;"></div>
+          <!-- 検索バー -->
+          <div id="searchStickySentinel" style="height:1px; margin-bottom:-1px;"></div>
+          <div id="searchStickyBar" class="search-sticky-bar">
+            <div class="search-container">
+              <div class="search-wrapper">
+                <input type="text" id="searchInput" placeholder="プレイヤー名 または Discriminator で検索..." oninput="handleSearchInput()" onkeydown="if(event.key==='Enter') searchPlayer()" autocomplete="off">
+                <ul id="suggestList" class="suggest-list hidden"></ul>
+              </div>
+              <button class="search-btn" onclick="searchPlayer()" aria-label="検索">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              </button>
+              <button id="charFilterBtn" type="button" class="char-filter-btn" onclick="openFighterFilterModal()">
+                <span id="charFilterBtnIcon">🎮</span>
+                <span id="charFilterBtnLabel" class="char-filter-label">キャラ絞込</span>
+              </button>
+            </div>
+            <div id="fighterActiveBar" class="fighter-active-bar hidden">
+              <div class="fighter-active-left">
+                <img id="fighterActiveIcon" src="" alt="" onerror="this.style.display='none'">
+                <span id="fighterActiveName" class="fighter-active-name"></span>
+                <span id="fighterActiveCount" class="fighter-active-count">0名</span>
+              </div>
+              <div class="fighter-active-right">
+                <button type="button" id="fighterActiveScopeBtn" class="fighter-scope-pill" onclick="toggleFighterFilterScopeQuick()">対象: メイン＋サブ</button>
+                <button type="button" class="fighter-scope-pill" onclick="openFighterFilterModal()">キャラ変更</button>
+                <button type="button" class="fighter-clear-btn" onclick="clearFighterFilter(false)">✕ 解除</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="pagination" id="pagination-top"></div>
+          <div id="loading">🧪 DEV ランキングデータを読み込み中...</div>
+          <div id="ranking-list"></div>
+          <div class="pagination" id="pagination-bottom" style="margin-top: 18px;"></div>
+        </div>
+      </main>
+
+      <!-- 右固定ペイン（将来の情報エリア用・動かない固定領域） -->
+      <aside class="side-pane-right" aria-label="右サイド固定エリア"></aside>
     </div>
 
     <!-- シーディング画面（DEV GAS 接続・ドライラン保護） -->
@@ -1629,11 +2011,33 @@
     }
 
     function changePage(p) { pageByMode[currentMode] = p; renderPage(p); }
-    function changePageWithScroll(p) { changePage(p); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function changePageWithScroll(p) {
+      changePage(p);
+      const centerPane = document.getElementById('rankingCenterPane');
+      if (centerPane) centerPane.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-    // =================================================================
-    // 🔐 SSO 認証（本番 MTPR GAS とセッション共有）
-    // =================================================================
+    // 検索バーのスクロール追従状態（PC中央独立スクロール ＆ スマホ全体スクロール両対応）
+    function setupStickySearchVisual_() {
+      const bar = document.getElementById('searchStickyBar');
+      const sentinel = document.getElementById('searchStickySentinel');
+      const centerPane = document.getElementById('rankingCenterPane');
+      if (!bar || !sentinel) return;
+
+      const updateStuck = () => {
+        if (window.innerWidth >= 1180 && centerPane) {
+          const paneTop = centerPane.getBoundingClientRect().top;
+          bar.classList.toggle('is-stuck', sentinel.getBoundingClientRect().top < paneTop + 10);
+        } else {
+          bar.classList.toggle('is-stuck', sentinel.getBoundingClientRect().top < 10);
+        }
+      };
+      if (centerPane) centerPane.addEventListener('scroll', updateStuck, { passive: true });
+      window.addEventListener('scroll', updateStuck, { passive: true });
+      window.addEventListener('resize', updateStuck, { passive: true });
+    }
+
     function getStoredSeedSessionToken() {
       if (seedSessionToken) return seedSessionToken;
       try { seedSessionToken = localStorage.getItem(SEED_SESSION_STORAGE_KEY) || ""; } catch (e) {}
@@ -1915,6 +2319,7 @@
     function loadStartGGEventLink_() {
       const btn = document.getElementById('startggEventLinkBtn');
       const pill = document.getElementById('startggEventLinkPill');
+      const sub = document.getElementById('startggEventLinkSub');
       if (!btn || !pill) return;
 
       fetch(MTPR_DEV_GAS_URL + "?action=getExternalLinks")
@@ -1925,6 +2330,11 @@
           const isWarn = (info.status === "missing");
           btn.classList.toggle('is-warn', isWarn);
           pill.textContent = isWarn ? `#${info.targetNum} 未確認` : `#${info.targetNum}`;
+          if (sub) {
+            sub.textContent = isWarn
+              ? "変則大会・未公開の可能性"
+              : `${info.phaseLabel || "大会ページ"}・詳細を見る`;
+          }
           const nameTxt = info.tournamentName || `Weekly Smash Party #${info.targetNum}`;
           btn.title = isWarn
             ? `${nameTxt}（標準URL未確認・変則大会の可能性あり / 次回切替: ${info.nextSwitchAtStr || "-"}）`
@@ -1932,6 +2342,7 @@
         })
         .catch(() => {
           pill.textContent = "大会一覧";
+          if (sub) sub.textContent = "大会ページ・エントリー";
           btn.title = "start.gg 大会ページ";
         });
     }
@@ -1941,6 +2352,7 @@
       syncThemeCheckbox();
       applyModeUI(currentMode);
       syncTabUrlParam_(currentMode);
+      setupStickySearchVisual_();
       loadRankingForMode(currentMode);
       loadStartGGEventLink_();
 
