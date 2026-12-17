@@ -540,6 +540,35 @@
           </div>
         </div>
       </div>
+
+      <!-- 🔗 start.gg 次回/今週大会リンク管理（土曜18時自動切替＆変則大会オーバーライド） -->
+      <div class="hub-card" style="margin-top:16px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <h3 class="hub-title">🔗 start.gg 大会リンク管理（土曜18時JST自動切替＆変則大会アラート）</h3>
+          <button type="button" class="btn-secondary" style="height:32px; padding:0 12px; font-size:0.76rem;" onclick="fetchStartGGLinkStatus(true)">🔍 最新状態で再検証</button>
+        </div>
+
+        <div id="sggLinkStatusBox" style="padding:12px 14px; border-radius:10px; background:var(--bg-surface); border:1px solid var(--border-color); font-size:0.82rem; line-height:1.65;">
+          ⏳ start.gg リンク状態を確認中...
+        </div>
+
+        <div id="sggIrregularCandidatesBox" class="hidden" style="padding:10px 12px; border-radius:10px; background:var(--warn-bg); border:1px solid var(--warn-border); font-size:0.8rem;"></div>
+
+        <!-- 変則大会URLの手動オーバーライド設定 -->
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input type="number" id="sggOverrideNumInput" class="text-input" style="width:110px; height:38px; padding:0 10px; font-size:0.84rem;" placeholder="番号(例:204)" min="1">
+          <input type="text" id="sggOverrideUrlInput" class="text-input" style="flex:1 1 280px; height:38px; padding:0 12px; font-size:0.84rem;" placeholder="変則大会URL (例: https://www.start.gg/tournament/weekly-smash-party-204-u-22/details)">
+          <button id="sggSaveOverrideBtn" type="button" class="btn-primary" style="height:38px; font-size:0.8rem;" onclick="saveStartGGLinkOverride()">💾 変則URLを上書き保存</button>
+          <button id="sggClearOverrideBtn" type="button" class="btn-secondary" style="height:38px; font-size:0.8rem;" onclick="clearStartGGLinkOverride()">🔄 自動判定に戻す</button>
+        </div>
+
+        <!-- アラート発火シミュレーション（変則大会番号や存在しない番号でのテスト用） -->
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:10px; border-top:1px dashed var(--border-color);">
+          <span style="font-size:0.76rem; font-weight:800; color:var(--text-muted);">🧪 変則大会・取得失敗アラートテスト（例: 204 や 9999）:</span>
+          <input type="number" id="sggProbeNumInput" class="text-input" style="width:120px; height:34px; padding:0 10px; font-size:0.8rem;" placeholder="例: 204" min="1">
+          <button id="sggProbeTestBtn" type="button" class="btn-secondary" style="height:34px; font-size:0.78rem;" onclick="runStartGGLinkProbeTest()">🧪 この番号で検証＆アラートテスト</button>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -727,6 +756,7 @@
         applyModeUI(currentMode);
         switchSection(currentSection, true);
         fetchDevStatus(currentMode);
+        fetchStartGGLinkStatus(false);
         loadAdminDataForMode(currentMode, false);
         loadUnaggregatedForMode(currentMode, false, true);
       } catch (err) {
@@ -841,6 +871,175 @@
         showToast("⚠️ 同期エラー: " + err.message);
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = "🔄 本番 ➔ _dev 同期"; }
+      }
+    }
+
+    // =================================================================
+    // 🔗 start.gg 大会リンク確認・変則URL上書き・アラートテスト
+    // =================================================================
+    function renderStartGGLinkStatus_(info) {
+      const box = document.getElementById('sggLinkStatusBox');
+      const candBox = document.getElementById('sggIrregularCandidatesBox');
+      const numInp = document.getElementById('sggOverrideNumInput');
+      if (!box || !info) return;
+
+      if (numInp && !numInp.value && info.targetNum) {
+        numInp.value = String(info.targetNum);
+      }
+
+      let statusBadge = `<span style="color:var(--ok-text); font-weight:900;">✅ 取得OK（標準URL）</span>`;
+      if (info.status === "override") {
+        statusBadge = `<span style="color:var(--accent-main); font-weight:900;">🔧 手動上書きURLを適用中</span>`;
+      } else if (info.status === "missing") {
+        statusBadge = `<span style="color:var(--danger-text); font-weight:900;">⚠️ 取得失敗（未公開または変則大会URLの可能性）</span>`;
+      }
+
+      box.innerHTML = `
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+          ${statusBadge}
+          <span class="agg-pill">対象: #${escapeHtml(info.targetNum)}（${escapeHtml(info.phaseLabel || "-")}）</span>
+          <span class="agg-pill">次回土曜18時切替: ${escapeHtml(info.nextSwitchAtStr || "-")}</span>
+        </div>
+        <div>大会名: <strong>${escapeHtml(info.tournamentName || "-")}</strong>（シート最新回: #${escapeHtml(info.latestMetaNum || "-")} / ${escapeHtml(info.latestDateStr || "-")}）</div>
+        <div>公開URL: <a href="${escapeHtml(info.url || "#")}" target="_blank" rel="noopener" style="color:var(--accent-main); font-weight:800; word-break:break-all;">${escapeHtml(info.url || "-")}</a></div>
+        <div style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;">最終確認: ${escapeHtml(info.checkedAt || "-")}</div>
+      `;
+
+      if (candBox) {
+        const cands = Array.isArray(info.irregularCandidates) ? info.irregularCandidates : [];
+        if (cands.length > 0) {
+          candBox.classList.remove('hidden');
+          candBox.innerHTML = `
+            <div style="font-weight:900; color:var(--warn-text); margin-bottom:6px;">🔍 start.gg から変則大会の候補を ${cands.length}件 検出しました：</div>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              ${cands.map(c => `
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; background:var(--bg-surface); padding:7px 10px; border-radius:8px; border:1px solid var(--border-color);">
+                  <div style="min-width:0;">
+                    <strong>${escapeHtml(c.name)}</strong><br>
+                    <a href="${escapeHtml(c.url)}" target="_blank" rel="noopener" style="font-size:0.75rem; color:var(--accent-main);">${escapeHtml(c.url)}</a>
+                  </div>
+                  <button type="button" class="btn-primary" style="height:30px; padding:0 11px; font-size:0.74rem;" data-num="${Number(info.targetNum)}" data-url="${escapeHtml(c.url)}" onclick="applyStartGGCandidate(this.dataset.num, this.dataset.url)">✨ この候補を適用</button>
+                </div>
+              `).join("")}
+            </div>
+          `;
+        } else {
+          candBox.classList.add('hidden');
+          candBox.innerHTML = "";
+        }
+      }
+    }
+
+    async function fetchStartGGLinkStatus(forceRefresh) {
+      const box = document.getElementById('sggLinkStatusBox');
+      if (box && forceRefresh) box.textContent = "⏳ start.gg 大会リンクを再検証中...";
+      try {
+        const res = await fetch(MTPR_DEV_GAS_URL + "?action=getExternalLinks" + (forceRefresh ? "&refresh=1" : ""));
+        const info = await res.json();
+        if (!info || info.error) throw new Error(info?.error || "取得失敗");
+        renderStartGGLinkStatus_(info);
+        if (forceRefresh) showToast("🔍 start.gg 大会リンクを再検証しました");
+      } catch (err) {
+        if (box) box.innerHTML = `<span style="color:var(--danger-text);">⚠️ リンク状態取得エラー: ${escapeHtml(err.message)}</span>`;
+      }
+    }
+
+    function applyStartGGCandidate(num, url) {
+      const numInp = document.getElementById('sggOverrideNumInput');
+      const urlInp = document.getElementById('sggOverrideUrlInput');
+      if (numInp) numInp.value = String(num || "");
+      if (urlInp) urlInp.value = String(url || "");
+      saveStartGGLinkOverride();
+    }
+
+    async function saveStartGGLinkOverride() {
+      const num = parseInt(document.getElementById('sggOverrideNumInput')?.value, 10);
+      const customUrl = (document.getElementById('sggOverrideUrlInput')?.value || "").trim();
+      if (!num || num <= 0 || !customUrl) {
+        showToast("対象ナンバリングと変則大会URLを入力してください");
+        return;
+      }
+      const btn = document.getElementById('sggSaveOverrideBtn');
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ 保存中..."; }
+      try {
+        const res = await fetch(MTPR_DEV_GAS_URL, {
+          method: "POST", headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "saveStartGGLinkOverride",
+            targetNum: num,
+            customUrl: customUrl,
+            sessionToken: getStoredSeedSessionToken()
+          })
+        });
+        const data = await res.json();
+        if (handleApiAuthError_(data)) return;
+        if (!data || data.error) throw new Error(data?.error || "保存失敗");
+        if (data.current) renderStartGGLinkStatus_(data.current);
+        showToast(data.verified
+          ? `✅ #${num} の変則URLを実在確認＆上書き保存しました！`
+          : `⚠️ #${num} のURLを保存しました（start.ggでの実在は未確認）`);
+      } catch (err) {
+        showToast("⚠️ 保存エラー: " + err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "💾 変則URLを上書き保存"; }
+      }
+    }
+
+    async function clearStartGGLinkOverride() {
+      const btn = document.getElementById('sggClearOverrideBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(MTPR_DEV_GAS_URL, {
+          method: "POST", headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "clearStartGGLinkOverride", sessionToken: getStoredSeedSessionToken() })
+        });
+        const data = await res.json();
+        if (handleApiAuthError_(data)) return;
+        if (!data || data.error) throw new Error(data?.error || "解除失敗");
+        const urlInp = document.getElementById('sggOverrideUrlInput');
+        if (urlInp) urlInp.value = "";
+        if (data.current) renderStartGGLinkStatus_(data.current);
+        showToast("🔄 手動上書きを解除し、自動判定に戻しました");
+      } catch (err) {
+        showToast("⚠️ 解除エラー: " + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function runStartGGLinkProbeTest() {
+      const probeNum = parseInt(document.getElementById('sggProbeNumInput')?.value, 10);
+      if (!probeNum || probeNum <= 0) {
+        showToast("テストしたい番号（例: 204 や 9999）を入力してください");
+        return;
+      }
+      const btn = document.getElementById('sggProbeTestBtn');
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ 検証中..."; }
+      try {
+        const res = await fetch(MTPR_DEV_GAS_URL, {
+          method: "POST", headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "testStartGGLinkCheck",
+            probeNumbering: probeNum,
+            forceAlert: true,
+            sessionToken: getStoredSeedSessionToken()
+          })
+        });
+        const data = await res.json();
+        if (handleApiAuthError_(data)) return;
+        if (!data || data.error) throw new Error(data?.error || "検証失敗");
+        renderStartGGLinkStatus_(data);
+        if (data.status === "ok") {
+          showToast(`✅ #${probeNum} は標準URLで正常取得できました`);
+        } else {
+          const dmMsg = data.alertResult?.sent ? "Bot DM へアラート送信済み" : "DEV設定でDM抑止中（ログ出力）";
+          const candCnt = (data.irregularCandidates || []).length;
+          showToast(`⚠️ #${probeNum} は標準URL未発見（候補: ${candCnt}件 / ${dmMsg}）`);
+        }
+      } catch (err) {
+        showToast("⚠️ 検証テストエラー: " + err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "🧪 この番号で検証＆アラートテスト"; }
       }
     }
 
