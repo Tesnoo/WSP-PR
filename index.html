@@ -1516,7 +1516,9 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: nowrap;
+      row-gap: 6px;
+      flex-wrap: wrap;
+      overflow: visible;
     }
     .name-text {
       color: var(--text-high);
@@ -1524,6 +1526,9 @@
       font-weight: 900;
       margin: 0;
       white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
       letter-spacing: -0.2px;
       line-height: 1.15;
     }
@@ -1601,20 +1606,26 @@
       align-items: center;
       justify-content: center;
       width: 26px;
+      height: 26px;
       flex-shrink: 0;
+      text-decoration: none;
     }
     .startgg-icon,
     .supermajor-icon {
       width: 26px;
-      height: auto;
+      height: 26px;
+      object-fit: contain;
       display: block;
       border-radius: 5px;
       transition: transform 0.18s ease, opacity 0.18s ease;
       opacity: 0.92;
+      will-change: transform;
     }
+    a.startgg-link:hover .startgg-icon,
+    a.supermajor-link:hover .supermajor-icon,
     .startgg-icon:hover,
-    .supermajor-icon:hover {
-      transform: scale(1.1);
+    a.supermajor-link .supermajor-icon:hover {
+      transform: scale(1.16);
       opacity: 1;
     }
 
@@ -2972,7 +2983,14 @@
 
     const FIGHTER_BASE_URL = "https://tesnoo.github.io/WSP-MTPR/fighters";
     const STARTGG_ICON_URL = "https://i.imgur.com/fd8fScu.png";
-    const SUPERMAJOR_ICON_URL = "https://www.supermajor.gg/app-icon-cropped.png";
+    // Supermajor ロゴ多段フォールバック（URL変更・ホットリンク制限・ブロッカー対策）
+    const SUPERMAJOR_ICON_FALLBACKS = [
+      "https://www.google.com/s2/favicons?domain=supermajor.gg&sz=64",
+      "https://www.supermajor.gg/app-icon-cropped.png",
+      "https://www.supermajor.gg/favicon.ico"
+    ];
+    const SUPERMAJOR_FALLBACK_SVG = `<svg class="supermajor-icon" viewBox="0 0 32 32" fill="none" aria-label="Supermajor" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="smCrownGrad" x1="4" y1="5" x2="28" y2="27" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FDE047"/><stop offset="55%" stop-color="#F59E0B"/><stop offset="100%" stop-color="#D97706"/></linearGradient></defs><path d="M4.5 23.5L2.5 9.5L10 15L16 6L22 15L29.5 9.5L27.5 23.5H4.5Z" fill="url(#smCrownGrad)" stroke="#B45309" stroke-width="1.2" stroke-linejoin="round"/><rect x="4.5" y="25" width="23" height="2.8" rx="1.4" fill="url(#smCrownGrad)"/></svg>`;
+    const STARTGG_FALLBACK_SVG = `<svg class="startgg-icon" viewBox="0 0 32 32" fill="none" aria-label="start.gg" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sggGrad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#1354F5"/><stop offset="100%" stop-color="#E61D42"/></linearGradient></defs><rect x="2" y="2" width="28" height="28" rx="7" fill="url(#sggGrad)"/><path d="M11 12.5C11 10.6 12.6 9 14.5 9H22V13H15V15H17.5C19.4 15 21 16.6 21 18.5C21 20.4 19.4 22 17.5 22H10V18H17V16H14.5C12.6 16 11 14.4 11 12.5Z" fill="#FFFFFF"/></svg>`;
     const CAUTION_IMG = '<img src="https://bizillust.nds-tyo.co.jp/wp-content/uploads/2020/12/other-warning-01-red.png" style="height:1.15em; vertical-align:-0.2em;" alt="注意">';
 
     const LEFT_CANTON_FLAGS = new Set([
@@ -3518,9 +3536,32 @@
       if (!parsed) return "";
       const candidates = getCharIconCandidates(raw);
       if (candidates.length === 0) return "";
-      const safeChar = escapeHtml(parsed.name);
       const safeFallbacks = escapeHtml(JSON.stringify(candidates));
-      return `<img src="${candidates[0]}" class="char-icon" title="${safeChar}" alt="${safeChar}" loading="lazy" data-fb-index="0" data-fallbacks="${safeFallbacks}" onerror="handleCharIconError(this)">`;
+      const colorLabel = parsed.color >= 0 ? ` (${parsed.color + 1}P)` : "";
+      const safeTitle = escapeHtml(`${parsed.name}${colorLabel}`);
+      return `<img src="${candidates[0]}" alt="${escapeHtml(parsed.name)}" title="${safeTitle}" class="char-icon" loading="lazy" data-fb-index="0" data-fallbacks="${safeFallbacks}" onerror="handleCharIconError(this)">`;
+    }
+
+    function handleSupermajorIconError(img) {
+      if (!img) return;
+      const nextIdx = parseInt(img.dataset.smIdx || "0", 10) + 1;
+      if (nextIdx < SUPERMAJOR_ICON_FALLBACKS.length) {
+        img.dataset.smIdx = String(nextIdx);
+        img.src = SUPERMAJOR_ICON_FALLBACKS[nextIdx];
+      } else {
+        img.onerror = null;
+        img.outerHTML = SUPERMAJOR_FALLBACK_SVG;
+      }
+    }
+
+    function handleStartggIconError(img) {
+      if (!img) return;
+      img.onerror = null;
+      img.outerHTML = STARTGG_FALLBACK_SVG;
+    }
+
+    function buildSupermajorIconImgHtml_() {
+      return `<img src="${SUPERMAJOR_ICON_FALLBACKS[0]}" alt="Supermajor" class="supermajor-icon" referrerpolicy="no-referrer" loading="lazy" data-sm-idx="0" onerror="handleSupermajorIconError(this)">`;
     }
 
     function getDisplayScore(rawScore) {
@@ -3905,18 +3946,18 @@
         const safeDisc = escapeHtml(player.disc || "");
         const discSlug = encodeURIComponent((player.disc || "").split('-')[0]);
         const startGgHtml = `<a href="https://start.gg/user/${discSlug}" target="_blank" rel="noopener" class="startgg-link" title="start.gg Profile">
-          <img src="${STARTGG_ICON_URL}" alt="start.gg" class="startgg-icon" onerror="this.outerHTML='start.gg'">
+          <img src="${STARTGG_ICON_URL}" alt="start.gg" class="startgg-icon" referrerpolicy="no-referrer" loading="lazy" onerror="handleStartggIconError(this)">
         </a>`;
 
         let supermajorHtml = '';
         const mainCharBase = String(player.mainChar || "").replace(/★/g, "").split(":")[0].trim();
         if (player.playerId && mainCharBase !== "InvalidID") {
           supermajorHtml = `<a href="https://www.supermajor.gg/ultimate/player/${encodeURIComponent(player.name)}?id=S${encodeURIComponent(player.playerId)}" target="_blank" rel="noopener" class="supermajor-link" title="Supermajor Profile">
-            <img src="${SUPERMAJOR_ICON_URL}" alt="Supermajor" class="supermajor-icon" onerror="this.outerHTML='Supermajor'">
+            ${buildSupermajorIconImgHtml_()}
           </a>`;
         } else {
           supermajorHtml = `<span class="supermajor-link" title="Supermajorデータなし" style="opacity: 0.3; filter: grayscale(100%); cursor: not-allowed;">
-            <img src="${SUPERMAJOR_ICON_URL}" alt="Supermajor" class="supermajor-icon">
+            ${buildSupermajorIconImgHtml_()}
           </span>`;
         }
 
@@ -3944,12 +3985,12 @@
           </div>
           <div class="card-main-row">
             <div class="card-left-col">
-              <div class="name-char-container scrollable-x">
+              <div class="name-char-container">
                 ${flagHtml}
                 <h2 class="name-text">${escapeHtml(player.name)}</h2>
                 ${charGroupDiv}
               </div>
-              <div class="scrollable-x">${officialRankHtml}</div>
+              <div>${officialRankHtml}</div>
             </div>
             <div class="score-box">
               <div class="score-label">Score</div>
