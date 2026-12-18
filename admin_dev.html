@@ -322,11 +322,9 @@
       <div id="dormantFightersColorList"></div>
 
       <div class="color-add-box">
-        <select id="preRegisterFighterSelect" class="select-input" style="flex:1 1 200px; padding:8px 10px; font-size:0.84rem;"></select>
-        <button type="button" class="btn-secondary" style="height:38px; font-size:0.8rem;" onclick="addPreRegisteredFighterColor()">
-          ➕ カラーを事前記憶
-        </button>
+        <select id="preRegisterFighterSelect" class="select-input" style="flex:1 1 200px; padding:8px 10px; font-size:0.84rem;" onchange="onPreRegisterFighterChange()"></select>
       </div>
+      <div id="preRegisterColorPickerArea" class="hidden" style="margin-top:10px;"></div>
 
       <div class="modal-footer">
         <button type="button" class="btn-secondary" onclick="closeCharEditModal()">キャンセル</button>
@@ -620,6 +618,7 @@
     let editingPlayerDisc = "";
     let editingPlayerObj = null;
     let draftColorOverrides = {}; // { [fighterName]: 0..7 }
+    let pendingPreRegisterFighter = "";
     let toastTimer = null;
 
     function escapeHtml(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
@@ -1178,6 +1177,10 @@
       editingPlayerDisc = String(player.disc);
       editingPlayerObj = player;
       draftColorOverrides = { ...(player.colorOverrides || {}) };
+      pendingPreRegisterFighter = "";
+      const sel = document.getElementById('preRegisterFighterSelect');
+      if (sel) sel.value = "";
+      renderPreRegisterColorPicker_();
 
       document.getElementById('charEditModalTitle').textContent = `🎨 [DEV] ${player.name} のファイターカラー管理`;
       document.getElementById('charEditModalSub').textContent = `${MODE_CONFIG[currentMode].badge}-DEV / Disc: ${player.disc} / Player ID: ${player.playerId || "-"}`;
@@ -1198,6 +1201,10 @@
       editingPlayerDisc = "";
       editingPlayerObj = null;
       draftColorOverrides = {};
+      pendingPreRegisterFighter = "";
+      const sel = document.getElementById('preRegisterFighterSelect');
+      if (sel) sel.value = "";
+      renderPreRegisterColorPicker_();
     }
 
     function buildAltColorButtonsHtml_(fighterName, selectedColor, isManual) {
@@ -1293,19 +1300,68 @@
       renderColorOverrideModalLists_();
     }
 
-    function addPreRegisteredFighterColor() {
+    function onPreRegisterFighterChange() {
       const sel = document.getElementById('preRegisterFighterSelect');
-      const name = sel ? sel.value : "";
+      pendingPreRegisterFighter = sel ? sel.value : "";
+      renderPreRegisterColorPicker_();
+    }
+
+    function clearPreRegisterPicker() {
+      pendingPreRegisterFighter = "";
+      const sel = document.getElementById('preRegisterFighterSelect');
+      if (sel) sel.value = "";
+      renderPreRegisterColorPicker_();
+    }
+
+    function selectPreRegisterFighterColor(fighterName, colorNum) {
+      if (!fighterName) return;
+      draftColorOverrides[fighterName] = colorNum;
+      pendingPreRegisterFighter = "";
+      const sel = document.getElementById('preRegisterFighterSelect');
+      if (sel) sel.value = "";
+      renderPreRegisterColorPicker_();
+      renderColorOverrideModalLists_();
+      showToast(`🎨 ${fighterName} (${colorNum + 1}P) をリストへ反映しました（「保存」で確定）`);
+    }
+
+    function renderPreRegisterColorPicker_() {
+      const area = document.getElementById('preRegisterColorPickerArea');
+      if (!area) return;
+      const name = pendingPreRegisterFighter;
       if (!name) {
-        showToast("事前記憶したいファイターを選択してください");
+        area.classList.add('hidden');
+        area.innerHTML = "";
         return;
       }
-      if (draftColorOverrides[name] === undefined) {
-        draftColorOverrides[name] = 0; // 1P を初期選択として記憶欄へ追加
+
+      const existingColor = draftColorOverrides[name];
+      const previewColor = (existingColor !== undefined) ? existingColor : 0;
+      let btnsHtml = "";
+      for (let c = 0; c <= 7; c++) {
+        const pNum = c + 1;
+        const isSel = (existingColor === c);
+        btnsHtml += `
+          <button type="button" class="alt-btn ${isSel ? "selected" : ""}" data-fighter="${escapeHtml(name)}" onclick="selectPreRegisterFighterColor(this.dataset.fighter, ${c})" title="${escapeHtml(name)} ${pNum}P を記憶">
+            <img src="${getCharIconUrl(name, c)}" alt="${pNum}P" onerror="this.style.opacity='0.25'">
+            <span>${pNum}P</span>
+          </button>
+        `;
       }
-      if (sel) sel.value = "";
-      renderColorOverrideModalLists_();
-      showToast(`💾 ${name} を記憶リストへ追加しました（1P〜8Pを選んで保存してください）`);
+
+      area.classList.remove('hidden');
+      area.innerHTML = `
+        <div class="slot-editor-card" style="border-color:var(--accent-main); background:var(--accent-soft); margin-bottom:0;">
+          <div class="slot-editor-top">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <img class="slot-preview-img" style="width:32px; height:32px;" src="${getCharIconUrl(name, previewColor)}" alt="${escapeHtml(name)}" onerror="this.style.opacity='0.25'">
+              <span style="font-size:0.86rem; font-weight:900; color:var(--text-high);">${escapeHtml(name)}</span>
+              <span class="color-source-pill is-manual">👇 カラーを選ぶと即反映</span>
+            </div>
+            <button type="button" class="btn-danger-ghost" onclick="clearPreRegisterPicker()">✕ 閉じる</button>
+          </div>
+          <div class="alt-color-strip">${btnsHtml}</div>
+        </div>
+      `;
     }
 
     async function saveColorOverrides() {
